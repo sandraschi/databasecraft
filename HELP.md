@@ -22,8 +22,8 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
 
 - **GUI (`databasecraft-app`)**:
   - Top 8-Menu Bar: `File`, `Edit`, `View`, `Insert`, `Modify`, `Commands`, `Window`, `Help`
-  - `Ctrl+K` / `Ctrl+Shift+P` — Command Palette
-  - `F1` / `Ctrl+/` — Keyboard Shortcuts
+  - `Ctrl+K` / `Ctrl+Shift+P` - Command Palette
+  - `F1` / `Ctrl+/` - Keyboard Shortcuts
   - Drag column dividers to resize (double-click to reset); drag headers to reorder and recompile the live perspective AST.
 - **CLI (`databasecraft-mcp`)**:
   ```powershell

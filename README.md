@@ -98,13 +98,13 @@ cargo run -p databasecraft-app -- --control 14113
 
 ## Deep Documentation
 
-* 📄 [**DatabaseCraft Help & Operator Guide**](HELP.md) — Quickstart tour, Relational Canvas walkthrough, CLI/MCP cheatsheet, and safety rules.
+* 📄 [**DatabaseCraft Help & Operator Guide**](HELP.md) - Quickstart tour, Relational Canvas walkthrough, CLI/MCP cheatsheet, and safety rules.
 * 📄 **Crate Sub-READMEs**: [`databasecraft-core`](crates/databasecraft-core/README.md) · [`databasecraft-store`](crates/databasecraft-store/README.md) · [`databasecraft-mcp`](crates/databasecraft-mcp/README.md) · [`databasecraft-app`](crates/databasecraft-app/README.md)
-* 📄 [**The CFO & Executive 24/7 Relational Cockpit**](docs/CFO_RELATIONAL_CANVAS.md) — Operational and architectural guide for running continuous financial perspectives.
-* 📄 [**The CTO Resident Operations Watchdog**](docs/CTO_RESIDENT_WATCHDOG.md) — Autonomous database health, quiescence anomaly detection, and Craft Notification Bus.
-* 📄 [**Product Requirements Document (PRD)**](docs/PRD.md) — 5-tier system architecture, functional specs (F1–F35), and containment rules.
-* 📄 [**Cross-Craft Multi-App Integration**](docs/CROSS_CRAFT_FLOWS.md) — Export payload specifications for DesignCraft, DeckCraft, WordCraft, GridCraft, and PdfCraft.
-* 📄 [**Hybrid RAG & Vector Facility**](docs/RAG_FACILITY.md) — In-process dense vector embeddings and SQLite FTS5 Reciprocal Rank Fusion (RRF).
+* 📄 [**The CFO & Executive 24/7 Relational Cockpit**](docs/CFO_RELATIONAL_CANVAS.md) - Operational and architectural guide for running continuous financial perspectives.
+* 📄 [**The CTO Resident Operations Watchdog**](docs/CTO_RESIDENT_WATCHDOG.md) - Autonomous database health, quiescence anomaly detection, and Craft Notification Bus.
+* 📄 [**Product Requirements Document (PRD)**](docs/PRD.md) - 5-tier system architecture, functional specs (F1–F35), and containment rules.
+* 📄 [**Cross-Craft Multi-App Integration**](docs/CROSS_CRAFT_FLOWS.md) - Export payload specifications for DesignCraft, DeckCraft, WordCraft, GridCraft, and PdfCraft.
+* 📄 [**Hybrid RAG & Vector Facility**](docs/RAG_FACILITY.md) - In-process dense vector embeddings and SQLite FTS5 Reciprocal Rank Fusion (RRF).
 
 ---
 
@@ -129,4 +129,4 @@ cargo run -p databasecraft-app -- --control 14113
 - MCP stdio framing (`MCP 2026-07-28`) + TCP Plane 2 on control port `14113`.
 
 **Lineage:**  
-Storytold ArtCraft ([storytold/artcraft](https://github.com/storytold/artcraft) — *"the IDE for artists"*) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both human CLI and agent MCP server (stdio), headless-first, with `run.json` and report artifacts. DatabaseCraft provides the relational keystone for this ecosystem.
+Storytold ArtCraft ([storytold/artcraft](https://github.com/storytold/artcraft) - *"the IDE for artists"*) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both human CLI and agent MCP server (stdio), headless-first, with `run.json` and report artifacts. DatabaseCraft provides the relational keystone for this ecosystem.
