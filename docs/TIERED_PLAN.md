@@ -49,3 +49,54 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 - [x] Tofu Guard verification (100% font glyph coverage, zero tofu placeholder boxes).
 - [x] Headless `--smoke` parity validation.
 - [x] Standalone release binary packaging and NSIS installer.
+
+---
+
+## Reality check (2026-12-09, Claude Opus 5.5)
+
+The ticks above were written by earlier agents and overstate what exists. Spot check of the code on 2026-12-09 (about 18k lines in 15 files):
+
+- **No way to open an existing database from the GUI.** No file dialog crate; the "recent databases" list is the four seed files (`ecommerce.db`, `northwind.db`, `film.db`, `kpi.db`). A user database only via the `--db` CLI argument. For a "database studio" this is the first gap to close.
+- **"SQL & NLQ Console" has no language model.** `ai.rs::nl_to_sql` is keyword/pattern matching (`extract_number_after`, `extract_word_after`). No LLM client anywhere in the workspace.
+- **"RAG & Vectors" uses hash pseudo-embeddings.** `generate_text_embedding` is 128-dim FNV-1a bag-of-words hashing (`databasecraft-store/src/vector.rs`). Fine as a lexical fallback; not semantic, so `semantic_dedupe` is a misnomer.
+- **`Command::RecordInsert` builds SQL literals by string formatting** with manual quote escaping (`databasecraft-core/src/lib.rs` around line 296) instead of bound parameters, although the store layer already uses `?N` placeholders elsewhere. Switch to bound parameters.
+- **SQLite only.** The canvas compiler (`canvas.rs`) emits SQLite JSON functions (`json_group_array`, `json_object`). The Storytold beta pitch ("Visual SQLite/Postgres/DuckDB studio", `docs/STORYTOLD_BETA_TODO.md`) promises engines that do not exist yet.
+- `gui.rs` is a single 6.5k-line file.
+
+Tier 5 below starts from this baseline. Rule for every item: tested against a real database file or server, not seed data alone; no box ticked without a test that would fail if the feature were missing.
+
+## Tier 5 - Real databases, more engines, version history (planned)
+
+Background: `mcp-central-docs/research/2026-12-08-dolt-doltlite-evaluation.md` (Dolt family) and the 2026-12-09 decision: support the Dolt family, but via Postgres first, MySQL/Dolt only on demand. Estimates are AI-assisted working days.
+
+### 5.0 Foundations (2-3 days)
+- [ ] File > Open / Open Recent for any existing `.sqlite` / `.db` / `.dbcraft` file (native dialog, e.g. `rfd` crate), real recent-files list persisted per user, no hardcoded paths.
+- [ ] Bound parameters in `RecordInsert` and every other write path; test with quotes, NULLs, unicode, BLOBs.
+- [ ] Honest labels in UI and README: "keyword NLQ" until a model is wired, "lexical vectors" until real embeddings exist.
+- [ ] Optional: real NLQ through a local model (Ollama) or the fleet's model routing, with generated SQL shown and requiring confirmation before running writes.
+- [ ] Split `gui.rs` by workspace.
+
+### 5.1 Engine abstraction (2 days)
+- [ ] `Engine` / `Dialect` trait under the canvas compiler: identifier quoting, JSON aggregation (`json_group_array`/`json_object` for SQLite, `json_agg`/`json_build_object` for Postgres, `list`/`struct_pack` or JSON for DuckDB, `JSON_ARRAYAGG`/`JSON_OBJECT` for MySQL), schema introspection, limits/paging.
+- [ ] SQLite stays the reference implementation; canvas tests run per dialect.
+
+### 5.2 Postgres connector (3-4 days)
+- [ ] Connect via URL (crates.io pick at implementation time: `tokio-postgres` / `postgres` or `sqlx`); credentials in the OS keychain, never in config files.
+- [ ] Schema introspection (information_schema / pg_catalog), FK sprouting, canvas queries, in-place edit with primary-key write-back.
+- [ ] Integration tests against a throwaway Postgres in Docker on Goliath.
+- [ ] Doltgres works through this connector (Postgres wire protocol); smoke test against `dolthub/doltgresql` container.
+
+### 5.3 Dolt family detection and History workspace (3 days)
+- [ ] On connect, probe `SELECT dolt_version()`; only then show the History workspace.
+- [ ] History workspace: commit log (`dolt_log`), diff between two commits or branches (`dolt_diff_<table>`), per-cell blame, table "as of" a commit or date, branch switcher.
+- [ ] Watchdog integration: unexpected mutations on quiescent tables shown with the commit and author that made them.
+- [ ] Read-only by default on Dolt targets; commits and merges from the UI only after explicit confirmation.
+
+### 5.4 DuckDB (2 days)
+- [ ] `duckdb` crate, file-based; analytics perspectives over Parquet/CSV via DuckDB.
+
+### 5.5 MySQL / Dolt (on demand only)
+- [ ] MySQL connector and dialect; Dolt then works the same way as Doltgres in 5.3. Not scheduled until someone needs it.
+
+### 5.6 DoltLite (blocked)
+- [ ] Same SQLite dialect, so it would give the History workspace on local files almost for free. Blocked: the `doltlite` Rust crate does not build on Windows (MSVC zlib) as of 2026-12-08. Revisit at the fleet-wide Dolt re-check on 2027-03-08.
