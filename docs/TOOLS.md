@@ -1,4 +1,4 @@
-# DatabaseCraft — FastMCP & CLI Tools Specification
+# DatabaseCraft - FastMCP & CLI Tools Specification
 
 **Protocol Version**: MCP `2026-07-28`  
 **Parent Standard**: [`mcp-central-docs/standards/RUST_ARTCRAFT_STANDARD.md`](../../mcp-central-docs/standards/RUST_ARTCRAFT_STANDARD.md)  

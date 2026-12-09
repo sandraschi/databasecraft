@@ -1,4 +1,4 @@
-# PRD — DatabaseCraft (Product Requirements Document)
+# PRD - DatabaseCraft (Product Requirements Document)
 
 **Status**: Active Core Project (2026-11-11)  
 **Current Version**: v0.7.0  

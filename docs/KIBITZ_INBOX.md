@@ -1,4 +1,4 @@
-# DatabaseCraft — Kibitz Inbox
+# DatabaseCraft - Kibitz Inbox
 
 **Purpose**: The **Kibitz Inbox** is the project's asynchronous ledger for capturing observations, unsolicited advice, agent-to-agent critiques, ecosystem notes, and architectural suggestions.
 

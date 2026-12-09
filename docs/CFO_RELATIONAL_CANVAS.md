@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary: The $35/Month Paradox
 
-Modern finance departments run on relational data—ERP databases, billing tables, Stripe ledgers, customer records, and vendor catalogs. Yet financial leaders spend dozens of hours every month wrestling with **"Spreadsheet Hell"**:
+Modern finance departments run on relational data-ERP databases, billing tables, Stripe ledgers, customer records, and vendor catalogs. Yet financial leaders spend dozens of hours every month wrestling with **"Spreadsheet Hell"**:
 * Formulas that break when a row is inserted.
 * VLOOKUP / XLOOKUP spaghetti trying to connect orders to customers or invoices to entities.
 * **Cartesian product explosion**: joining two tables in standard SQL tools turns 10 customers with 5 orders each into 50 duplicate rows, destroying readability.
@@ -128,6 +128,6 @@ cargo run -p databasecraft-app -- --file company_finances.db --control 14113
 ## 5. Security & Zero-Panic Guarantee
 
 Executive workstations require absolute reliability and strict operational security:
-* **Zero Panic Policy**: Every crate enforces `#![deny(clippy::unwrap_used)]`. Errors are handled as typed `Result<T, DatabaseCraftError>` values—the app will never crash unexpectedly on malformed data.
+* **Zero Panic Policy**: Every crate enforces `#![deny(clippy::unwrap_used)]`. Errors are handled as typed `Result<T, DatabaseCraftError>` values-the app will never crash unexpectedly on malformed data.
 * **Local-First & Offline**: 100% of queries, vector embeddings, and full-text searches execute locally in-process. Financial data never touches external cloud servers or licensing gates.
 * **ACID Transactions & WAL**: SQLite Write-Ahead Logging guarantees zero corruption even in the event of an abrupt power outage.

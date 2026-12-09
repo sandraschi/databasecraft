@@ -1,4 +1,4 @@
-# DatabaseCraft — Cross-Craft Multi-App Integration
+# DatabaseCraft - Cross-Craft Multi-App Integration
 
 **Status**: Active Standard (2026-11-01)  
 **Parent Standard**: [`mcp-central-docs/patterns/CRAFT_MULTI_APP_FLOWS.md`](../../mcp-central-docs/patterns/CRAFT_MULTI_APP_FLOWS.md)  

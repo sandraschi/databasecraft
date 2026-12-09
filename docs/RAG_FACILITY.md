@@ -1,4 +1,4 @@
-# DatabaseCraft — Modern RAG & Hybrid Search Facility
+# DatabaseCraft - Modern RAG & Hybrid Search Facility
 
 **Specification Version**: 0.2.0-dev  
 **Module**: [`crates/databasecraft-store/src/vector.rs`](../crates/databasecraft-store/src/vector.rs) & [`crates/databasecraft-core`](../crates/databasecraft-core)
