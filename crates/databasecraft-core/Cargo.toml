@@ -13,5 +13,8 @@ chrono = { workspace = true }
 uuid = { workspace = true }
 databasecraft-store = { path = "../databasecraft-store" }
 
+[dev-dependencies]
+rusqlite = { workspace = true }
+
 [lints]
 workspace = true

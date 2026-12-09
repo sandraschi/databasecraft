@@ -265,6 +265,74 @@ impl DatabaseStore {
         Ok(rows)
     }
 
+    /// Execute one statement with bound parameters (`?1`, `?2`, ...). Values are never
+    /// spliced into the SQL text. Returns the number of rows changed.
+    pub fn execute_params(
+        &self,
+        sql: &str,
+        params: &[serde_json::Value],
+    ) -> Result<usize, StoreError> {
+        let values: Vec<rusqlite::types::Value> = params.iter().map(json_to_sqlite_value).collect();
+        self.execute_raw_params(sql, &values)
+    }
+
+    /// Like [`execute_params`](Self::execute_params), but also returns
+    /// `last_insert_rowid()` read under the same lock, so a concurrent writer
+    /// cannot slip in between the insert and the id lookup.
+    pub fn insert_params(
+        &self,
+        sql: &str,
+        params: &[serde_json::Value],
+    ) -> Result<(usize, i64), StoreError> {
+        let values: Vec<rusqlite::types::Value> = params.iter().map(json_to_sqlite_value).collect();
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let changed = conn.execute(sql, rusqlite::params_from_iter(values.iter()))?;
+        Ok((changed, conn.last_insert_rowid()))
+    }
+
+    /// Execute one statement with already-typed SQLite values (lossless: BLOBs stay BLOBs).
+    pub fn execute_raw_params(
+        &self,
+        sql: &str,
+        params: &[rusqlite::types::Value],
+    ) -> Result<usize, StoreError> {
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let changed = conn.execute(sql, rusqlite::params_from_iter(params.iter()))?;
+        Ok(changed)
+    }
+
+    /// Run a SELECT and return column names plus rows as native SQLite values.
+    /// Unlike [`query`](Self::query) nothing is converted for display, so BLOBs,
+    /// REALs and very large integers survive a copy unchanged.
+    pub fn query_raw(
+        &self,
+        sql: &str,
+    ) -> Result<(Vec<String>, Vec<Vec<rusqlite::types::Value>>), StoreError> {
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let mut stmt = conn.prepare(sql)?;
+        let col_count = stmt.column_count();
+        let columns: Vec<String> = stmt.column_names().map(|c| c.to_string()).collect();
+        let mut rows = Vec::new();
+        let mut query_rows = stmt.query([])?;
+        while let Some(row) = query_rows.next()? {
+            let mut values = Vec::with_capacity(col_count);
+            for i in 0..col_count {
+                values.push(row.get::<_, rusqlite::types::Value>(i)?);
+            }
+            rows.push(values);
+        }
+        Ok((columns, rows))
+    }
+
     /// Discover the primary key column name for a given table, if one exists.
     pub fn get_primary_key(&self, table_name: &str) -> Result<Option<String>, StoreError> {
         let schema = self.table_schema(table_name)?;
@@ -972,9 +1040,10 @@ impl DatabaseStore {
 
     /// Backup the database into another file using SQLite VACUUM INTO.
     pub fn backup_into(&self, target_path: &str) -> Result<(), StoreError> {
-        let escaped = target_path.replace('\'', "''");
-        let sql = format!("VACUUM INTO '{escaped}';");
-        self.execute(&sql)?;
+        self.execute_params(
+            "VACUUM INTO ?1",
+            &[serde_json::Value::String(target_path.to_string())],
+        )?;
         Ok(())
     }
 
@@ -1217,37 +1286,25 @@ impl DatabaseStore {
             );
             let _ = clean_store.execute(&ddl);
 
-            // Copy rows safely row-by-row
-            if let Ok(qr) = self.query(&format!("SELECT * FROM \"{}\";", tbl.name)) {
-                for row in &qr.rows {
-                    let mut col_names = Vec::new();
-                    let mut val_strs = Vec::new();
-                    for (col_name, val) in qr.columns.iter().zip(row.iter()) {
-                        col_names.push(format!("\"{}\"", col_name));
-                        match val {
-                            serde_json::Value::Null => val_strs.push("NULL".to_string()),
-                            serde_json::Value::Bool(b) => {
-                                val_strs.push(if *b { "1".to_string() } else { "0".to_string() })
-                            }
-                            serde_json::Value::Number(n) => val_strs.push(n.to_string()),
-                            serde_json::Value::String(s) => {
-                                val_strs.push(format!("'{}'", s.replace('\'', "''")))
-                            }
-                            _ => {
-                                val_strs.push(format!("'{}'", val.to_string().replace('\'', "''")))
-                            }
-                        }
-                    }
-                    if !col_names.is_empty() {
-                        let ins = format!(
-                            "INSERT OR IGNORE INTO \"{}\" ({}) VALUES ({});",
-                            tbl.name,
-                            col_names.join(", "),
-                            val_strs.join(", ")
-                        );
-                        if clean_store.execute(&ins).is_ok() {
-                            total_recovered_rows += 1;
-                        }
+            // Copy rows row-by-row with native values and bound parameters, so BLOBs,
+            // REALs and quotes survive (the display-oriented `query` turns BLOBs into hex text).
+            if let Ok((columns, rows)) = self.query_raw(&format!("SELECT * FROM \"{}\";", tbl.name))
+            {
+                if columns.is_empty() {
+                    continue;
+                }
+                let col_names: Vec<String> = columns.iter().map(|c| format!("\"{c}\"")).collect();
+                let placeholders: Vec<String> =
+                    (1..=columns.len()).map(|i| format!("?{i}")).collect();
+                let ins = format!(
+                    "INSERT OR IGNORE INTO \"{}\" ({}) VALUES ({});",
+                    tbl.name,
+                    col_names.join(", "),
+                    placeholders.join(", ")
+                );
+                for row in &rows {
+                    if let Ok(changed) = clean_store.execute_raw_params(&ins, row) {
+                        total_recovered_rows += changed;
                     }
                 }
             }

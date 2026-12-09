@@ -185,7 +185,7 @@ pub fn available_blueprints() -> Vec<BlueprintDescriptor> {
             id: "billing".to_string(),
             name: "Card Billing & Subscriptions (Stripe mirror)".to_string(),
             category: "Commerce & Billing".to_string(),
-            description: "Stripe-mirrored card billing: customers, products, prices, subscriptions with lifecycle states, and invoices. Local mirror of the Stripe system of record — upsert by Stripe ID, never hand-written card data.".to_string(),
+            description: "Stripe-mirrored card billing: customers, products, prices, subscriptions with lifecycle states, and invoices. Local mirror of the Stripe system of record - upsert by Stripe ID, never hand-written card data.".to_string(),
             table_count: 5,
             tables: vec![
                 "stripe_customers".to_string(),

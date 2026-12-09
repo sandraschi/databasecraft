@@ -68,6 +68,10 @@ pub struct SyntheticResult {
     pub requested_count: usize,
     pub generated_records: Vec<Value>,
     pub inserted: bool,
+    #[serde(default)]
+    pub inserted_rows: usize,
+    #[serde(default)]
+    pub insert_errors: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -459,6 +463,8 @@ pub fn generate_synthetic(
         .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
 
     let mut generated_records = Vec::with_capacity(count);
+    let mut inserted_rows = 0usize;
+    let mut insert_errors: Vec<String> = Vec::new();
 
     // Look up existing FK target IDs so relational integrity is 100% valid
     let mut fk_id_pools: std::collections::HashMap<String, Vec<i64>> =
@@ -552,26 +558,23 @@ pub fn generate_synthetic(
         if insert {
             if let Some(obj) = record_val.as_object() {
                 let mut cols = Vec::new();
-                let mut vals = Vec::new();
+                let mut params = Vec::new();
                 for (k, v) in obj {
                     cols.push(format!("\"{}\"", k));
-                    match v {
-                        Value::Null => vals.push("NULL".to_string()),
-                        Value::Bool(b) => {
-                            vals.push(if *b { "1".to_string() } else { "0".to_string() })
-                        }
-                        Value::Number(n) => vals.push(n.to_string()),
-                        Value::String(s) => vals.push(format!("'{}'", s.replace('\'', "''"))),
-                        _ => vals.push(format!("'{}'", v.to_string().replace('\'', "''"))),
-                    }
+                    params.push(v.clone());
                 }
+                let placeholders: Vec<String> =
+                    (1..=params.len()).map(|i| format!("?{i}")).collect();
                 let insert_sql = format!(
                     "INSERT INTO \"{}\" ({}) VALUES ({});",
                     table,
                     cols.join(", "),
-                    vals.join(", ")
+                    placeholders.join(", ")
                 );
-                let _ = store.execute(&insert_sql);
+                match store.execute_params(&insert_sql, &params) {
+                    Ok(_) => inserted_rows += 1,
+                    Err(e) => insert_errors.push(e.to_string()),
+                }
             }
         }
 
@@ -582,7 +585,10 @@ pub fn generate_synthetic(
         table: table.to_string(),
         requested_count: count,
         generated_records,
-        inserted: insert,
+        // Only claim success when every requested row actually landed.
+        inserted: insert && insert_errors.is_empty() && inserted_rows == count,
+        inserted_rows,
+        insert_errors,
     })
 }
 
@@ -674,29 +680,22 @@ pub fn ingest_document(
     // 3. Insert each chunk into relational table, vector store, and FTS5
     for chunk in &chunks {
         let insert_sql = format!(
-            "INSERT INTO \"{table}\" (title, chunk_index, heading, body, tags, char_count) 
-             VALUES ('{}', {}, '{}', '{}', '{}', {});",
-            title.replace('\'', "''"),
-            chunk.chunk_index,
-            chunk.heading.replace('\'', "''"),
-            chunk.body.replace('\'', "''"),
-            tags_json.replace('\'', "''"),
-            chunk.char_count
+            "INSERT INTO \"{table}\" (title, chunk_index, heading, body, tags, char_count) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6);"
         );
-        store
-            .execute(&insert_sql)
+        let (_, doc_id) = store
+            .insert_params(
+                &insert_sql,
+                &[
+                    json!(title),
+                    json!(chunk.chunk_index),
+                    json!(chunk.heading),
+                    json!(chunk.body),
+                    json!(tags_json),
+                    json!(chunk.char_count),
+                ],
+            )
             .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
-
-        // Retrieve inserted id
-        let id_qr = store
-            .query("SELECT last_insert_rowid();")
-            .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
-        let doc_id = id_qr
-            .rows
-            .first()
-            .and_then(|r| r.first())
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0);
 
         // Vector embedding
         let emb = generate_text_embedding(&format!("{} {}", chunk.heading, chunk.body), 128);
@@ -712,13 +711,18 @@ pub fn ingest_document(
 
         // FTS index
         let fts_sql = format!(
-            "INSERT INTO \"{fts_table}\" (rowid, heading, body, tags) VALUES ({doc_id}, '{}', '{}', '{}');",
-            chunk.heading.replace('\'', "''"),
-            chunk.body.replace('\'', "''"),
-            tags_json.replace('\'', "''")
+            "INSERT INTO \"{fts_table}\" (rowid, heading, body, tags) VALUES (?1, ?2, ?3, ?4);"
         );
         store
-            .execute(&fts_sql)
+            .execute_params(
+                &fts_sql,
+                &[
+                    json!(doc_id),
+                    json!(chunk.heading),
+                    json!(chunk.body),
+                    json!(tags_json),
+                ],
+            )
             .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
     }
 

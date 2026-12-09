@@ -835,6 +835,7 @@ version = "0.7.0"
 dependencies = [
  "chrono",
  "databasecraft-store",
+ "rusqlite",
  "serde",
  "serde_json",
  "tokio",

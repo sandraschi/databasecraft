@@ -293,40 +293,29 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
             })?;
 
             let mut col_names = Vec::new();
-            let mut val_placeholders = Vec::new();
+            let mut params = Vec::new();
             for (k, v) in obj {
                 validate_identifier(k)?;
                 col_names.push(format!("\"{}\"", k));
-                match v {
-                    Value::Null => val_placeholders.push("NULL".to_string()),
-                    Value::Bool(b) => {
-                        val_placeholders.push(if *b { "1".to_string() } else { "0".to_string() })
-                    }
-                    Value::Number(n) => val_placeholders.push(n.to_string()),
-                    Value::String(s) => {
-                        val_placeholders.push(format!("'{}'", s.replace('\'', "''")))
-                    }
-                    _ => val_placeholders.push(format!("'{}'", v.to_string().replace('\'', "''"))),
-                }
+                params.push(v.clone());
             }
 
-            let sql = format!(
-                "INSERT INTO \"{}\" ({}) VALUES ({});",
-                table,
-                col_names.join(", "),
-                val_placeholders.join(", ")
-            );
-            store.execute(&sql)?;
+            // Values are bound parameters, never spliced into the SQL text.
+            let sql = if col_names.is_empty() {
+                format!("INSERT INTO \"{}\" DEFAULT VALUES;", table)
+            } else {
+                let placeholders: Vec<String> =
+                    (1..=params.len()).map(|i| format!("?{i}")).collect();
+                format!(
+                    "INSERT INTO \"{}\" ({}) VALUES ({});",
+                    table,
+                    col_names.join(", "),
+                    placeholders.join(", ")
+                )
+            };
+            let (_, rowid) = store.insert_params(&sql, &params)?;
             notifications::global_notification_bus().record_mutation(&table);
-
-            // Retrieve last insert id
-            let id_qr = store.query("SELECT last_insert_rowid() AS id;")?;
-            let inserted_id = id_qr
-                .rows
-                .first()
-                .and_then(|r| r.first())
-                .cloned()
-                .unwrap_or(Value::Null);
+            let inserted_id = json!(rowid);
 
             Ok(json!({
                 "success": true,
@@ -340,32 +329,27 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                 DatabaseCraftError::InvalidInput("changes must be a JSON object".to_string())
             })?;
 
+            if obj.is_empty() {
+                return Err(DatabaseCraftError::InvalidInput(
+                    "changes must contain at least one column".to_string(),
+                ));
+            }
             let mut set_clauses = Vec::new();
+            let mut params = Vec::new();
             for (k, v) in obj {
                 validate_identifier(k)?;
-                let formatted_val = match v {
-                    Value::Null => "NULL".to_string(),
-                    Value::Bool(b) => {
-                        if *b {
-                            "1".to_string()
-                        } else {
-                            "0".to_string()
-                        }
-                    }
-                    Value::Number(n) => n.to_string(),
-                    Value::String(s) => format!("'{}'", s.replace('\'', "''")),
-                    _ => format!("'{}'", v.to_string().replace('\'', "''")),
-                };
-                set_clauses.push(format!("\"{}\" = {}", k, formatted_val));
+                params.push(v.clone());
+                set_clauses.push(format!("\"{}\" = ?{}", k, params.len()));
             }
+            params.push(json!(id));
 
             let sql = format!(
-                "UPDATE \"{}\" SET {} WHERE id = {};",
+                "UPDATE \"{}\" SET {} WHERE id = ?{};",
                 table,
                 set_clauses.join(", "),
-                id
+                params.len()
             );
-            let affected = store.execute(&sql)?;
+            let affected = store.execute_params(&sql, &params)?;
             notifications::global_notification_bus().record_mutation(&table);
 
             Ok(json!({
@@ -377,8 +361,8 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
         }
         Command::RecordDelete { table, id } => {
             validate_identifier(&table)?;
-            let sql = format!("DELETE FROM \"{}\" WHERE id = {};", table, id);
-            let affected = store.execute(&sql)?;
+            let sql = format!("DELETE FROM \"{}\" WHERE id = ?1;", table);
+            let affected = store.execute_params(&sql, &[json!(id)])?;
             notifications::global_notification_bus().record_mutation(&table);
             Ok(json!({
                 "success": true,
@@ -624,10 +608,12 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
             let should_insert = insert.unwrap_or(false);
             let res = ai::generate_synthetic(store, &table, count, should_insert)?;
             Ok(json!({
-                "success": true,
+                "success": !should_insert || res.inserted,
                 "table": res.table,
                 "requested_count": res.requested_count,
                 "inserted": res.inserted,
+                "inserted_rows": res.inserted_rows,
+                "insert_errors": res.insert_errors,
                 "records": res.generated_records,
             }))
         }
