@@ -1,0 +1,222 @@
+//! PostgreSQL / Doltgres backend tests.
+//!
+//! The dialect translation tests always run. The server tests need a real server and
+//! are `#[ignore]`d; run them with
+//!   DATABASECRAFT_TEST_PG_URL=postgres://user:pass@127.0.0.1:PORT/db \
+//!   DATABASECRAFT_TEST_DOLTGRES_URL=postgres://user:pass@127.0.0.1:PORT/db \
+//!   cargo test -p databasecraft-core --test postgres_tests -- --ignored --test-threads=1
+//! A missing URL makes the test fail loudly rather than pass silently.
+
+use databasecraft_core::canvas::{
+    sqlite_to_postgres, CanvasColumn, CanvasCompiler, CanvasFilter, CanvasNestedRelation,
+    CanvasSpec, FilterOp,
+};
+use databasecraft_core::{dispatch, Command};
+use databasecraft_store::{DatabaseStore, SqlDialect};
+use serde_json::json;
+
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+#[test]
+fn dialect_rewrites_compiler_constructs_only() {
+    let sql = "SELECT (SELECT COALESCE(json_group_array(json_object('n', c.\"name\", 'kids', json((SELECT 1)))), json('[]')) FROM t AS c WHERE c.\"name\" LIKE '%json_group_array(json_object( LIKE x%') AS k";
+    let pg = sqlite_to_postgres(sql);
+    assert!(pg.contains("COALESCE(json_agg(json_build_object('n'"));
+    assert!(pg.contains("'[]'::json"));
+    assert!(pg.contains("'kids', ((SELECT 1))"));
+    assert!(pg.contains("c.\"name\" ILIKE '"));
+    // The literal is untouched.
+    assert!(pg.contains("'%json_group_array(json_object( LIKE x%'"));
+}
+
+fn url(var: &str) -> Result<String, Box<dyn std::error::Error>> {
+    std::env::var(var)
+        .map_err(|_| format!("{var} is not set; see the header of postgres_tests.rs").into())
+}
+
+/// Shop schema with a 1:N relation, mixed types and a sequence-backed id.
+fn setup_shop(store: &DatabaseStore) -> TestResult {
+    store.execute(
+        "DROP TABLE IF EXISTS order_items; DROP TABLE IF EXISTS orders; DROP TABLE IF EXISTS customers;
+         CREATE TABLE customers (id SERIAL PRIMARY KEY, name VARCHAR(80) NOT NULL, city TEXT, vip BOOLEAN DEFAULT false, joined DATE);
+         CREATE TABLE orders (id SERIAL PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total NUMERIC(10,2), note TEXT);
+         INSERT INTO customers (name, city, vip, joined) VALUES ('Ada', 'Wien', true, '2024-01-02'), ('Bob', 'Graz', false, NULL);
+         INSERT INTO orders (customer_id, total, note) VALUES (1, 10.50, 'first'), (1, 20.00, NULL), (2, 5.25, 'it''s small');",
+    )?;
+    Ok(())
+}
+
+async fn exercise_backend(store: &DatabaseStore) -> TestResult {
+    setup_shop(store)?;
+
+    // Introspection
+    let tables = store.list_tables()?;
+    assert!(
+        tables.contains(&"customers".to_string()) && tables.contains(&"orders".to_string()),
+        "{tables:?}"
+    );
+    let orders = store.table_schema("orders")?;
+    assert!(
+        orders.columns.iter().any(|c| c.name == "id" && c.pk),
+        "{orders:?}"
+    );
+    assert!(
+        orders
+            .foreign_keys
+            .iter()
+            .any(|fk| fk.from == "customer_id" && fk.table == "customers" && fk.to == "id"),
+        "foreign key missing: {:?}",
+        orders.foreign_keys
+    );
+
+    // Typed results over the text protocol
+    let q = store.query("SELECT id, name, vip, joined, (SELECT SUM(total) FROM orders o WHERE o.customer_id = c.id) AS spent FROM customers c ORDER BY id;")?;
+    assert_eq!(q.row_count, 2);
+    assert_eq!(q.rows[0][0], json!(1));
+    assert_eq!(q.rows[0][2], json!(true));
+    assert_eq!(q.rows[0][3], json!("2024-01-02"));
+    assert_eq!(q.rows[0][4], json!(30.5));
+
+    // Writes through the command bus: bound text parameters cast to real types
+    let ins = dispatch(
+        Command::RecordInsert {
+            table: "customers".to_string(),
+            record: json!({"name": "O'Neil; DROP TABLE customers; --", "city": null, "vip": true, "joined": "2026-12-09"}),
+        },
+        store,
+    )
+    .await;
+    assert_eq!(ins["success"], true, "{ins}");
+    assert_eq!(
+        ins["inserted_id"],
+        json!(3),
+        "lastval() should report the serial id: {ins}"
+    );
+    let upd = dispatch(
+        Command::RecordUpdate {
+            table: "orders".to_string(),
+            id: 3,
+            changes: json!({"total": 7.75, "note": "updated"}),
+        },
+        store,
+    )
+    .await;
+    assert_eq!(upd["rows_affected"], 1, "{upd}");
+    let check = store.query("SELECT total, note FROM orders WHERE id = 3;")?;
+    assert_eq!(check.rows[0], vec![json!(7.75), json!("updated")]);
+    store.update_cell("customers", "id", &json!(2), "city", &json!("Linz"))?;
+    let city = store.query("SELECT city FROM customers WHERE id = 2;")?;
+    assert_eq!(city.rows[0][0], json!("Linz"));
+    assert_eq!(
+        store.query("SELECT COUNT(*) FROM customers;")?.rows[0][0],
+        json!(3)
+    );
+
+    // Statement check: compiles without running, read-only detection, multi-statement rejected
+    assert!(store.check_statement("SELECT * FROM orders")?);
+    assert!(!store.check_statement("DELETE FROM orders WHERE id = 1")?);
+    assert!(store
+        .check_statement("SELECT 1; DROP TABLE orders")
+        .is_err());
+    assert!(store.check_statement("SELECT nope FROM orders").is_err());
+    assert_eq!(
+        store.query("SELECT COUNT(*) FROM orders;")?.rows[0][0],
+        json!(3)
+    );
+
+    // Relational canvas: nested 1:N without row explosion, case-insensitive filter
+    let mut spec = CanvasSpec::new("customers");
+    spec.columns = vec![CanvasColumn::new("name")];
+    spec.filters = vec![CanvasFilter {
+        column: "city".to_string(),
+        op: FilterOp::Like,
+        value: json!("%wien%"),
+    }];
+    let relation: CanvasNestedRelation = serde_json::from_value(json!({
+        "relation_name": "orders",
+        "target_table": "orders",
+        "parent_key_col": "id",
+        "foreign_key_col": "customer_id",
+        "columns": [CanvasColumn::new("total")],
+    }))?;
+    spec.nested_relations = vec![relation];
+    let canvas = CanvasCompiler::execute(store, &spec)?;
+    let rows = canvas["data"].as_array().ok_or("no data rows")?;
+    assert_eq!(rows.len(), 1, "ILIKE should match 'Wien': {canvas}");
+    assert_eq!(
+        rows[0]["orders"].as_array().map(|a| a.len()),
+        Some(2),
+        "{canvas}"
+    );
+
+    // VACUUM is real maintenance on Postgres too, so it is allowed.
+    let vac = dispatch(Command::Vacuum, store).await;
+    assert_eq!(vac["success"], true, "{vac}");
+    // SQLite-only features (vector store, FTS5, salvage) fail clearly instead of oddly.
+    let vec_init = dispatch(
+        Command::VectorInit {
+            table: "embeddings".to_string(),
+            dimensions: 8,
+        },
+        store,
+    )
+    .await;
+    assert_eq!(vec_init["success"], false, "{vec_init}");
+    assert!(
+        vec_init["error"]
+            .as_str()
+            .unwrap_or("")
+            .contains("only available for SQLite"),
+        "{vec_init}"
+    );
+    assert!(store.list_perspectives()?.is_empty());
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore]
+async fn postgres_backend_end_to_end() -> TestResult {
+    let store = DatabaseStore::connect_postgres(&url("DATABASECRAFT_TEST_PG_URL")?)?;
+    assert_eq!(store.dialect(), SqlDialect::Postgres);
+    let status = dispatch(Command::Status, &store).await;
+    assert_eq!(status["engine"]["engine"], "postgres", "{status}");
+    let label = status["engine"]["connection"].as_str().unwrap_or("");
+    let password = url("DATABASECRAFT_TEST_PG_URL")?
+        .split('@')
+        .next()
+        .and_then(|userinfo| userinfo.rsplit(':').next())
+        .unwrap_or("")
+        .to_string();
+    // User and password may be equal (admin/admin), so look for the userinfo form.
+    assert!(
+        !password.is_empty() && !label.contains(&format!(":{password}@")),
+        "label leaks password: {label}"
+    );
+    exercise_backend(&store).await
+}
+
+#[tokio::test]
+#[ignore]
+async fn doltgres_backend_end_to_end() -> TestResult {
+    let store = DatabaseStore::connect_postgres(&url("DATABASECRAFT_TEST_DOLTGRES_URL")?)?;
+    let status = dispatch(Command::Status, &store).await;
+    assert_eq!(
+        status["engine"]["engine"], "doltgres",
+        "Dolt detection failed: {status}"
+    );
+    assert!(status["engine"]["dolt_version"].is_string(), "{status}");
+    exercise_backend(&store).await
+}
+
+#[test]
+fn connection_label_hides_password() -> TestResult {
+    // Connect to a port nothing listens on: we only need the error path, and the
+    // error must not echo the password either.
+    match DatabaseStore::connect_postgres("postgres://admin:topsecret@127.0.0.1:9/none") {
+        Ok(_) => Err("connect to a closed port must fail".into()),
+        Err(e) => {
+            assert!(!e.to_string().contains("topsecret"), "{e}");
+            Ok(())
+        }
+    }
+}

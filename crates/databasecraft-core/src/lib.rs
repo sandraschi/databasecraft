@@ -245,6 +245,10 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
     match cmd {
         Command::Status => {
             let tables = store.list_tables()?;
+            // engine: sqlite / postgres / doltgres, server version, dolt_version if any
+            let engine = store
+                .engine_info()
+                .unwrap_or_else(|e| json!({"error": e.to_string()}));
             Ok(json!({
                 "app": APP_NAME,
                 "version": APP_VERSION,
@@ -252,6 +256,7 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                 "status": "ready",
                 "tables_count": tables.len(),
                 "tables": tables,
+                "engine": engine,
             }))
         }
         Command::SchemaInspect { table } => {
@@ -318,7 +323,8 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                     placeholders.join(", ")
                 )
             };
-            let (_, rowid) = store.insert_params(&sql, &params)?;
+            let pk = store.get_primary_key(&table).ok().flatten();
+            let (_, rowid) = store.insert_params_with_pk(&sql, &params, pk.as_deref())?;
             notifications::global_notification_bus().record_mutation(&table);
             let inserted_id = json!(rowid);
 

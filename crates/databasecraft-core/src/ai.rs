@@ -339,6 +339,14 @@ pub fn schema_prompt(schema: &FullSchema) -> String {
     out
 }
 
+fn nlq_system_prompt(dialect: databasecraft_store::SqlDialect) -> String {
+    let name = match dialect {
+        databasecraft_store::SqlDialect::Sqlite => "SQLite",
+        databasecraft_store::SqlDialect::Postgres => "PostgreSQL",
+    };
+    NLQ_SYSTEM_PROMPT.replace("SQLite", name)
+}
+
 const NLQ_SYSTEM_PROMPT: &str = "You write SQLite SQL for a desktop database tool. \
 Answer only with a JSON object {\"sql\": string, \"explanation\": string}. Rules: \
 exactly one SQLite statement; use only the tables and columns listed in the schema; \
@@ -388,9 +396,9 @@ pub fn nl_to_sql_llm(
         prompt.trim()
     );
     let mut last_err = String::new();
+    let system = nlq_system_prompt(store.dialect());
     for _attempt in 0..2 {
-        let raw = crate::llm::chat_json(cfg, model, NLQ_SYSTEM_PROMPT, &user)
-            .map_err(|e| e.to_string())?;
+        let raw = crate::llm::chat_json(cfg, model, &system, &user).map_err(|e| e.to_string())?;
         let parsed: Value = match serde_json::from_str(&raw) {
             Ok(v) => v,
             Err(e) => {
@@ -425,9 +433,9 @@ pub fn nl_to_sql_llm(
                 });
             }
             Err(e) => {
-                last_err = format!("SQLite rejected `{sql}`: {e}");
+                last_err = format!("the database rejected `{sql}`: {e}");
                 user.push_str(&format!(
-                    "\n\nYour previous statement `{sql}` failed in SQLite with: {e}. Return a corrected statement."
+                    "\n\nYour previous statement `{sql}` failed in the database with: {e}. Return a corrected statement."
                 ));
             }
         }
@@ -897,6 +905,9 @@ pub fn ingest_document(
                 ],
             )
             .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
+        let doc_id = doc_id.ok_or_else(|| {
+            DatabaseCraftError::Storage("insert did not report a row id".to_string())
+        })?;
 
         // Vector embedding
         let emb = generate_text_embedding(&format!("{} {}", chunk.heading, chunk.body), 128);

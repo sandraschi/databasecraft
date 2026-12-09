@@ -7,6 +7,7 @@
 #![deny(clippy::unimplemented)]
 #![deny(clippy::todo)]
 
+pub mod pg;
 pub mod vector;
 
 pub use vector::{
@@ -18,25 +19,42 @@ use rusqlite::{types::ValueRef, Connection};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 
 #[derive(Debug)]
 pub enum StoreError {
     Sqlite(String),
+    Postgres(String),
     Lock(String),
     InvalidInput(String),
     NotFound(String),
+    /// The feature exists only for SQLite / `.dbcraft` files.
+    Unsupported(String),
 }
 
 impl fmt::Display for StoreError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             StoreError::Sqlite(msg) => write!(f, "sqlite error: {msg}"),
+            StoreError::Postgres(msg) => write!(f, "postgres error: {msg}"),
             StoreError::Lock(msg) => write!(f, "store lock poisoned: {msg}"),
             StoreError::InvalidInput(msg) => write!(f, "invalid input: {msg}"),
             StoreError::NotFound(msg) => write!(f, "not found: {msg}"),
+            StoreError::Unsupported(msg) => write!(f, "not supported: {msg}"),
         }
     }
+}
+
+/// SQL dialect of the open database, for code that generates SQL (canvas, NLQ).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SqlDialect {
+    Sqlite,
+    Postgres,
+}
+
+enum Backend {
+    Sqlite(Mutex<Connection>),
+    Postgres(pg::PgBackend),
 }
 
 impl std::error::Error for StoreError {}
@@ -131,10 +149,77 @@ pub struct RepairReport {
 }
 
 pub struct DatabaseStore {
-    conn: Mutex<Connection>,
+    backend: Backend,
 }
 
 impl DatabaseStore {
+    /// Connect to a PostgreSQL-compatible server (Postgres, Doltgres) over plain TCP.
+    /// Accepts `postgres://user:pass@host:port/db` or `host=.. user=.. dbname=..`.
+    pub fn connect_postgres(conn_str: &str) -> Result<Self, StoreError> {
+        Ok(Self {
+            backend: Backend::Postgres(pg::PgBackend::connect(conn_str)?),
+        })
+    }
+
+    pub fn dialect(&self) -> SqlDialect {
+        match self.backend {
+            Backend::Sqlite(_) => SqlDialect::Sqlite,
+            Backend::Postgres(_) => SqlDialect::Postgres,
+        }
+    }
+
+    /// Engine name, server version and (for Dolt-family servers) the Dolt version.
+    pub fn engine_info(&self) -> Result<serde_json::Value, StoreError> {
+        match &self.backend {
+            Backend::Sqlite(_) => {
+                let v = self.query("SELECT sqlite_version();")?;
+                Ok(serde_json::json!({
+                    "engine": "sqlite",
+                    "server_version": v.rows.first().and_then(|r| r.first()).cloned(),
+                    "dolt_version": null,
+                }))
+            }
+            Backend::Postgres(p) => {
+                let (version, dolt) = p.engine_info()?;
+                Ok(serde_json::json!({
+                    "engine": if dolt.is_some() { "doltgres" } else { "postgres" },
+                    "server_version": version,
+                    "dolt_version": dolt,
+                    "connection": p.label,
+                }))
+            }
+        }
+    }
+
+    /// The SQLite connection, or `Unsupported` on a server backend. All SQLite-only
+    /// features (vectors, FTS5, salvage, VACUUM, PRAGMA diagnostics) go through here.
+    fn sqlite(&self) -> Result<MutexGuard<'_, Connection>, StoreError> {
+        match &self.backend {
+            Backend::Sqlite(m) => m.lock().map_err(|e| StoreError::Lock(e.to_string())),
+            Backend::Postgres(_) => Err(StoreError::Unsupported(
+                "this feature is only available for SQLite / .dbcraft databases".to_string(),
+            )),
+        }
+    }
+
+    /// Refuse SQLite-only features on a server backend before they touch the server
+    /// (some of them go through `execute`/`query`, which would otherwise route there).
+    fn sqlite_only(&self, feature: &str) -> Result<(), StoreError> {
+        match &self.backend {
+            Backend::Sqlite(_) => Ok(()),
+            Backend::Postgres(_) => Err(StoreError::Unsupported(format!(
+                "{feature} is only available for SQLite / .dbcraft databases"
+            ))),
+        }
+    }
+
+    fn postgres(&self) -> Option<&pg::PgBackend> {
+        match &self.backend {
+            Backend::Postgres(p) => Some(p),
+            Backend::Sqlite(_) => None,
+        }
+    }
+
     /// Open an in-memory SQLite database.
     pub fn open_in_memory() -> Result<Self, StoreError> {
         let conn = Connection::open_in_memory()?;
@@ -144,7 +229,7 @@ impl DatabaseStore {
              PRAGMA busy_timeout = 5000;",
         )?;
         Ok(Self {
-            conn: Mutex::new(conn),
+            backend: Backend::Sqlite(Mutex::new(conn)),
         })
     }
 
@@ -157,7 +242,7 @@ impl DatabaseStore {
              PRAGMA busy_timeout = 5000;",
         )?;
         Ok(Self {
-            conn: Mutex::new(conn),
+            backend: Backend::Sqlite(Mutex::new(conn)),
         })
     }
 
@@ -187,26 +272,26 @@ impl DatabaseStore {
             r.get::<_, i64>(0)
         })?;
         Ok(Self {
-            conn: Mutex::new(conn),
+            backend: Backend::Sqlite(Mutex::new(conn)),
         })
     }
 
     /// Execute raw DDL or mutation SQL without returning rows.
     pub fn execute(&self, sql: &str) -> Result<usize, StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        if let Some(p) = self.postgres() {
+            return p.execute(sql);
+        }
+        let conn = self.sqlite()?;
         conn.execute_batch(sql)?;
         Ok(conn.changes() as usize)
     }
 
     /// Execute a SELECT query and return structured JSON rows and columns.
     pub fn query(&self, sql: &str) -> Result<QueryResult, StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        if let Some(p) = self.postgres() {
+            return p.query(sql);
+        }
+        let conn = self.sqlite()?;
 
         let mut stmt = conn.prepare(sql)?;
         let col_count = stmt.column_count();
@@ -281,12 +366,11 @@ impl DatabaseStore {
             )));
         }
 
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
-
         let sql = format!("UPDATE \"{table}\" SET \"{col}\" = ?1 WHERE \"{pk_col}\" = ?2;");
+        if let Some(p) = self.postgres() {
+            return p.execute_params(&sql, &[new_val.clone(), pk_val.clone()]);
+        }
+        let conn = self.sqlite()?;
         let mut stmt = conn.prepare(&sql)?;
         let val_param = json_to_sqlite_value(new_val);
         let pk_param = json_to_sqlite_value(pk_val);
@@ -302,25 +386,42 @@ impl DatabaseStore {
         sql: &str,
         params: &[serde_json::Value],
     ) -> Result<usize, StoreError> {
+        if let Some(p) = self.postgres() {
+            return p.execute_params(sql, params);
+        }
         let values: Vec<rusqlite::types::Value> = params.iter().map(json_to_sqlite_value).collect();
         self.execute_raw_params(sql, &values)
     }
 
-    /// Like [`execute_params`](Self::execute_params), but also returns
-    /// `last_insert_rowid()` read under the same lock, so a concurrent writer
-    /// cannot slip in between the insert and the id lookup.
+    /// Like [`execute_params`](Self::execute_params), but also returns the new row id:
+    /// SQLite `last_insert_rowid()` read under the same lock, Postgres `lastval()` in the
+    /// same session (`None` when the table has no sequence).
     pub fn insert_params(
         &self,
         sql: &str,
         params: &[serde_json::Value],
-    ) -> Result<(usize, i64), StoreError> {
+    ) -> Result<(usize, Option<i64>), StoreError> {
+        if let Some(p) = self.postgres() {
+            return p.insert_params(sql, params, None);
+        }
         let values: Vec<rusqlite::types::Value> = params.iter().map(json_to_sqlite_value).collect();
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
         let changed = conn.execute(sql, rusqlite::params_from_iter(values.iter()))?;
-        Ok((changed, conn.last_insert_rowid()))
+        Ok((changed, Some(conn.last_insert_rowid())))
+    }
+
+    /// Insert and return the new row id, using the table's primary key column where the
+    /// engine needs it (`RETURNING` on Postgres/Doltgres; SQLite uses its rowid).
+    pub fn insert_params_with_pk(
+        &self,
+        sql: &str,
+        params: &[serde_json::Value],
+        pk_col: Option<&str>,
+    ) -> Result<(usize, Option<i64>), StoreError> {
+        if let Some(p) = self.postgres() {
+            return p.insert_params(sql, params, pk_col);
+        }
+        self.insert_params(sql, params)
     }
 
     /// Execute one statement with already-typed SQLite values (lossless: BLOBs stay BLOBs).
@@ -329,10 +430,7 @@ impl DatabaseStore {
         sql: &str,
         params: &[rusqlite::types::Value],
     ) -> Result<usize, StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
         let changed = conn.execute(sql, rusqlite::params_from_iter(params.iter()))?;
         Ok(changed)
     }
@@ -340,10 +438,10 @@ impl DatabaseStore {
     /// Compile (but do not run) one SQL statement. Returns whether it is read-only.
     /// Fails on syntax errors, unknown tables/columns, and on more than one statement.
     pub fn check_statement(&self, sql: &str) -> Result<bool, StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        if let Some(p) = self.postgres() {
+            return p.check_statement(sql);
+        }
+        let conn = self.sqlite()?;
         let stmt = conn.prepare(sql)?;
         Ok(stmt.readonly())
     }
@@ -355,10 +453,7 @@ impl DatabaseStore {
         &self,
         sql: &str,
     ) -> Result<(Vec<String>, Vec<Vec<rusqlite::types::Value>>), StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
         let mut stmt = conn.prepare(sql)?;
         let col_count = stmt.column_count();
         let columns: Vec<String> = stmt.column_names().map(|c| c.to_string()).collect();
@@ -382,10 +477,10 @@ impl DatabaseStore {
 
     /// List all non-internal user tables in the database.
     pub fn list_tables(&self) -> Result<Vec<String>, StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        if let Some(p) = self.postgres() {
+            return p.list_tables();
+        }
+        let conn = self.sqlite()?;
         let mut stmt = conn.prepare(
             "SELECT name FROM sqlite_master 
              WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_dbcraft_%'
@@ -419,10 +514,7 @@ impl DatabaseStore {
         root_table: &str,
         spec_json: &str,
     ) -> Result<(), StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
         Self::ensure_perspectives_table(&conn)?;
         conn.execute(
             "INSERT OR REPLACE INTO _dbcraft_perspectives (name, root_table, spec_json, updated_at)
@@ -434,10 +526,12 @@ impl DatabaseStore {
 
     /// List all saved Relational Canvas perspectives ordered by most recently updated.
     pub fn list_perspectives(&self) -> Result<Vec<(String, String, String)>, StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        // Perspectives live in a `_dbcraft_perspectives` table; DatabaseCraft does not
+        // create its own tables inside someone's server database, so none on Postgres.
+        if self.postgres().is_some() {
+            return Ok(Vec::new());
+        }
+        let conn = self.sqlite()?;
         Self::ensure_perspectives_table(&conn)?;
         let mut stmt = conn.prepare(
             "SELECT name, root_table, spec_json FROM _dbcraft_perspectives ORDER BY updated_at DESC, name ASC;",
@@ -458,10 +552,7 @@ impl DatabaseStore {
 
     /// Delete a saved Relational Canvas perspective by name.
     pub fn delete_perspective(&self, name: &str) -> Result<(), StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
         Self::ensure_perspectives_table(&conn)?;
         conn.execute(
             "DELETE FROM _dbcraft_perspectives WHERE name = ?1;",
@@ -549,6 +640,7 @@ impl DatabaseStore {
 
     /// Import a CSV string into a SQLite table, inferring column types and inserting in a transaction.
     pub fn import_csv_str(&self, table_name: &str, csv_content: &str) -> Result<usize, StoreError> {
+        self.sqlite_only("CSV import")?;
         Self::validate_ident(table_name)?;
         let lines: Vec<&str> = csv_content
             .lines()
@@ -584,10 +676,7 @@ impl DatabaseStore {
             col_defs.push(format!("\"{col}\" {ty}"));
         }
 
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
 
         let has_id = col_names.iter().any(|c| c.eq_ignore_ascii_case("id"));
         let create_sql = if has_id {
@@ -641,6 +730,7 @@ impl DatabaseStore {
         table_name: &str,
         json_content: &str,
     ) -> Result<usize, StoreError> {
+        self.sqlite_only("JSON import")?;
         Self::validate_ident(table_name)?;
         let parsed: serde_json::Value = serde_json::from_str(json_content)
             .map_err(|e| StoreError::InvalidInput(format!("invalid JSON: {e}")))?;
@@ -708,10 +798,7 @@ impl DatabaseStore {
             })
             .collect();
 
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
 
         let has_id = col_names.iter().any(|c| c.eq_ignore_ascii_case("id"));
         let create_sql = if has_id {
@@ -770,6 +857,10 @@ impl DatabaseStore {
 
     /// Inspect columns and foreign keys for a specific table.
     pub fn table_schema(&self, table_name: &str) -> Result<TableSchema, StoreError> {
+        if let Some(p) = self.postgres() {
+            // Name travels as a bound parameter there; no identifier fence needed.
+            return p.table_schema(table_name);
+        }
         // Sanitize table name (prevent SQL injection into PRAGMA)
         if !table_name
             .chars()
@@ -780,10 +871,7 @@ impl DatabaseStore {
             )));
         }
 
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
 
         // 1. Columns
         let mut col_stmt = conn.prepare(&format!("PRAGMA table_info(\"{table_name}\");"))?;
@@ -843,6 +931,7 @@ impl DatabaseStore {
         table_name: &str,
         _dimensions: usize,
     ) -> Result<(), StoreError> {
+        self.sqlite_only("the vector store")?;
         if !table_name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '_')
@@ -871,6 +960,7 @@ impl DatabaseStore {
         vector: &[f32],
         metadata: &serde_json::Value,
     ) -> Result<(), StoreError> {
+        self.sqlite_only("the vector store")?;
         if !table_name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '_')
@@ -883,10 +973,7 @@ impl DatabaseStore {
         let meta_str = metadata.to_string();
         let dims = vector.len() as i64;
 
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
         let sql = format!("INSERT OR REPLACE INTO \"{table_name}\" (id, vector, dimensions, metadata) VALUES (?, ?, ?, ?);");
         let mut stmt = conn.prepare(&sql)?;
         stmt.execute(rusqlite::params![id, packed, dims, meta_str])?;
@@ -901,6 +988,7 @@ impl DatabaseStore {
         metric: VectorMetric,
         top_k: usize,
     ) -> Result<Vec<VectorMatch>, StoreError> {
+        self.sqlite_only("the vector store")?;
         if !table_name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '_')
@@ -909,10 +997,7 @@ impl DatabaseStore {
                 "table name '{table_name}' contains illegal characters"
             )));
         }
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
         let sql = format!("SELECT id, vector, metadata FROM \"{table_name}\";");
         let mut stmt = conn.prepare(&sql)?;
 
@@ -956,6 +1041,7 @@ impl DatabaseStore {
 
     /// Initialize an SQLite FTS5 full-text search table for sparse keyword indexing.
     pub fn init_fts(&self, fts_table: &str, columns: &[&str]) -> Result<(), StoreError> {
+        self.sqlite_only("FTS5 full-text search")?;
         if !fts_table
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '_')
@@ -982,6 +1068,7 @@ impl DatabaseStore {
         query: &str,
         top_k: usize,
     ) -> Result<Vec<FtsMatch>, StoreError> {
+        self.sqlite_only("FTS5 full-text search")?;
         if !fts_table
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '_')
@@ -990,10 +1077,7 @@ impl DatabaseStore {
                 "fts table name '{fts_table}' contains illegal characters"
             )));
         }
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let conn = self.sqlite()?;
         let sql = format!(
             "SELECT rowid, rank FROM \"{fts_table}\" WHERE \"{fts_table}\" MATCH ? ORDER BY rank LIMIT ?;"
         );
@@ -1023,6 +1107,7 @@ impl DatabaseStore {
         top_k: usize,
         rrf_k: f64,
     ) -> Result<Vec<HybridMatch>, StoreError> {
+        self.sqlite_only("hybrid search")?;
         let vector_hits =
             self.search_vector(vector_table, query_vec, VectorMetric::Cosine, top_k * 2)?;
         let fts_hits = self
@@ -1075,12 +1160,23 @@ impl DatabaseStore {
 
     /// Vacuum the database to reclaim space and defragment.
     pub fn vacuum(&self) -> Result<(), StoreError> {
+        if let Some(p) = self.postgres() {
+            // Doltgres has no VACUUM; its space reclamation is Dolt garbage collection.
+            let (_, dolt) = p.engine_info()?;
+            if dolt.is_some() {
+                p.query("SELECT dolt_gc()")?;
+            } else {
+                p.execute("VACUUM")?;
+            }
+            return Ok(());
+        }
         self.execute("VACUUM;")?;
         Ok(())
     }
 
     /// Backup the database into another file using SQLite VACUUM INTO.
     pub fn backup_into(&self, target_path: &str) -> Result<(), StoreError> {
+        self.sqlite_only("Save Copy As (VACUUM INTO)")?;
         self.execute_params(
             "VACUUM INTO ?1",
             &[serde_json::Value::String(target_path.to_string())],
@@ -1090,10 +1186,8 @@ impl DatabaseStore {
 
     /// Drop internal `_dbcraft_*` metadata tables (used when producing clean external exports).
     pub fn drop_internal_tables(&self) -> Result<Vec<String>, StoreError> {
-        let conn = self
-            .conn
-            .lock()
-            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        self.sqlite_only("internal-table cleanup")?;
+        let conn = self.sqlite()?;
         let mut stmt = conn.prepare(
             "SELECT name FROM sqlite_master
              WHERE type='table' AND name LIKE '_dbcraft_%'
@@ -1117,6 +1211,7 @@ impl DatabaseStore {
 
     /// List existing indexes for a given table.
     pub fn list_indexes(&self, table_name: &str) -> Result<Vec<String>, StoreError> {
+        self.sqlite_only("index listing")?;
         if !table_name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '_')
@@ -1139,6 +1234,7 @@ impl DatabaseStore {
 
     /// Profile table columns for distribution, null counts, and distinct cardinality.
     pub fn profile_table(&self, table_name: &str) -> Result<TableProfile, StoreError> {
+        self.sqlite_only("the data profiler")?;
         let schema = self.table_schema(table_name)?;
         let count_qr = self.query(&format!("SELECT COUNT(*) FROM \"{table_name}\";"))?;
         let total_rows = count_qr
@@ -1190,6 +1286,7 @@ impl DatabaseStore {
 
     /// Run comprehensive PRAGMA integrity_check and PRAGMA foreign_key_check.
     pub fn diagnose(&self) -> Result<DiagnosticReport, StoreError> {
+        self.sqlite_only("the database doctor")?;
         // 1. Run PRAGMA integrity_check
         let integrity_qr = self.query("PRAGMA integrity_check;")?;
         let mut integrity_errors = Vec::new();
@@ -1250,12 +1347,14 @@ impl DatabaseStore {
 
     /// Rebuild all indexes in the database.
     pub fn reindex_all(&self) -> Result<(), StoreError> {
+        self.sqlite_only("REINDEX")?;
         self.execute("REINDEX;")?;
         Ok(())
     }
 
     /// Purge orphaned foreign key rows that violate relational constraints.
     pub fn purge_foreign_key_orphans(&self) -> Result<usize, StoreError> {
+        self.sqlite_only("orphan purge")?;
         let diag = self.diagnose()?;
         let mut total_purged = 0;
 
@@ -1281,6 +1380,7 @@ impl DatabaseStore {
 
     /// Execute automated database repair sequence (REINDEX + purge orphans + VACUUM).
     pub fn auto_repair(&self) -> Result<RepairReport, StoreError> {
+        self.sqlite_only("auto repair")?;
         // Step 1: Reindex
         let reindex_ok = self.reindex_all().is_ok();
 
@@ -1305,6 +1405,7 @@ impl DatabaseStore {
 
     /// Salvage database: dump surviving table definitions and records into a fresh clean database file.
     pub fn salvage_to(&self, target_path: &str) -> Result<RepairReport, StoreError> {
+        self.sqlite_only("salvage")?;
         let clean_store = DatabaseStore::open(target_path)?;
         let full_schema = self.inspect_all()?;
         let mut total_recovered_rows = 0;

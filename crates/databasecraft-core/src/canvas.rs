@@ -506,6 +506,48 @@ pub fn validate_formula_expr(expr: &str) -> Result<(), DatabaseCraftError> {
     Ok(())
 }
 
+/// Translate the compiler's SQLite-specific constructs to PostgreSQL:
+/// `json_group_array(json_object(` -> `json_agg(json_build_object(`, `json('[]')` ->
+/// `'[]'::json`, `json((sub))` -> `((sub))` (already json there), ` LIKE ` -> ` ILIKE `
+/// (SQLite LIKE is case-insensitive). Text inside single-quoted literals is never
+/// touched, so filter values cannot be altered.
+pub fn sqlite_to_postgres(sql: &str) -> String {
+    const RULES: &[(&str, &str)] = &[
+        (
+            "json_group_array(json_object(",
+            "json_agg(json_build_object(",
+        ),
+        ("json('[]')", "'[]'::json"),
+        ("json((", "(("),
+        (" LIKE ", " ILIKE "),
+    ];
+    let mut out = String::with_capacity(sql.len() + 32);
+    let mut in_literal = false;
+    let mut i = 0;
+    let bytes = sql.as_bytes();
+    'outer: while i < sql.len() {
+        if !in_literal {
+            for (from, to) in RULES {
+                if sql[i..].starts_with(from) {
+                    // A rule's own quotes (json('[]')) are matched whole, before the
+                    // literal tracker sees them.
+                    out.push_str(to);
+                    i += from.len();
+                    continue 'outer;
+                }
+            }
+        }
+        if bytes[i] == b'\'' {
+            in_literal = !in_literal;
+        }
+        // Advance by one UTF-8 character.
+        let ch_len = sql[i..].chars().next().map(|c| c.len_utf8()).unwrap_or(1);
+        out.push_str(&sql[i..i + ch_len]);
+        i += ch_len;
+    }
+    out
+}
+
 /// Compiler that transforms a `CanvasSpec` AST into an executable SQLite JSON SQL query.
 pub struct CanvasCompiler;
 
@@ -946,8 +988,20 @@ impl CanvasCompiler {
     }
 
     /// Execute a compiled canvas query and parse nested JSON payloads into a rich hierarchical result.
-    pub fn execute(store: &DatabaseStore, spec: &CanvasSpec) -> Result<Value, DatabaseCraftError> {
+    /// Compile for a specific SQL dialect (the compiler's native output is SQLite).
+    pub fn compile_sql_for(
+        spec: &CanvasSpec,
+        dialect: databasecraft_store::SqlDialect,
+    ) -> Result<String, DatabaseCraftError> {
         let sql = Self::compile_sql(spec)?;
+        Ok(match dialect {
+            databasecraft_store::SqlDialect::Sqlite => sql,
+            databasecraft_store::SqlDialect::Postgres => sqlite_to_postgres(&sql),
+        })
+    }
+
+    pub fn execute(store: &DatabaseStore, spec: &CanvasSpec) -> Result<Value, DatabaseCraftError> {
+        let sql = Self::compile_sql_for(spec, store.dialect())?;
         let raw_result = store.query(&sql)?;
 
         let mut structured_rows = Vec::new();
