@@ -69,18 +69,18 @@ The DatabaseCraft MCP server exports **29 typed tools** categorized into 8 funct
 
 | Tool Name | Description | Key Parameters |
 |:---|:---|:---|
-| **`db_rag_embed`** | Generates a deterministic, in-process 384-dimensional dense float vector from input text without cloud calls. | `text` (string), `dimensions` (optional int) |
+| **`db_rag_embed`** | Generates a deterministic, in-process hashed word/subword vector from input text without cloud calls (lexical feature hashing, not a language-model embedding: shared words score high, synonyms do not). | `text` (string), `dimensions` (optional int) |
 | **`db_vector_search`** | Performs SIMD-optimized dense vector distance searches (`cosine`, `dot_product`, `l2`). | `table` (string), `vector` (array of float), `metric` (optional string), `top_k` (optional int) |
 | **`db_hybrid_search`** | Combines dense vector distance with sparse SQLite FTS5 BM25 keyword matching via Reciprocal Rank Fusion (RRF). | `vector_table` (string), `fts_table` (string), `query_text` (string), `query_vector` (array of float), `top_k` (optional int) |
-| **`db_semantic_search`** | End-to-end natural language search: embeds text in-process and executes hybrid RRF or dense vector search. | `table` (string), `query` (string), `fts_table` (optional string), `top_k` (optional int) |
+| **`db_semantic_search`** | End-to-end text search: hashes the query into a word vector in-process and runs hybrid RRF (with FTS5 BM25) or vector search. Name kept for compatibility; matching is lexical. | `table` (string), `query` (string), `fts_table` (optional string), `top_k` (optional int) |
 | **`db_ingest_document`** | Chunks markdown/text files into semantic sections and stores them simultaneously in relational, vector, and FTS5 tables. | `title` (string), `content` (string), `tags` (optional array of string) |
 
 ### Domain 5: AI Copilot & Automated Workflows
 
 | Tool Name | Description | Key Parameters |
 |:---|:---|:---|
-| **`db_nlq`** | Translates natural language inquiries into schema-aware, safe SQL queries with explanatory commentary. | `prompt` (string) |
-| **`db_semantic_dedupe`** | Scans text columns for semantic near-duplicates using vector similarity clustering ($0.0 \le \tau \le 1.0$). | `table` (string), `column` (string), `threshold` (optional float) |
+| **`db_nlq`** | Translates a question into one SQLite statement. With a local Ollama model (default `auto`) the model writes the SQL and SQLite compiles it without running it (one retry with the SQLite error); otherwise a keyword matcher answers. Result fields: `sql`, `explanation`, `read_only`, `engine` (`llm` or `keyword`), `model`, `validated`, `fallback_reason`. Settings: `DATABASECRAFT_OLLAMA_URL`, `DATABASECRAFT_NLQ_MODEL`, `DATABASECRAFT_NLQ_ENGINE`. Cloud models are never auto-picked. | `prompt` (string), `engine` (optional: `auto`, `llm`, `keyword`) |
+| **`db_semantic_dedupe`** | Scans text columns for near-duplicates by word-overlap similarity of hashed word vectors ($0.0 \le \tau \le 1.0$). Name kept for compatibility; matching is lexical. | `table` (string), `column` (string), `threshold` (optional float) |
 | **`db_schema_advisor`** | Audits database schemas for missing foreign key indexes, unindexed high-cardinality search fields, and FTS5 candidates. | *(None)* |
 | **`db_generate_synthetic`** | Synthesizes realistic, referentially intact mock records matching column types and foreign key relationships. | `table` (string), `count` (int), `insert` (optional bool) |
 
