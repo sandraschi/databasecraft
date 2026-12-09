@@ -70,10 +70,11 @@ Tier 5 below starts from this baseline. Rule for every item: tested against a re
 Background: `mcp-central-docs/research/2026-12-08-dolt-doltlite-evaluation.md` (Dolt family) and the 2026-12-09 decision: support the Dolt family, but via Postgres first, MySQL/Dolt only on demand. Estimates are AI-assisted working days.
 
 ### 5.0 Foundations (2-3 days)
-- [ ] File > Open / Open Recent for any existing `.sqlite` / `.db` / `.dbcraft` file (native dialog, e.g. `rfd` crate), real recent-files list persisted per user, no hardcoded paths.
-- [ ] Bound parameters in `RecordInsert` and every other write path; test with quotes, NULLs, unicode, BLOBs.
-- [ ] Honest labels in UI and README: "keyword NLQ" until a model is wired, "lexical vectors" until real embeddings exist.
-- [ ] Optional: real NLQ through a local model (Ollama) or the fleet's model routing, with generated SQL shown and requiring confirmation before running writes.
+- [x] File > Open / Open Recent for any existing `.sqlite` / `.db` / `.dbcraft` file (native dialog, e.g. `rfd` crate), real recent-files list persisted per user, no hardcoded paths. (2026-12-09: plus New Database File, Save Copy As, control port follows the GUI. Tests: `test_open_database_file_switches_everything`, `test_open_non_database_fails_and_keeps_current`, `test_open_existing_keeps_journal_mode`, `test_save_copy_as_roundtrip`.)
+- [x] Bound parameters in `RecordInsert` and every other write path; test with quotes, NULLs, unicode, BLOBs. (2026-12-09: `tests/write_safety_tests.rs`; also fixed BLOB loss in salvage and the synthetic-insert false green.) Remaining literal: the canvas compiler still inlines filter values as escaped SQL literals; move it to bound parameters together with the 5.1 dialect layer.
+- [x] Honest labels in UI and README: "keyword NLQ" until a model is wired, "lexical vectors" until real embeddings exist. (2026-12-09)
+- [x] Optional: real NLQ through a local model (Ollama) or the fleet's model routing, with generated SQL shown and requiring confirmation before running writes. (2026-12-09: `llm.rs`, `tests/nlq_llm_tests.rs`; live test passed with `qwen2.5-coder:32b-instruct-q3_K_L`.)
+- [ ] Real semantic embeddings via Ollama (`nomic-embed-text` is installed on Goliath) as an option next to the hashed word vectors; needs a vector-table dimension migration.
 - [ ] Split `gui.rs` by workspace.
 
 ### 5.1 Engine abstraction (2 days)

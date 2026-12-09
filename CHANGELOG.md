@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] - 2026-12-09
+
+### Fixed
+- File menu items "New In-Memory Database", "Open SQLite Database...", "Open Recent" and "Save Perspective Snapshot" only set a status message. They now work; the recent list no longer shows four invented seed names.
+- Record insert/update/delete, synthetic data, document ingest and backup spliced values into SQL text; all now use bound parameters.
+- `salvage_to` turned every BLOB into `0x...` hex text in the rescued database; it now copies native values.
+- Synthetic data generation reported `inserted: true` even when every insert failed; it now reports `inserted_rows` and `insert_errors`.
+- Keyword NLQ always reported 92% confidence; it now reports a rough match strength and is labelled as the keyword engine.
+- Licenses dialog listed stale dependency versions.
+
+### Added
+- Natural-language to SQL through a local Ollama model, validated by SQLite without execution, one repair retry with the SQLite error, keyword fallback with reason, write statements flagged and requiring confirmation in the GUI, background thread so the window stays responsive.
+- `DatabaseStore::open_existing` (no file creation, no journal-mode change), `execute_params`, `insert_params`, `execute_raw_params`, `query_raw`, `check_statement`.
+- File > New Database File, Save Copy As; shortcuts Ctrl+O, Ctrl+N, Ctrl+Shift+N, Ctrl+S, Ctrl+Shift+S.
+- Shared active-database handle so the control port (14113) follows the database opened in the GUI.
+- Tests: write safety (6), NLQ against a fake Ollama (6, plus 1 live test on demand), GUI file handling and NLQ (5), recent list (2), LLM helpers (3).
+
+### Changed
+- Vector features are described as hashed word vectors (lexical) instead of "semantic" or "dense embeddings"; command ids and MCP tool names are unchanged.
+
 ## [0.7.0] - 2026-11-11
 
 ### Added

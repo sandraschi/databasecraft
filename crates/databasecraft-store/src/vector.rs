@@ -108,7 +108,10 @@ pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
     }
 }
 
-/// Generate a deterministic, unit-normalized semantic embedding vector from text.
+/// Generate a deterministic, unit-normalized hashed word/subword vector from text.
+///
+/// This is a lexical feature hash (FNV-1a buckets), not a language-model embedding:
+/// texts that share words or word pieces land close together, synonyms do not.
 ///
 /// Uses subword character n-gram feature projection (Count-Sketch random projection)
 /// to project arbitrary text into a dense vector space of specified dimensionality (e.g. 128 or 384).

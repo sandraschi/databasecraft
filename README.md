@@ -46,7 +46,9 @@ Inspired by the MIT CSAIL *Relational Canvas* research (*SIEUFERD*) and commerci
 
 - **Pure-Rust & Zero-Panic Policy**: Workspace-wide `#![deny(clippy::unwrap_used)]`. Every error is a strongly typed `Result<T, DatabaseCraftError>`.
 - **Relational Canvas & SQLite JSON Compiler**: Compiles nested visual perspective ASTs into high-performance SQLite 3.38+ `json_group_array(json_object(...))` queries in sub-milliseconds.
-- **Embedded & Local-First**: SQLite-backed `.dbcraft` storage with WAL mode, foreign key enforcement, and dense vector embeddings (`Cosine`, `DotProduct`, `L2`).
+- **Embedded & Local-First**: SQLite-backed `.dbcraft` storage with WAL mode, foreign key enforcement, and hashed word vectors (`Cosine`, `DotProduct`, `L2`; lexical feature hashing, not a language-model embedding).
+- **Natural-Language Queries via a Local Model**: Ask in plain language; a local Ollama model writes one SQLite statement, SQLite compiles it without running it, and the UI says which engine answered and whether the statement changes data (writes need an explicit confirmation). Falls back to a keyword matcher, labelled as such, when no model is reachable. Cloud models are never picked automatically.
+- **Open Your Own Databases**: File > Open any existing `.sqlite` / `.db` / `.dbcraft` file (its journal mode is left untouched), New database file, Save Copy As, and a per-user Open Recent list.
 - **Universal Command Bus (`Command::dispatch`)**: 100% of CLI subcommands, MCP `tools/call`, and desktop UI actions dispatch through the exact same typed Rust bus.
 - **Agent-Ready MCP Server**: Built-in line-delimited stdio Model Context Protocol (`MCP 2026-07-28`) server on registered control port `14113`.
 - **Turnkey Domain Constructor**: Instantly construct battle-tested schemas for `small_business`, `billing` (Stripe mirror), `club`, `surgery`, and `creative_agency`.
@@ -104,7 +106,7 @@ cargo run -p databasecraft-app -- --control 14113
 * 📄 [**The CTO Resident Operations Watchdog**](docs/CTO_RESIDENT_WATCHDOG.md) - Autonomous database health, quiescence anomaly detection, and Craft Notification Bus.
 * 📄 [**Product Requirements Document (PRD)**](docs/PRD.md) - 5-tier system architecture, functional specs (F1–F35), and containment rules.
 * 📄 [**Cross-Craft Multi-App Integration**](docs/CROSS_CRAFT_FLOWS.md) - Export payload specifications for DesignCraft, DeckCraft, WordCraft, GridCraft, and PdfCraft.
-* 📄 [**Hybrid RAG & Vector Facility**](docs/RAG_FACILITY.md) - In-process dense vector embeddings and SQLite FTS5 Reciprocal Rank Fusion (RRF).
+* 📄 [**Hybrid RAG & Vector Facility**](docs/RAG_FACILITY.md) - In-process hashed word vectors and SQLite FTS5 Reciprocal Rank Fusion (RRF).
 
 ---
 
@@ -125,7 +127,14 @@ cargo run -p databasecraft-app -- --control 14113
 - Generalized Craft Notification Bus with severity levels (`info`, `warning`, `critical`, `disaster`) and ring buffer.
 - Autonomous CTO Watchdog with quiescent table mutation anomaly detection (e.g. `employees`, `roles`).
 - Desktop GUI with 11 integrated tabs: `Table Data`, `✨ Relational Canvas`, `SQL & NLQ Console`, `Schema ERD`, `AI Copilot`, `RAG Vectors`, `Profiler`, `Doctor`, `Domain Constructor`, `Cross-Craft Export`, `🚨 Alerts & Watchdog`.
-- 34 automated tests passing with zero warnings.
+- File menu that works on real files: Open (Ctrl+O), New In-Memory (Ctrl+N), New Database File (Ctrl+Shift+N), Open Recent, Save Copy As, Save Perspective (Ctrl+S). The control port follows the database open in the GUI.
+- Natural-language to SQL through a local Ollama model (`DATABASECRAFT_OLLAMA_URL`, `DATABASECRAFT_NLQ_MODEL`, `DATABASECRAFT_NLQ_ENGINE=auto|llm|keyword`), keyword fallback clearly labelled.
+- All write paths use bound parameters; database salvage copies BLOBs losslessly.
+- 60 automated tests passing (plus one live Ollama test run on demand: `cargo test -p databasecraft-core --test nlq_llm_tests -- --ignored live_ollama`).
+
+**Does not do yet** (see [`docs/TIERED_PLAN.md`](docs/TIERED_PLAN.md), Tier 5):
+- Only SQLite. Postgres, DuckDB and Dolt-family support are planned, not built.
+- The vector features are lexical (hashed words), so "similar" means shared words, not shared meaning.
 - MCP stdio framing (`MCP 2026-07-28`) + TCP Plane 2 on control port `14113`.
 
 **Lineage:**  
