@@ -320,16 +320,29 @@ enum Commands {
     },
 }
 
+/// `--db` accepts a SQLite / .dbcraft file path or a `postgres://` / `postgresql://` URL
+/// (Postgres, Doltgres). A database that cannot be opened is a hard error: silently
+/// falling back to an empty in-memory database made every later command "succeed"
+/// against nothing.
 fn open_store(db_path: Option<&str>) -> DatabaseStore {
     match db_path {
+        Some(p) if p.starts_with("postgres://") || p.starts_with("postgresql://") => {
+            match DatabaseStore::connect_postgres(p) {
+                Ok(store) => store,
+                Err(e) => {
+                    eprintln!(
+                        "[databasecraft] Could not connect to {}: {e}",
+                        databasecraft_store::pg::redact(p)
+                    );
+                    std::process::exit(1);
+                }
+            }
+        }
         Some(p) => match DatabaseStore::open(Path::new(p)) {
             Ok(store) => store,
             Err(e) => {
-                eprintln!("[databasecraft] Failed to open database at '{p}': {e}. Falling back to in-memory.");
-                DatabaseStore::open_in_memory().unwrap_or_else(|_| {
-                    eprintln!("[databasecraft] Fatal: could not initialize store.");
-                    std::process::exit(1);
-                })
+                eprintln!("[databasecraft] Failed to open database at '{p}': {e}");
+                std::process::exit(1);
             }
         },
         None => DatabaseStore::open_in_memory().unwrap_or_else(|_| {

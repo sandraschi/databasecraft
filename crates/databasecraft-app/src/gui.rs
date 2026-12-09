@@ -570,6 +570,14 @@ pub struct DatabaseCraftGui {
     pub nlq_started: Option<Instant>,
     pub nlq_engine: String,
     pub nlq_write_confirmed: bool,
+    // File > Connect to PostgreSQL / Doltgres (password is never persisted)
+    pub pg_dialog_open: bool,
+    pub pg_host: String,
+    pub pg_port: String,
+    pub pg_database: String,
+    pub pg_user: String,
+    pub pg_password: String,
+    pub pg_error: Option<String>,
 }
 
 impl DatabaseCraftGui {
@@ -681,6 +689,13 @@ impl DatabaseCraftGui {
             nlq_started: None,
             nlq_engine: "auto".to_string(),
             nlq_write_confirmed: false,
+            pg_dialog_open: false,
+            pg_host: "127.0.0.1".to_string(),
+            pg_port: "5432".to_string(),
+            pg_database: "postgres".to_string(),
+            pg_user: "postgres".to_string(),
+            pg_password: String::new(),
+            pg_error: None,
         };
 
         app.refresh_notifications();
@@ -804,6 +819,108 @@ impl DatabaseCraftGui {
             "New empty in-memory database (not on disk; use File > Save Copy As... to keep it)"
                 .to_string();
         Ok(())
+    }
+
+    /// Connect to a PostgreSQL-compatible server and make it the active database.
+    /// `conn` is a `postgres://` URL or a `key=value` string.
+    pub fn connect_postgres(&mut self, conn: &str) -> Result<(), String> {
+        let store = DatabaseStore::connect_postgres(conn).map_err(|e| e.to_string())?;
+        let info = store.engine_info().unwrap_or(Value::Null);
+        let engine = info["engine"].as_str().unwrap_or("postgres").to_string();
+        let label = format!(
+            "{engine}: {}",
+            info["connection"].as_str().unwrap_or("server")
+        );
+        self.switch_store(Arc::new(store), label.clone());
+        self.status_message = match info["dolt_version"].as_str() {
+            Some(v) => format!(
+                "Connected to {label} (Dolt {v}): version history available via dolt_log / dolt_diff. {} tables",
+                self.tables.len()
+            ),
+            None => format!("Connected to {label}. {} tables", self.tables.len()),
+        };
+        Ok(())
+    }
+
+    /// Build a `key=value` connection string from the dialog fields (values quoted, so
+    /// passwords with spaces or quotes work) with a 5 s connect timeout.
+    pub fn pg_connection_string(&self) -> String {
+        let q = |v: &str| format!("'{}'", v.replace('\\', "\\\\").replace('\'', "\\'"));
+        let mut s = format!(
+            "host={} port={} dbname={} user={} connect_timeout=5",
+            q(self.pg_host.trim()),
+            q(self.pg_port.trim()),
+            q(self.pg_database.trim()),
+            q(self.pg_user.trim())
+        );
+        if !self.pg_password.is_empty() {
+            s.push_str(&format!(" password={}", q(&self.pg_password)));
+        }
+        s
+    }
+
+    fn show_pg_connect_dialog(&mut self, ctx: &egui::Context) {
+        if !self.pg_dialog_open {
+            return;
+        }
+        let mut open = true;
+        let mut do_connect = false;
+        egui::Window::new("Connect to PostgreSQL / Doltgres")
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .show(ctx, |ui| {
+                egui::Grid::new("pg_connect_grid")
+                    .num_columns(2)
+                    .show(ui, |ui| {
+                        ui.label("Host");
+                        ui.text_edit_singleline(&mut self.pg_host);
+                        ui.end_row();
+                        ui.label("Port");
+                        ui.text_edit_singleline(&mut self.pg_port);
+                        ui.end_row();
+                        ui.label("Database");
+                        ui.text_edit_singleline(&mut self.pg_database);
+                        ui.end_row();
+                        ui.label("User");
+                        ui.text_edit_singleline(&mut self.pg_user);
+                        ui.end_row();
+                        ui.label("Password");
+                        let resp = ui
+                            .add(egui::TextEdit::singleline(&mut self.pg_password).password(true));
+                        if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                            do_connect = true;
+                        }
+                        ui.end_row();
+                    });
+                ui.label(
+                    "Plain TCP (no TLS): use on localhost or a trusted network. \
+                     The password is not stored anywhere.",
+                );
+                if let Some(err) = &self.pg_error {
+                    ui.colored_label(Color32::from_rgb(185, 28, 28), err);
+                }
+                if ui.button("Connect").clicked() {
+                    do_connect = true;
+                }
+            });
+        if do_connect {
+            let conn = self.pg_connection_string();
+            match self.connect_postgres(&conn) {
+                Ok(()) => {
+                    self.pg_password.clear();
+                    self.pg_error = None;
+                    self.pg_dialog_open = false;
+                    return;
+                }
+                Err(e) => self.pg_error = Some(e),
+            }
+        }
+        if !open {
+            self.pg_dialog_open = false;
+            self.pg_password.clear();
+            self.pg_error = None;
+        }
     }
 
     /// Write a consistent copy of the active database to `path` (SQLite VACUUM INTO).
@@ -3021,6 +3138,7 @@ impl eframe::App for DatabaseCraftGui {
         // 0. Global Keyboard Shortcuts Handler
         self.handle_global_shortcuts(ui);
         self.poll_nlq(ui.ctx());
+        self.show_pg_connect_dialog(ui.ctx());
 
         // 1. Universal Craft Top Menu Bar (Pattern 2 Workstation Standard)
         egui::Panel::top("top_menubar").show(ui, |ui| {
@@ -3040,6 +3158,11 @@ impl eframe::App for DatabaseCraftGui {
                     if ui.button("Open SQLite Database... (Ctrl+O)").clicked() {
                         ui.close();
                         self.dialog_open_database();
+                    }
+                    if ui.button("Connect to PostgreSQL / Doltgres...").clicked() {
+                        ui.close();
+                        self.pg_error = None;
+                        self.pg_dialog_open = true;
                     }
                     ui.menu_button("Open Recent ▸", |ui| {
                         let recents = self.recent_databases.clone();

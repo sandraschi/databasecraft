@@ -1088,6 +1088,73 @@ mod tests {
         Ok(())
     }
 
+    /// Dialog fields become a quoted key=value string; odd passwords survive.
+    #[test]
+    fn test_pg_connection_string_quoting() -> Result<(), Box<dyn std::error::Error>> {
+        let store = Arc::new(DatabaseStore::open_in_memory()?);
+        let rt = Arc::new(tokio::runtime::Runtime::new()?);
+        let mut app = gui::DatabaseCraftGui::new(store, rt);
+        app.pg_host = "db.local".to_string();
+        app.pg_port = "5433".to_string();
+        app.pg_database = "shop".to_string();
+        app.pg_user = "admin".to_string();
+        app.pg_password = "it's a \\ pass".to_string();
+        assert_eq!(
+            app.pg_connection_string(),
+            "host='db.local' port='5433' dbname='shop' user='admin' connect_timeout=5 password='it\\'s a \\\\ pass'"
+        );
+        // A failed connect keeps the current database.
+        rt_seed(&mut app)?;
+        let before = app.tables.clone();
+        assert!(app
+            .connect_postgres("host='127.0.0.1' port='9' dbname='x' user='x' connect_timeout=2")
+            .is_err());
+        assert_eq!(app.tables, before);
+        Ok(())
+    }
+
+    /// Live: DATABASECRAFT_TEST_PG_URL / DATABASECRAFT_TEST_DOLTGRES_URL (see
+    /// crates/databasecraft-core/tests/postgres_tests.rs). Run with `-- --ignored`.
+    #[test]
+    #[ignore]
+    fn test_gui_connects_to_postgres_and_doltgres() -> Result<(), Box<dyn std::error::Error>> {
+        for (var, engine) in [
+            ("DATABASECRAFT_TEST_PG_URL", "postgres"),
+            ("DATABASECRAFT_TEST_DOLTGRES_URL", "doltgres"),
+        ] {
+            let url = std::env::var(var).map_err(|_| format!("{var} not set"))?;
+            let store = Arc::new(DatabaseStore::open_in_memory()?);
+            let rt = Arc::new(tokio::runtime::Runtime::new()?);
+            let shared: gui::SharedStore = Arc::new(std::sync::RwLock::new(store.clone()));
+            let mut app =
+                gui::DatabaseCraftGui::new(store, rt.clone()).with_shared_store(shared.clone());
+            app.connect_postgres(&url).map_err(|e| e.to_string())?;
+            assert!(
+                app.current_db_label.starts_with(engine),
+                "{}",
+                app.current_db_label
+            );
+            assert!(
+                !app.current_db_label.contains(":admin@"),
+                "{}",
+                app.current_db_label
+            );
+            assert!(
+                app.tables.iter().any(|t| t == "customers"),
+                "{:?}",
+                app.tables
+            );
+            assert!(
+                app.canvas_spec.is_some(),
+                "canvas should initialise on the first table"
+            );
+            let control_view = shared.read().map_err(|e| e.to_string())?.clone();
+            let status = rt.block_on(dispatch(Command::Status, &control_view));
+            assert_eq!(status["engine"]["engine"], engine, "{status}");
+        }
+        Ok(())
+    }
+
     /// Save Copy As writes a real, openable database and refuses to overwrite.
     #[test]
     fn test_save_copy_as_roundtrip() -> Result<(), Box<dyn std::error::Error>> {

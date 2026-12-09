@@ -130,10 +130,14 @@ cargo run -p databasecraft-app -- --control 14113
 - File menu that works on real files: Open (Ctrl+O), New In-Memory (Ctrl+N), New Database File (Ctrl+Shift+N), Open Recent, Save Copy As, Save Perspective (Ctrl+S). The control port follows the database open in the GUI.
 - Natural-language to SQL through a local Ollama model (`DATABASECRAFT_OLLAMA_URL`, `DATABASECRAFT_NLQ_MODEL`, `DATABASECRAFT_NLQ_ENGINE=auto|llm|keyword`), keyword fallback clearly labelled.
 - All write paths use bound parameters; database salvage copies BLOBs losslessly.
-- 60 automated tests passing (plus one live Ollama test run on demand: `cargo test -p databasecraft-core --test nlq_llm_tests -- --ignored live_ollama`).
+- 67 automated tests passing, plus live tests run on demand: Ollama (`cargo test -p databasecraft-core --test nlq_llm_tests -- --ignored live_ollama`) and Postgres/Doltgres servers (`DATABASECRAFT_TEST_PG_URL` / `DATABASECRAFT_TEST_DOLTGRES_URL`, see `crates/databasecraft-core/tests/postgres_tests.rs`).
+
+- PostgreSQL and Doltgres (Dolt's Postgres-compatible server): File > Connect to PostgreSQL / Doltgres, or `--db postgres://user:pass@host:port/db` on the CLI/MCP binary. Browse, query, edit cells and records, Relational Canvas (nested relations via `json_agg`), NLQ in PostgreSQL dialect. Dolt is detected (`dolt_version()`); Vacuum runs `dolt_gc()` there. Tested against Postgres 17 and Doltgres containers. Plain TCP only (no TLS yet); the password is never stored.
 
 **Does not do yet** (see [`docs/TIERED_PLAN.md`](docs/TIERED_PLAN.md), Tier 5):
-- Only SQLite. Postgres, DuckDB and Dolt-family support are planned, not built.
+- On Postgres/Doltgres: no vector store, FTS5 search, data profiler, doctor/repair, salvage, CSV/JSON import or saved perspectives (they are SQLite features; they say so instead of failing oddly). No TLS connections.
+- Dolt History workspace (commit log, diffs, blame, as-of views) is planned, not built.
+- DuckDB and MySQL/Dolt are planned, not built.
 - The vector features are lexical (hashed words), so "similar" means shared words, not shared meaning.
 - MCP stdio framing (`MCP 2026-07-28`) + TCP Plane 2 on control port `14113`.
 

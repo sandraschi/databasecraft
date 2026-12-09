@@ -78,17 +78,18 @@ Background: `mcp-central-docs/research/2026-12-08-dolt-doltlite-evaluation.md` (
 - [ ] Split `gui.rs` by workspace.
 
 ### 5.1 Engine abstraction (2 days)
-- [ ] `Engine` / `Dialect` trait under the canvas compiler: identifier quoting, JSON aggregation (`json_group_array`/`json_object` for SQLite, `json_agg`/`json_build_object` for Postgres, `list`/`struct_pack` or JSON for DuckDB, `JSON_ARRAYAGG`/`JSON_OBJECT` for MySQL), schema introspection, limits/paging.
-- [ ] SQLite stays the reference implementation; canvas tests run per dialect.
+- [ ] `Engine` / `Dialect` trait under the canvas compiler: identifier quoting, JSON aggregation (`json_group_array`/`json_object` for SQLite, `json_agg`/`json_build_object` for Postgres, `list`/`struct_pack` or JSON for DuckDB, `JSON_ARRAYAGG`/`JSON_OBJECT` for MySQL), schema introspection, limits/paging. (2026-12-09, partial: `SqlDialect` enum on `DatabaseStore`; the compiler still emits SQLite and `canvas::sqlite_to_postgres` rewrites its own JSON calls and `LIKE` outside string literals. Good enough for Postgres; replace with real per-dialect emitters before DuckDB/MySQL. Filter values are still inlined as escaped literals.)
+- [x] SQLite stays the reference implementation; canvas tests run per dialect. (Postgres canvas covered by the live end-to-end tests.)
 
 ### 5.2 Postgres connector (3-4 days)
-- [ ] Connect via URL (crates.io pick at implementation time: `tokio-postgres` / `postgres` or `sqlx`); credentials in the OS keychain, never in config files.
-- [ ] Schema introspection (information_schema / pg_catalog), FK sprouting, canvas queries, in-place edit with primary-key write-back.
-- [ ] Integration tests against a throwaway Postgres in Docker on Goliath.
-- [ ] Doltgres works through this connector (Postgres wire protocol); smoke test against `dolthub/doltgresql` container.
+- [x] Connect via URL (crates.io pick at implementation time: `tokio-postgres` / `postgres` or `sqlx`); credentials in the OS keychain, never in config files. (2026-12-09: `postgres` 0.19 on a worker thread; URL or key=value; GUI dialog with masked password that is never stored. OS keychain not done: nothing is persisted at all yet. No TLS yet.)
+- [x] Schema introspection (information_schema / pg_catalog), FK sprouting, canvas queries, in-place edit with primary-key write-back. (information_schema only, current schema only.)
+- [x] Integration tests against a throwaway Postgres in Docker on Goliath. (`tests/postgres_tests.rs`, container `dbcraft-test-pg` on registered port 11265.)
+- [x] Doltgres works through this connector (Postgres wire protocol); smoke test against `dolthub/doltgresql` container. (Full end-to-end test passes on `dbcraft-test-doltgres`, port 11266; Doltgres lacks `lastval()` and `VACUUM`, handled via `RETURNING` and `dolt_gc()`.)
+- [ ] TLS connections (`postgres-native-tls` or rustls) and saved connections without passwords.
 
 ### 5.3 Dolt family detection and History workspace (3 days)
-- [ ] On connect, probe `SELECT dolt_version()`; only then show the History workspace.
+- [x] On connect, probe `SELECT dolt_version()`; only then show the History workspace. (Probe done 2026-12-09: Status reports `engine: doltgres` and `dolt_version`; the workspace itself is not built yet.)
 - [ ] History workspace: commit log (`dolt_log`), diff between two commits or branches (`dolt_diff_<table>`), per-cell blame, table "as of" a commit or date, branch switcher.
 - [ ] Watchdog integration: unexpected mutations on quiescent tables shown with the commit and author that made them.
 - [ ] Read-only by default on Dolt targets; commits and merges from the UI only after explicit confirmation.
