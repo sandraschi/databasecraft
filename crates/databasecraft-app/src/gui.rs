@@ -19,9 +19,25 @@ use databasecraft_core::{dispatch, models::ExportTarget, Command, APP_VERSION, C
 use databasecraft_store::DatabaseStore;
 use eframe::egui::{self, Color32, Vec2};
 use serde_json::Value;
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
 use tokio::runtime::Runtime;
+
+use crate::recent;
+
+/// Handle to the currently open database, shared between the GUI and the
+/// control-port listener so both always talk to the same database.
+pub type SharedStore = Arc<std::sync::RwLock<Arc<DatabaseStore>>>;
+
+/// Path for display and the recent list, without the Windows `\\?\` verbatim prefix.
+fn display_path(p: &Path) -> String {
+    let s = p.display().to_string();
+    match s.strip_prefix(r"\\?\") {
+        Some(rest) => rest.to_string(),
+        None => s,
+    }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ActiveCellEdit {
@@ -545,6 +561,10 @@ pub struct DatabaseCraftGui {
     pub import_file_path: String,
     pub import_table_name: String,
     pub import_status: Option<String>,
+    // Real database files: which one is open, shared handle, recent list persistence
+    pub current_db_label: String,
+    pub shared_store: Option<SharedStore>,
+    pub persist_recents: bool,
 }
 
 impl DatabaseCraftGui {
@@ -629,12 +649,8 @@ impl DatabaseCraftGui {
             show_nav_rail: true,
             show_top_command_bar: true,
             show_status_footer: true,
-            recent_databases: vec![
-                "ecommerce.db".to_string(),
-                "northwind.db".to_string(),
-                "film.db".to_string(),
-                "kpi.db".to_string(),
-            ],
+            // Filled from the per-user recent list by `with_persisted_recents` (real files only).
+            recent_databases: Vec::new(),
             selected_cell: None,
             show_tools_section: false,
             filter_draft_col: String::new(),
@@ -653,6 +669,9 @@ impl DatabaseCraftGui {
             import_file_path: String::new(),
             import_table_name: "imported_data".to_string(),
             import_status: None,
+            current_db_label: "in-memory database".to_string(),
+            shared_store: None,
+            persist_recents: false,
         };
 
         app.refresh_notifications();
@@ -664,6 +683,223 @@ impl DatabaseCraftGui {
         }
 
         app
+    }
+
+    /// Share the active-database handle with other parts of the process (control port).
+    pub fn with_shared_store(mut self, handle: SharedStore) -> Self {
+        self.shared_store = Some(handle);
+        self
+    }
+
+    /// Load the per-user recent-files list and save it on every successful open.
+    pub fn with_persisted_recents(mut self) -> Self {
+        self.persist_recents = true;
+        if let Some(file) = recent::config_file() {
+            self.recent_databases = recent::load_from(&file);
+        }
+        self
+    }
+
+    /// Set the label shown for the database the app was started with.
+    pub fn with_db_label(mut self, label: impl Into<String>) -> Self {
+        self.current_db_label = label.into();
+        self
+    }
+
+    /// Replace the active database and reset every view that held data from the old one.
+    pub fn switch_store(&mut self, store: Arc<DatabaseStore>, label: String) {
+        self.store = store.clone();
+        if let Some(handle) = &self.shared_store {
+            match handle.write() {
+                Ok(mut guard) => *guard = store,
+                Err(e) => {
+                    self.status_message =
+                        format!("Warning: control port still on previous database ({e})");
+                }
+            }
+        }
+        self.current_db_label = label;
+
+        self.selected_table = None;
+        self.table_rows = None;
+        self.query_result = None;
+        self.query_latency_ms = None;
+        self.nlq_result = None;
+        self.dedupe_result = None;
+        self.synthetic_result = None;
+        self.advisor_result = None;
+        self.ingest_result = None;
+        self.profiler_result = None;
+        self.diagnostic_report = None;
+        self.repair_report = None;
+        self.constructor_result = None;
+        self.rag_results = None;
+        self.export_preview = None;
+        self.canvas_root_table = None;
+        self.canvas_spec = None;
+        self.canvas_result = None;
+        self.canvas_relations = None;
+        self.canvas_latency_ms = None;
+        self.canvas_column_widths.clear();
+        self.active_cell_edit = None;
+        self.cell_undo_stack.clear();
+        self.cell_redo_stack.clear();
+        self.selected_cell = None;
+        self.perspective_undo_stack.clear();
+        self.perspective_redo_stack.clear();
+        self.active_perspective_name = None;
+
+        self.refresh_tables();
+        self.refresh_saved_perspectives();
+        if let Some(t) = self.selected_table.clone() {
+            self.canvas_root_table = Some(t.clone());
+            self.load_table_data(&t);
+            self.init_canvas_for_table(&t);
+        }
+    }
+
+    /// Open an existing SQLite / .dbcraft file. The file's journal mode is left alone.
+    pub fn open_database_file(&mut self, path: &Path) -> Result<(), String> {
+        let store = DatabaseStore::open_existing(path)
+            .map_err(|e| format!("Could not open {}: {e}", path.display()))?;
+        let full = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+        let shown = display_path(&full);
+        self.switch_store(Arc::new(store), shown.clone());
+        self.remember_recent(&shown);
+        self.status_message = format!("Opened {shown} ({} tables)", self.tables.len());
+        Ok(())
+    }
+
+    /// Create (or open) a database file at `path` in WAL mode.
+    pub fn create_database_file(&mut self, path: &Path) -> Result<(), String> {
+        let store = DatabaseStore::open(path)
+            .map_err(|e| format!("Could not create {}: {e}", path.display()))?;
+        let full = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+        let shown = display_path(&full);
+        self.switch_store(Arc::new(store), shown.clone());
+        self.remember_recent(&shown);
+        self.status_message = format!("Created database {shown}");
+        Ok(())
+    }
+
+    /// Replace the active database with a fresh, empty in-memory one.
+    pub fn new_in_memory_database(&mut self) -> Result<(), String> {
+        let store = DatabaseStore::open_in_memory()
+            .map_err(|e| format!("Could not create in-memory database: {e}"))?;
+        self.switch_store(Arc::new(store), "in-memory database".to_string());
+        self.status_message =
+            "New empty in-memory database (not on disk; use File > Save Copy As... to keep it)"
+                .to_string();
+        Ok(())
+    }
+
+    /// Write a consistent copy of the active database to `path` (SQLite VACUUM INTO).
+    pub fn save_copy_as(&mut self, path: &Path) -> Result<(), String> {
+        if path.exists() {
+            return Err(format!(
+                "{} already exists; VACUUM INTO will not overwrite a file",
+                path.display()
+            ));
+        }
+        let res = self.runtime.block_on(dispatch(
+            Command::Backup {
+                path: path.to_string_lossy().to_string(),
+            },
+            &self.store,
+        ));
+        if res["success"] == true {
+            self.status_message = format!("Saved a copy to {}", path.display());
+            Ok(())
+        } else {
+            Err(format!(
+                "Save copy failed: {}",
+                res["error"].as_str().unwrap_or("unknown error")
+            ))
+        }
+    }
+
+    /// Native "Save" dialog, then [`save_copy_as`](Self::save_copy_as).
+    pub fn dialog_save_copy_as(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .set_title("Save Copy of Database As")
+            .set_file_name("copy.dbcraft")
+            .add_filter("DatabaseCraft database", &["dbcraft"])
+            .add_filter("SQLite database", &["sqlite", "db"])
+            .save_file();
+        if let Some(path) = picked {
+            if let Err(msg) = self.save_copy_as(&path) {
+                self.status_message = msg;
+            }
+        }
+    }
+
+    fn remember_recent(&mut self, path: &str) {
+        recent::push(&mut self.recent_databases, path);
+        if self.persist_recents {
+            if let Some(file) = recent::config_file() {
+                if let Err(e) = recent::save_to(&file, &self.recent_databases) {
+                    eprintln!("[databasecraft] could not save recent list: {e}");
+                }
+            }
+        }
+    }
+
+    /// Native "Open" dialog, then open the chosen file. Errors go to the status bar.
+    pub fn dialog_open_database(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .set_title("Open SQLite Database")
+            .add_filter(
+                "SQLite database",
+                &["sqlite", "sqlite3", "db", "db3", "dbcraft"],
+            )
+            .add_filter("All files", &["*"])
+            .pick_file();
+        if let Some(path) = picked {
+            if let Err(msg) = self.open_database_file(&path) {
+                self.status_message = msg;
+            }
+        }
+    }
+
+    /// Native "Save" dialog for a new database file, then create it.
+    pub fn dialog_new_database_file(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .set_title("New Database File")
+            .set_file_name("untitled.dbcraft")
+            .add_filter("DatabaseCraft database", &["dbcraft"])
+            .add_filter("SQLite database", &["sqlite", "db"])
+            .save_file();
+        if let Some(path) = picked {
+            if let Err(msg) = self.create_database_file(&path) {
+                self.status_message = msg;
+            }
+        }
+    }
+
+    /// Open an entry of the recent list; drop it from the list if it is gone.
+    pub fn open_recent(&mut self, path: &str) {
+        if let Err(msg) = self.open_database_file(Path::new(path)) {
+            self.recent_databases.retain(|p| p != path);
+            if self.persist_recents {
+                if let Some(file) = recent::config_file() {
+                    let _ = recent::save_to(&file, &self.recent_databases);
+                }
+            }
+            self.status_message = msg;
+        }
+    }
+
+    /// Ctrl+S: save the current canvas under its perspective name, or ask for a name.
+    pub fn save_perspective_snapshot(&mut self) {
+        if self.canvas_spec.is_none() {
+            self.status_message = "Nothing to save: open a table on the canvas first".to_string();
+            return;
+        }
+        self.active_tab = ActiveTab::Canvas;
+        match self.active_perspective_name.clone() {
+            Some(name) => self.save_current_perspective(&name),
+            None => self.save_perspective_open = true,
+        }
     }
 
     pub fn refresh_tables(&mut self) {
@@ -1653,8 +1889,32 @@ impl DatabaseCraftGui {
         let mut do_undo = false;
         let mut do_redo = false;
         let mut switch_tab: Option<ActiveTab> = None;
+        let mut do_open = false;
+        let mut do_new_memory = false;
+        let mut do_new_file = false;
+        let mut do_save_persp = false;
+        let mut do_save_persp_as = false;
 
         ui.input(|i| {
+            // File shortcuts
+            if i.modifiers.command && !i.modifiers.shift && i.key_pressed(egui::Key::O) {
+                do_open = true;
+            }
+            if i.modifiers.command && i.key_pressed(egui::Key::N) {
+                if i.modifiers.shift {
+                    do_new_file = true;
+                } else {
+                    do_new_memory = true;
+                }
+            }
+            if i.modifiers.command && i.key_pressed(egui::Key::S) {
+                if i.modifiers.shift {
+                    do_save_persp_as = true;
+                } else {
+                    do_save_persp = true;
+                }
+            }
+
             // Command Palette (Ctrl+Shift+P or Ctrl+K when not editing text)
             if (i.modifiers.command && i.modifiers.shift && i.key_pressed(egui::Key::P))
                 || (i.modifiers.command && i.key_pressed(egui::Key::K))
@@ -1744,6 +2004,24 @@ impl DatabaseCraftGui {
         }
         if do_redo {
             self.redo_cell_mutation();
+        }
+        if do_open {
+            self.dialog_open_database();
+        }
+        if do_new_memory {
+            if let Err(msg) = self.new_in_memory_database() {
+                self.status_message = msg;
+            }
+        }
+        if do_new_file {
+            self.dialog_new_database_file();
+        }
+        if do_save_persp {
+            self.save_perspective_snapshot();
+        }
+        if do_save_persp_as && self.canvas_spec.is_some() {
+            self.active_tab = ActiveTab::Canvas;
+            self.save_perspective_open = true;
         }
         if let Some(tab) = switch_tab {
             self.active_tab = tab;
@@ -2237,6 +2515,19 @@ impl DatabaseCraftGui {
                                                 "Global",
                                             ),
                                             ("Ctrl/Cmd + Q", "Quit Application Cleanly", "Global"),
+                                            ("Ctrl/Cmd + O", "Open SQLite Database File", "File"),
+                                            (
+                                                "Ctrl/Cmd + N",
+                                                "New Empty In-Memory Database",
+                                                "File",
+                                            ),
+                                            ("Ctrl/Cmd + Shift + N", "New Database File", "File"),
+                                            ("Ctrl/Cmd + S", "Save Current Perspective", "File"),
+                                            (
+                                                "Ctrl/Cmd + Shift + S",
+                                                "Save Perspective As (new name)",
+                                                "File",
+                                            ),
                                             (
                                                 "F2",
                                                 "Switch to Relational Canvas (Non-1NF)",
@@ -2412,12 +2703,13 @@ impl DatabaseCraftGui {
                         ui.label("Offline Sovereignty: 100% local operation. Zero telemetry, zero analytics, zero external cloud dependencies.");
                         ui.separator();
                         ui.strong("Core Safe Rust Dependencies & Standards:");
-                        ui.label("• eframe / egui 0.37 (Emilk / egui contributors) — Immediate-mode GPU UI");
-                        ui.label("• rusqlite 0.33 (rusqlite contributors) — Bundled SQLite with WAL mode");
-                        ui.label("• tokio 1.43 (Tokio contributors) — Async event execution runtime");
-                        ui.label("• serde 1.0 & serde_json 1.0 (Serde contributors) — Type-safe serialization");
-                        ui.label("• clap 4.5 (Clap contributors) — Type-safe command-line argument parsing");
-                        ui.label("• chrono 0.4 (Chrono contributors) — RFC 3339 timestamps and duration mathematics");
+                        ui.label("• eframe / egui 0.37 (Emilk / egui contributors) - Immediate-mode GPU UI");
+                        ui.label("• rusqlite 0.43 (rusqlite contributors) - Bundled SQLite with WAL mode");
+                        ui.label("• tokio 1.54 (Tokio contributors) - Async event execution runtime");
+                        ui.label("• serde 1.0 & serde_json 1.0 (Serde contributors) - Type-safe serialization");
+                        ui.label("• clap 4.6 (Clap contributors) - Type-safe command-line argument parsing");
+                        ui.label("• chrono 0.4 (Chrono contributors) - RFC 3339 timestamps and duration mathematics");
+                        ui.label("• rfd 0.18 (rfd contributors) - Native open/save file dialogs (MIT)");
                         ui.separator();
                         ui.label(
                             egui::RichText::new("Crafted with pair programming on the fleet workspace.")
@@ -2610,36 +2902,63 @@ impl eframe::App for DatabaseCraftGui {
                 // 1. File Menu
                 ui.menu_button("File", |ui| {
                     if ui.button("New In-Memory Database (Ctrl+N)").clicked() {
-                        self.status_message = "File ▸ New In-Memory Database created".to_string();
                         ui.close();
+                        if let Err(msg) = self.new_in_memory_database() {
+                            self.status_message = msg;
+                        }
+                    }
+                    if ui.button("New Database File... (Ctrl+Shift+N)").clicked() {
+                        ui.close();
+                        self.dialog_new_database_file();
                     }
                     if ui.button("Open SQLite Database... (Ctrl+O)").clicked() {
-                        self.status_message = "File ▸ Open SQLite Database...".to_string();
                         ui.close();
+                        self.dialog_open_database();
                     }
                     ui.menu_button("Open Recent ▸", |ui| {
                         let recents = self.recent_databases.clone();
-                        for recent in &recents {
-                            if ui.button(recent).clicked() {
-                                self.status_message = format!("Opened recent database: {recent}");
+                        if recents.is_empty() {
+                            ui.label("No recent databases yet");
+                        }
+                        for recent_path in &recents {
+                            let name = Path::new(recent_path)
+                                .file_name()
+                                .map(|n| n.to_string_lossy().to_string())
+                                .unwrap_or_else(|| recent_path.clone());
+                            if ui.button(name).on_hover_text(recent_path).clicked() {
                                 ui.close();
+                                self.open_recent(recent_path);
                             }
                         }
                         ui.separator();
                         if ui.button("Clear Recent Databases").clicked() {
                             self.recent_databases.clear();
+                            if self.persist_recents {
+                                if let Some(file) = recent::config_file() {
+                                    let _ = recent::save_to(&file, &self.recent_databases);
+                                }
+                            }
                             ui.close();
                         }
                     });
-                    ui.separator();
-                    if ui.button("Save Perspective Snapshot (Ctrl+S)").clicked() {
-                        self.status_message =
-                            "Perspective snapshot saved to durable SQLite state".to_string();
+                    if ui.button("Save Copy As...").clicked() {
                         ui.close();
+                        self.dialog_save_copy_as();
+                    }
+                    ui.separator();
+                    if ui.button("Save Perspective (Ctrl+S)").clicked() {
+                        ui.close();
+                        self.save_perspective_snapshot();
                     }
                     if ui.button("Save Perspective As... (Ctrl+Shift+S)").clicked() {
-                        self.status_message = "File ▸ Save Perspective As...".to_string();
                         ui.close();
+                        if self.canvas_spec.is_some() {
+                            self.active_tab = ActiveTab::Canvas;
+                            self.save_perspective_open = true;
+                        } else {
+                            self.status_message =
+                                "Nothing to save: open a table on the canvas first".to_string();
+                        }
                     }
                     ui.separator();
                     ui.menu_button("Seed Preset ▸", |ui| {

@@ -161,6 +161,36 @@ impl DatabaseStore {
         })
     }
 
+    /// Open an existing database file that may belong to another application.
+    ///
+    /// Unlike [`open`](Self::open) this never creates the file and never changes
+    /// its journal mode (switching a foreign database to WAL is a persistent change
+    /// the user did not ask for). Fails early if the file is not an SQLite database.
+    pub fn open_existing(path: impl AsRef<Path>) -> Result<Self, StoreError> {
+        let path = path.as_ref();
+        if !path.is_file() {
+            return Err(StoreError::NotFound(format!(
+                "database file '{}' does not exist",
+                path.display()
+            )));
+        }
+        let conn = Connection::open_with_flags(
+            path,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_URI,
+        )?;
+        conn.execute_batch(
+            "PRAGMA foreign_keys = ON;
+             PRAGMA busy_timeout = 5000;",
+        )?;
+        // Touch the schema so a non-database file fails here, not on first use.
+        conn.query_row("SELECT count(*) FROM sqlite_master;", [], |r| {
+            r.get::<_, i64>(0)
+        })?;
+        Ok(Self {
+            conn: Mutex::new(conn),
+        })
+    }
+
     /// Execute raw DDL or mutation SQL without returning rows.
     pub fn execute(&self, sql: &str) -> Result<usize, StoreError> {
         let conn = self

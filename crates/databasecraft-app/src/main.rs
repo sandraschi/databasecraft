@@ -11,6 +11,7 @@
 #![deny(clippy::todo)]
 
 mod gui;
+mod recent;
 
 use clap::Parser;
 use databasecraft_core::{dispatch, Command, APP_VERSION, CONTROL_PORT};
@@ -120,10 +121,17 @@ fn main() {
 
     let rt_arc = Arc::new(rt);
     let store_arc = Arc::new(app_state.store);
+    let db_label = match args.file {
+        Some(ref p) => p.display().to_string(),
+        None => "in-memory database".to_string(),
+    };
+    // One handle for the active database: File > Open in the GUI swaps it, and the
+    // control port reads it per request, so both always see the same database.
+    let shared_store: gui::SharedStore = Arc::new(std::sync::RwLock::new(store_arc.clone()));
 
     // Spawn Plane 2 Live Control Channel Listener
     let control_port = args.control;
-    let control_store = store_arc.clone();
+    let control_store = shared_store.clone();
     rt_arc.spawn(async move {
         let addr = format!("127.0.0.1:{control_port}");
         let listener = match tokio::net::TcpListener::bind(&addr).await {
@@ -142,7 +150,7 @@ fn main() {
                 Ok(conn) => conn,
                 Err(_) => break,
             };
-            let store = control_store.clone();
+            let shared = control_store.clone();
 
             tokio::spawn(async move {
                 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -154,6 +162,14 @@ fn main() {
                     if trimmed.is_empty() {
                         continue;
                     }
+                    // Resolve the active database per request (the GUI may have switched it).
+                    let current = shared.read().ok().map(|guard| guard.clone());
+                    let Some(store) = current else {
+                        let _ = writer
+                            .write_all(b"{\"error\":\"active database handle unavailable\"}\n")
+                            .await;
+                        break;
+                    };
 
                     let resp = if let Ok(req) = serde_json::from_str::<Value>(trimmed) {
                         let method = req["method"].as_str().unwrap_or("");
@@ -226,7 +242,12 @@ fn main() {
         native_options,
         Box::new(move |cc| {
             cc.egui_ctx.set_visuals(egui::Visuals::light());
-            Ok(Box::new(gui::DatabaseCraftGui::new(store_arc, rt_arc)))
+            Ok(Box::new(
+                gui::DatabaseCraftGui::new(store_arc, rt_arc)
+                    .with_shared_store(shared_store)
+                    .with_persisted_recents()
+                    .with_db_label(db_label),
+            ))
         }),
     );
     if let Err(e) = res {
@@ -680,9 +701,8 @@ mod tests {
         assert!(app.show_nav_rail);
         assert!(app.show_top_command_bar);
         assert!(app.show_status_footer);
-        assert_eq!(app.recent_databases.len(), 4);
-        assert_eq!(app.recent_databases[0], "ecommerce.db");
-        assert_eq!(app.recent_databases[1], "northwind.db");
+        // No invented entries: the recent list starts empty unless loaded from disk.
+        assert!(app.recent_databases.is_empty());
 
         // 2. Test Help Suite dialog state transitions
         assert_eq!(app.active_dialog, None);
@@ -924,6 +944,143 @@ mod tests {
         gui.prev_canvas_page();
         assert_eq!(gui.canvas_spec.as_ref().and_then(|s| s.offset), Some(0));
 
+        Ok(())
+    }
+
+    fn temp_db_path(name: &str) -> std::path::PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        std::env::temp_dir().join(format!("dbcraft-gui-{}-{nanos}-{name}", std::process::id()))
+    }
+
+    fn remove_db(p: &std::path::Path) {
+        let _ = std::fs::remove_file(p);
+        let _ = std::fs::remove_file(format!("{}-wal", p.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", p.display()));
+    }
+
+    /// File > Open must really switch the database: tables, canvas, recent list and
+    /// the shared handle the control port reads. Before 2026-12-09 it only set a
+    /// status message.
+    #[test]
+    fn test_open_database_file_switches_everything() -> Result<(), Box<dyn std::error::Error>> {
+        let path = temp_db_path("inventory.sqlite");
+        {
+            let file_store = DatabaseStore::open(&path)?;
+            file_store.execute(
+                "CREATE TABLE widgets (id INTEGER PRIMARY KEY, name TEXT);
+                 INSERT INTO widgets (name) VALUES ('sprocket'), ('gear');",
+            )?;
+        }
+
+        let store = Arc::new(DatabaseStore::open_in_memory()?);
+        let rt = Arc::new(tokio::runtime::Runtime::new()?);
+        let shared: gui::SharedStore = Arc::new(std::sync::RwLock::new(store.clone()));
+        let mut app =
+            gui::DatabaseCraftGui::new(store, rt.clone()).with_shared_store(shared.clone());
+        app.cell_undo_stack.clear();
+        assert!(app.tables.is_empty());
+
+        app.open_database_file(&path).map_err(|e| e.to_string())?;
+        assert_eq!(app.tables, vec!["widgets".to_string()]);
+        assert_eq!(app.selected_table.as_deref(), Some("widgets"));
+        assert_eq!(app.canvas_root_table.as_deref(), Some("widgets"));
+        assert_eq!(app.recent_databases.len(), 1);
+        assert!(app.current_db_label.ends_with("inventory.sqlite"));
+
+        // The control port's view of the database moved too.
+        let control_view = shared.read().map_err(|e| e.to_string())?.clone();
+        let status = rt.block_on(dispatch(Command::Status, &control_view));
+        assert_eq!(status["tables"], serde_json::json!(["widgets"]));
+
+        // New in-memory database resets back to empty.
+        app.new_in_memory_database().map_err(|e| e.to_string())?;
+        assert!(app.tables.is_empty());
+        assert!(app.canvas_spec.is_none());
+        assert!(app.cell_undo_stack.is_empty());
+        drop(app);
+        remove_db(&path);
+        Ok(())
+    }
+
+    #[test]
+    fn test_open_non_database_fails_and_keeps_current() -> Result<(), Box<dyn std::error::Error>> {
+        let bogus = temp_db_path("notes.db");
+        std::fs::write(
+            &bogus,
+            b"this is plain text, definitely not an sqlite file....",
+        )?;
+
+        let store = Arc::new(DatabaseStore::open_in_memory()?);
+        let rt = Arc::new(tokio::runtime::Runtime::new()?);
+        let mut app = gui::DatabaseCraftGui::new(store, rt);
+        rt_seed(&mut app)?;
+        let before = app.tables.clone();
+        assert!(!before.is_empty());
+
+        assert!(app.open_database_file(&bogus).is_err());
+        assert!(app.open_database_file(&temp_db_path("missing.db")).is_err());
+        assert_eq!(
+            app.tables, before,
+            "failed open must not drop the current database"
+        );
+        assert!(app.recent_databases.is_empty());
+        drop(app);
+        let _ = std::fs::remove_file(&bogus);
+        Ok(())
+    }
+
+    fn rt_seed(app: &mut gui::DatabaseCraftGui) -> Result<(), Box<dyn std::error::Error>> {
+        let res = app.runtime.block_on(dispatch(
+            Command::SeedDemo {
+                name: "ecommerce".to_string(),
+            },
+            &app.store,
+        ));
+        if res["success"] != true {
+            return Err(format!("seed failed: {res}").into());
+        }
+        app.refresh_tables();
+        Ok(())
+    }
+
+    /// Opening a foreign database must not convert it to WAL mode.
+    #[test]
+    fn test_open_existing_keeps_journal_mode() -> Result<(), Box<dyn std::error::Error>> {
+        let path = temp_db_path("foreign.sqlite");
+        {
+            // Create a plain rollback-journal database like another app would.
+            let s = DatabaseStore::open_in_memory()?;
+            s.execute("CREATE TABLE t (x INTEGER);")?;
+            s.backup_into(path.to_string_lossy().as_ref())?;
+        }
+        let opened = DatabaseStore::open_existing(&path)?;
+        let mode = opened.query("PRAGMA journal_mode;")?;
+        assert_eq!(mode.rows[0][0], serde_json::json!("delete"));
+        drop(opened);
+        remove_db(&path);
+        Ok(())
+    }
+
+    /// Save Copy As writes a real, openable database and refuses to overwrite.
+    #[test]
+    fn test_save_copy_as_roundtrip() -> Result<(), Box<dyn std::error::Error>> {
+        let store = Arc::new(DatabaseStore::open_in_memory()?);
+        let rt = Arc::new(tokio::runtime::Runtime::new()?);
+        let mut app = gui::DatabaseCraftGui::new(store, rt);
+        rt_seed(&mut app)?;
+        let target = temp_db_path("copy.dbcraft");
+        app.save_copy_as(&target).map_err(|e| e.to_string())?;
+        assert!(
+            app.save_copy_as(&target).is_err(),
+            "must refuse to overwrite"
+        );
+        app.open_database_file(&target).map_err(|e| e.to_string())?;
+        assert!(app.tables.iter().any(|t| t == "products"));
+        drop(app);
+        remove_db(&target);
         Ok(())
     }
 }

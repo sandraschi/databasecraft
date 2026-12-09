@@ -17,6 +17,7 @@ serde_json = { workspace = true }
 clap = { workspace = true }
 tokio = { workspace = true }
 eframe = { workspace = true }
+rfd = "0.18"
 
 [lints]
 workspace = true
