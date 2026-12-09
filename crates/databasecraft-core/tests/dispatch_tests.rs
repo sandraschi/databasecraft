@@ -370,6 +370,8 @@ async fn test_ai_nl_to_sql_and_profile() -> Result<(), Box<dyn std::error::Error
     let nlq_res = dispatch(
         Command::AiNlToSql {
             prompt: "find products with price > 100 limit 5".to_string(),
+            // Deterministic: the model path is tested in nlq_llm_tests.rs.
+            engine: Some("keyword".to_string()),
         },
         &store,
     )

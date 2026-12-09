@@ -23,7 +23,21 @@ pub struct NlqResult {
     pub explanation: String,
     pub read_only: bool,
     pub target_table: Option<String>,
+    /// Keyword engine: rough match strength (not a calibrated probability).
+    /// Model engine: 0.0, the SQL was instead compiled by SQLite (`validated`).
     pub confidence: f32,
+    /// Which engine answered: `llm` or `keyword`.
+    #[serde(default)]
+    pub engine: String,
+    /// Model name when `engine == "llm"`.
+    #[serde(default)]
+    pub model: Option<String>,
+    /// Why the keyword fallback was used instead of a model, if it was.
+    #[serde(default)]
+    pub fallback_reason: Option<String>,
+    /// True when SQLite compiled the statement (not executed) without error.
+    #[serde(default)]
+    pub validated: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -275,8 +289,195 @@ pub fn nl_to_sql(prompt: &str, schema: &FullSchema) -> Result<NlqResult, Databas
         explanation,
         read_only: true,
         target_table: Some(target_table),
-        confidence: 0.92,
+        // Rough keyword match strength: table named in the prompt, only columns, or nothing.
+        // (Was a hardcoded 0.92 regardless of input.)
+        confidence: if max_table_score >= 10 {
+            0.5
+        } else if max_table_score > 0 {
+            0.3
+        } else {
+            0.1
+        },
+        engine: "keyword".to_string(),
+        model: None,
+        fallback_reason: None,
+        validated: false,
     })
+}
+
+/// Compact schema description for the model prompt (internal tables left out).
+pub fn schema_prompt(schema: &FullSchema) -> String {
+    let mut out = String::new();
+    for tbl in schema
+        .tables
+        .iter()
+        .filter(|t| !t.name.starts_with("_dbcraft") && !t.name.starts_with("sqlite_"))
+        .take(80)
+    {
+        let cols: Vec<String> = tbl
+            .columns
+            .iter()
+            .map(|c| {
+                let mut s = format!("{} {}", c.name, c.data_type);
+                if c.pk {
+                    s.push_str(" PK");
+                }
+                if c.notnull {
+                    s.push_str(" NOT NULL");
+                }
+                s
+            })
+            .collect();
+        out.push_str(&format!("table \"{}\" ({})\n", tbl.name, cols.join(", ")));
+        for fk in &tbl.foreign_keys {
+            out.push_str(&format!(
+                "  foreign key: {}.{} -> {}.{}\n",
+                tbl.name, fk.from, fk.table, fk.to
+            ));
+        }
+    }
+    out
+}
+
+const NLQ_SYSTEM_PROMPT: &str = "You write SQLite SQL for a desktop database tool. \
+Answer only with a JSON object {\"sql\": string, \"explanation\": string}. Rules: \
+exactly one SQLite statement; use only the tables and columns listed in the schema; \
+quote identifiers with double quotes if they contain spaces or are reserved words; \
+prefer SELECT; write INSERT, UPDATE or DELETE only when the user explicitly asks to change data; \
+add LIMIT 200 to row-returning SELECTs without aggregation unless the user asks for all rows; \
+the explanation is one short sentence written in the same language as the question \
+(English if unsure), never in another language.";
+
+fn first_table_in_sql(sql: &str, schema: &FullSchema) -> Option<String> {
+    let lower = sql.to_lowercase();
+    schema
+        .tables
+        .iter()
+        .filter_map(|t| {
+            let name = t.name.to_lowercase();
+            let quoted = format!("\"{name}\"");
+            let pos = lower.find(&quoted).or_else(|| {
+                lower.match_indices(&name).find_map(|(i, _)| {
+                    let before = lower[..i].chars().next_back();
+                    let after = lower[i + name.len()..].chars().next();
+                    let boundary = |c: Option<char>| {
+                        c.map(|ch| !(ch.is_alphanumeric() || ch == '_'))
+                            .unwrap_or(true)
+                    };
+                    (boundary(before) && boundary(after)).then_some(i)
+                })
+            })?;
+            Some((pos, t.name.clone()))
+        })
+        .min_by_key(|(pos, _)| *pos)
+        .map(|(_, name)| name)
+}
+
+/// Ask a local model for SQL, compile it with SQLite (no execution), retry once with
+/// the SQLite error if it does not compile.
+pub fn nl_to_sql_llm(
+    prompt: &str,
+    schema: &FullSchema,
+    store: &DatabaseStore,
+    cfg: &crate::llm::LlmConfig,
+    model: &str,
+) -> Result<NlqResult, String> {
+    let mut user = format!(
+        "Schema:\n{}\nQuestion: {}",
+        schema_prompt(schema),
+        prompt.trim()
+    );
+    let mut last_err = String::new();
+    for _attempt in 0..2 {
+        let raw = crate::llm::chat_json(cfg, model, NLQ_SYSTEM_PROMPT, &user)
+            .map_err(|e| e.to_string())?;
+        let parsed: Value = match serde_json::from_str(&raw) {
+            Ok(v) => v,
+            Err(e) => {
+                last_err = format!("model reply was not JSON ({e})");
+                user.push_str("\n\nYour previous reply was not a JSON object. Reply with {\"sql\": ..., \"explanation\": ...} only.");
+                continue;
+            }
+        };
+        let sql = crate::llm::clean_sql(parsed["sql"].as_str().unwrap_or(""));
+        if sql.is_empty() {
+            last_err = "model returned no SQL".to_string();
+            user.push_str("\n\nYour previous reply had an empty \"sql\" field.");
+            continue;
+        }
+        match store.check_statement(&sql) {
+            Ok(read_only) => {
+                return Ok(NlqResult {
+                    prompt: prompt.to_string(),
+                    target_table: first_table_in_sql(&sql, schema),
+                    explanation: parsed["explanation"]
+                        .as_str()
+                        .unwrap_or("")
+                        .trim()
+                        .to_string(),
+                    sql,
+                    read_only,
+                    confidence: 0.0,
+                    engine: "llm".to_string(),
+                    model: Some(model.to_string()),
+                    fallback_reason: None,
+                    validated: true,
+                });
+            }
+            Err(e) => {
+                last_err = format!("SQLite rejected `{sql}`: {e}");
+                user.push_str(&format!(
+                    "\n\nYour previous statement `{sql}` failed in SQLite with: {e}. Return a corrected statement."
+                ));
+            }
+        }
+    }
+    Err(format!(
+        "model SQL did not compile after a retry: {last_err}"
+    ))
+}
+
+/// Natural-language query entry point: model first (per `engine`), keyword fallback
+/// in `Auto` mode with the reason recorded in the result.
+pub fn nl_query(
+    prompt: &str,
+    store: &DatabaseStore,
+    engine: crate::llm::NlqEngine,
+) -> Result<NlqResult, DatabaseCraftError> {
+    use crate::llm::{list_models, pick_model, LlmConfig, NlqEngine};
+
+    if prompt.trim().is_empty() {
+        return Err(DatabaseCraftError::InvalidInput(
+            "Natural language prompt cannot be empty".to_string(),
+        ));
+    }
+    let schema = store
+        .inspect_all()
+        .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
+    if engine == NlqEngine::Keyword {
+        return nl_to_sql(prompt, &schema);
+    }
+
+    let cfg = LlmConfig::from_env();
+    let attempt: Result<NlqResult, String> = list_models(&cfg)
+        .map_err(|e| e.to_string())
+        .and_then(|installed| {
+            pick_model(&installed, cfg.model.as_deref()).ok_or_else(|| match &cfg.model {
+                Some(m) => format!("configured model '{m}' is not installed in Ollama"),
+                None => "no local chat model installed in Ollama".to_string(),
+            })
+        })
+        .and_then(|model| nl_to_sql_llm(prompt, &schema, store, &cfg, &model));
+
+    match attempt {
+        Ok(res) => Ok(res),
+        Err(reason) if engine == NlqEngine::Auto => {
+            let mut res = nl_to_sql(prompt, &schema)?;
+            res.fallback_reason = Some(reason);
+            Ok(res)
+        }
+        Err(reason) => Err(DatabaseCraftError::InvalidInput(reason)),
+    }
 }
 
 fn extract_number_after(text: &str, pattern: &str) -> Option<f64> {

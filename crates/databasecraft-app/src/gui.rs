@@ -565,6 +565,11 @@ pub struct DatabaseCraftGui {
     pub current_db_label: String,
     pub shared_store: Option<SharedStore>,
     pub persist_recents: bool,
+    // Natural-language query: background worker, chosen engine, write confirmation
+    pub nlq_pending: Option<std::sync::mpsc::Receiver<Value>>,
+    pub nlq_started: Option<Instant>,
+    pub nlq_engine: String,
+    pub nlq_write_confirmed: bool,
 }
 
 impl DatabaseCraftGui {
@@ -672,6 +677,10 @@ impl DatabaseCraftGui {
             current_db_label: "in-memory database".to_string(),
             shared_store: None,
             persist_recents: false,
+            nlq_pending: None,
+            nlq_started: None,
+            nlq_engine: "auto".to_string(),
+            nlq_write_confirmed: false,
         };
 
         app.refresh_notifications();
@@ -748,6 +757,10 @@ impl DatabaseCraftGui {
         self.perspective_undo_stack.clear();
         self.perspective_redo_stack.clear();
         self.active_perspective_name = None;
+        // A translation still running was for the old schema: drop its result.
+        self.nlq_pending = None;
+        self.nlq_started = None;
+        self.nlq_write_confirmed = false;
 
         self.refresh_tables();
         self.refresh_saved_perspectives();
@@ -951,25 +964,141 @@ impl DatabaseCraftGui {
         self.refresh_tables();
     }
 
+    /// Translate the question on a background thread (a local model can take seconds),
+    /// so the window stays responsive. `poll_nlq` picks up the result.
     pub fn run_nlq(&mut self) {
+        if self.nlq_pending.is_some() {
+            self.status_message = "Still translating the previous question...".to_string();
+            return;
+        }
         let prompt = self.nlq_prompt.clone();
-        let start = Instant::now();
+        let engine = Some(self.nlq_engine.clone());
+        let store = self.store.clone();
+        let rt = self.runtime.clone();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let res = rt.block_on(dispatch(Command::AiNlToSql { prompt, engine }, &store));
+            let _ = tx.send(res);
+        });
+        self.nlq_pending = Some(rx);
+        self.nlq_started = Some(Instant::now());
+        self.status_message = "Translating question to SQL...".to_string();
+    }
+
+    /// Same as `run_nlq` but waits for the answer (tests).
+    #[cfg(test)]
+    pub fn run_nlq_blocking(&mut self) {
+        self.nlq_started = Some(Instant::now());
+        let prompt = self.nlq_prompt.clone();
+        let engine = Some(self.nlq_engine.clone());
         let res = self
             .runtime
-            .block_on(dispatch(Command::AiNlToSql { prompt }, &self.store));
-        self.query_latency_ms = Some(start.elapsed().as_millis());
+            .block_on(dispatch(Command::AiNlToSql { prompt, engine }, &self.store));
+        self.apply_nlq_result(res);
+    }
+
+    /// Collect a finished background translation, if any.
+    pub fn poll_nlq(&mut self, ctx: &egui::Context) {
+        let Some(rx) = &self.nlq_pending else {
+            return;
+        };
+        match rx.try_recv() {
+            Ok(res) => {
+                self.nlq_pending = None;
+                self.apply_nlq_result(res);
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                ctx.request_repaint_after(std::time::Duration::from_millis(150));
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.nlq_pending = None;
+                self.status_message = "Translation worker stopped without an answer".to_string();
+            }
+        }
+    }
+
+    fn apply_nlq_result(&mut self, res: Value) {
+        if let Some(start) = self.nlq_started.take() {
+            self.query_latency_ms = Some(start.elapsed().as_millis());
+        }
+        self.nlq_write_confirmed = false;
         if res["success"] == true {
             if let Some(sql_str) = res["sql"].as_str() {
                 self.sql_query = sql_str.to_string();
             }
-            self.status_message = format!(
-                "Synthesized SQL: confidence {:.0}%",
-                res["confidence"].as_f64().unwrap_or(0.0) * 100.0
-            );
+            let effect = if res["read_only"] == true {
+                "read-only"
+            } else {
+                "WRITES DATA"
+            };
+            self.status_message = if res["engine"] == "llm" {
+                format!(
+                    "SQL from local model {} ({effect}, compiled by SQLite, not run yet). Review, then Run.",
+                    res["model"].as_str().unwrap_or("?")
+                )
+            } else {
+                match res["fallback_reason"].as_str() {
+                    Some(reason) => {
+                        format!("SQL from keyword matcher ({effect}); no model used: {reason}")
+                    }
+                    None => format!("SQL from keyword matcher ({effect})"),
+                }
+            };
         } else {
-            self.status_message = format!("NLQ synthesis error: {}", res["error"]);
+            self.status_message = format!("NLQ error: {}", res["error"]);
         }
         self.nlq_result = Some(res);
+    }
+
+    /// Engine picker and status line shared by the Query console and the AI tab.
+    fn nlq_engine_picker(&mut self, ui: &mut egui::Ui) {
+        egui::ComboBox::from_id_salt("nlq_engine")
+            .selected_text(match self.nlq_engine.as_str() {
+                "llm" => "Local model only",
+                "keyword" => "Keyword matcher",
+                _ => "Auto (model, else keywords)",
+            })
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut self.nlq_engine, "auto".to_string(), "Auto (model, else keywords)");
+                ui.selectable_value(&mut self.nlq_engine, "llm".to_string(), "Local model only");
+                ui.selectable_value(&mut self.nlq_engine, "keyword".to_string(), "Keyword matcher");
+            })
+            .response
+            .on_hover_text(
+                "Local model: Ollama on this machine (DATABASECRAFT_OLLAMA_URL, DATABASECRAFT_NLQ_MODEL). \
+                 Cloud models are never auto-picked.",
+            );
+        if self.nlq_pending.is_some() {
+            ui.spinner();
+            let secs = self.nlq_started.map(|s| s.elapsed().as_secs()).unwrap_or(0);
+            ui.label(format!("thinking... {secs}s"));
+        }
+    }
+
+    /// One line saying which engine produced the SQL and whether it writes data.
+    fn nlq_engine_line(ui: &mut egui::Ui, res: &Value) {
+        let amber = Color32::from_rgb(180, 83, 9);
+        let red = Color32::from_rgb(185, 28, 28);
+        if res["engine"] == "llm" {
+            ui.label(format!(
+                "Engine: local model {} - SQL compiled by SQLite, not executed",
+                res["model"].as_str().unwrap_or("?")
+            ));
+        } else {
+            ui.label(format!(
+                "Engine: keyword matcher (rough match strength {:.0}%)",
+                res["confidence"].as_f64().unwrap_or(0.0) * 100.0
+            ));
+            if let Some(reason) = res["fallback_reason"].as_str() {
+                ui.colored_label(amber, format!("No model used: {reason}"));
+            }
+        }
+        if res["read_only"] == false {
+            ui.colored_label(
+                red,
+                "This statement changes data. Review it before running.",
+            );
+        }
     }
 
     pub fn run_dedupe(&mut self) {
@@ -991,7 +1120,7 @@ impl DatabaseCraftGui {
             &self.store,
         ));
         self.dedupe_result = Some(res);
-        self.status_message = "Semantic deduplication analysis complete".to_string();
+        self.status_message = "Duplicate scan complete (word-overlap similarity)".to_string();
     }
 
     pub fn run_advisor(&mut self) {
@@ -2109,7 +2238,7 @@ impl DatabaseCraftGui {
                         action: PaletteActionKind::NavSchema,
                     },
                     PaletteItem {
-                        label: "View: RAG & Vector Embeddings (F6)",
+                        label: "View: RAG & Lexical Vectors (F6)",
                         desc: "Perform dense cosine similarity and hybrid BM25 text retrieval",
                         cat: "Navigation",
                         action: PaletteActionKind::NavRag,
@@ -2536,11 +2665,7 @@ impl DatabaseCraftGui {
                                             ("F3", "Switch to Table Data Grid", "Workspace"),
                                             ("F4", "Switch to SQL & NLQ Console", "Workspace"),
                                             ("F5", "Switch to Schema ERD Topology", "Workspace"),
-                                            (
-                                                "F6",
-                                                "Switch to RAG & Vector Embeddings",
-                                                "Workspace",
-                                            ),
+                                            ("F6", "Switch to RAG & Lexical Vectors", "Workspace"),
                                             (
                                                 "F7",
                                                 "Switch to Query Profiler & EXPLAIN",
@@ -2895,6 +3020,7 @@ impl eframe::App for DatabaseCraftGui {
 
         // 0. Global Keyboard Shortcuts Handler
         self.handle_global_shortcuts(ui);
+        self.poll_nlq(ui.ctx());
 
         // 1. Universal Craft Top Menu Bar (Pattern 2 Workstation Standard)
         egui::Panel::top("top_menubar").show(ui, |ui| {
@@ -3301,7 +3427,7 @@ impl eframe::App for DatabaseCraftGui {
                         self.ai_subtab = AiSubTab::Advisor;
                         ui.close();
                     }
-                    if ui.button("Compute Hybrid BM25 + Dense Vector Search").clicked() {
+                    if ui.button("Compute Hybrid BM25 + Word-Vector Search").clicked() {
                         self.run_rag_search();
                         self.active_tab = ActiveTab::Rag;
                         ui.close();
@@ -5688,18 +5814,26 @@ impl eframe::App for DatabaseCraftGui {
                 // NLQ Assist Bar
                 egui::Frame::group(ui.style()).show(ui, |ui| {
                     ui.horizontal(|ui| {
-                        ui.strong("🤖 NLQ Query Synthesizer:");
+                        ui.strong("🤖 Ask in plain language:");
                         ui.add(egui::TextEdit::singleline(&mut self.nlq_prompt).desired_width(450.0));
-                        if ui.button("⚡ Translate to SQL").clicked() {
+                        let busy = self.nlq_pending.is_some();
+                        if ui.add_enabled(!busy, egui::Button::new("⚡ Translate to SQL")).clicked() {
                             self.run_nlq();
                         }
+                        self.nlq_engine_picker(ui);
                     });
-                    if let Some(ref res) = self.nlq_result {
+                    if let Some(res) = self.nlq_result.clone() {
                         if res["success"] == true {
                             ui.horizontal(|ui| {
                                 ui.colored_label(emerald_bright, format!("Target: {}", res["target_table"].as_str().unwrap_or("")));
                                 ui.colored_label(muted_gray, format!("• {}", res["explanation"].as_str().unwrap_or("")));
                             });
+                            Self::nlq_engine_line(ui, &res);
+                        } else {
+                            ui.colored_label(
+                                Color32::from_rgb(185, 28, 28),
+                                format!("Error: {}", res["error"].as_str().unwrap_or("unknown")),
+                            );
                         }
                     }
                 });
@@ -5843,7 +5977,7 @@ impl eframe::App for DatabaseCraftGui {
                     if ui.selectable_label(self.ai_subtab == AiSubTab::Nlq, "💬 NL to SQL").clicked() {
                         self.ai_subtab = AiSubTab::Nlq;
                     }
-                    if ui.selectable_label(self.ai_subtab == AiSubTab::Dedupe, "🔍 Semantic Dedupe").clicked() {
+                    if ui.selectable_label(self.ai_subtab == AiSubTab::Dedupe, "🔍 Fuzzy Dedupe").clicked() {
                         self.ai_subtab = AiSubTab::Dedupe;
                     }
                     if ui.selectable_label(self.ai_subtab == AiSubTab::Synthetic, "🧪 Synthetic Data").clicked() {
@@ -5860,25 +5994,45 @@ impl eframe::App for DatabaseCraftGui {
 
                 match self.ai_subtab {
                     AiSubTab::Nlq => {
-                        ui.label("Ask questions or query requirements in plain English:");
+                        ui.label("Ask a question about the open database in plain language:");
                         ui.horizontal(|ui| {
                             ui.add(egui::TextEdit::singleline(&mut self.nlq_prompt).desired_width(500.0));
-                            if ui.button("⚡ Synthesize SQL").clicked() {
+                            let busy = self.nlq_pending.is_some();
+                            if ui.add_enabled(!busy, egui::Button::new("⚡ Synthesize SQL")).clicked() {
                                 self.run_nlq();
                             }
+                            self.nlq_engine_picker(ui);
                         });
                         ui.add_space(6.0);
 
                         let mut run_exec = false;
-                        if let Some(ref res) = self.nlq_result {
+                        if let Some(res) = self.nlq_result.clone() {
                             egui::Frame::group(ui.style()).show(ui, |ui| {
+                                if res["success"] != true {
+                                    ui.colored_label(
+                                        Color32::from_rgb(185, 28, 28),
+                                        format!("Error: {}", res["error"].as_str().unwrap_or("unknown")),
+                                    );
+                                    return;
+                                }
                                 ui.strong("Generated SQL Statement:");
                                 ui.monospace(res["sql"].as_str().unwrap_or(""));
                                 ui.separator();
                                 ui.label(format!("Explanation: {}", res["explanation"].as_str().unwrap_or("")));
                                 ui.label(format!("Target Table: {}", res["target_table"].as_str().unwrap_or("")));
-                                ui.label(format!("Confidence: {:.1}%", res["confidence"].as_f64().unwrap_or(0.0) * 100.0));
-                                if ui.button("▶ Execute Generated Query").clicked() {
+                                Self::nlq_engine_line(ui, &res);
+                                let writes = res["read_only"] == false;
+                                if writes {
+                                    ui.checkbox(
+                                        &mut self.nlq_write_confirmed,
+                                        "I have reviewed this statement and want it to change the data",
+                                    );
+                                }
+                                let can_run = !writes || self.nlq_write_confirmed;
+                                if ui
+                                    .add_enabled(can_run, egui::Button::new("▶ Execute Generated Query"))
+                                    .clicked()
+                                {
                                     run_exec = true;
                                 }
                             });
@@ -5889,7 +6043,7 @@ impl eframe::App for DatabaseCraftGui {
                         }
                     }
                     AiSubTab::Dedupe => {
-                        ui.label("Detect near-duplicate records using dense vector embedding similarity:");
+                        ui.label("Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):");
                         ui.horizontal(|ui| {
                             ui.label(format!("Target Table: {}", self.selected_table.as_deref().unwrap_or("None")));
                             ui.separator();
@@ -6023,13 +6177,13 @@ impl eframe::App for DatabaseCraftGui {
                 }
             }
             ActiveTab::Rag => {
-                ui.heading("RAG & In-Process Semantic Retrieval Workbench");
+                ui.heading("RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)");
                 ui.separator();
 
                 ui.horizontal(|ui| {
-                    ui.label("Semantic Query:");
+                    ui.label("Search Query:");
                     ui.add(egui::TextEdit::singleline(&mut self.rag_text).desired_width(400.0));
-                    if ui.button("⚡ Semantic Search").clicked() {
+                    if ui.button("⚡ Search").clicked() {
                         self.run_rag_search();
                     }
                 });
@@ -6039,7 +6193,7 @@ impl eframe::App for DatabaseCraftGui {
                     egui::ScrollArea::both().show(ui, |ui| {
                         if let Some(hits) = res["hits"].as_array() {
                             ui.colored_label(emerald_bright, format!(
-                                "Retrieved {} semantic hits (retrieval mode: {}):",
+                                "Retrieved {} hits (retrieval mode: {}):",
                                 hits.len(),
                                 res["mode"].as_str().unwrap_or("hybrid")
                             ));

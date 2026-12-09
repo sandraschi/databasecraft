@@ -12,9 +12,12 @@ tokio = { workspace = true }
 chrono = { workspace = true }
 uuid = { workspace = true }
 databasecraft-store = { path = "../databasecraft-store" }
+# Local Ollama over plain HTTP only (no TLS stack): NLQ model calls.
+ureq = { version = "3.6", default-features = false, features = ["json"] }
 
 [dev-dependencies]
 rusqlite = { workspace = true }
+tokio = { workspace = true, features = ["sync"] }
 
 [lints]
 workspace = true

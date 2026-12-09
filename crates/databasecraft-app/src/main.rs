@@ -1064,6 +1064,30 @@ mod tests {
         Ok(())
     }
 
+    /// The NLQ panel puts the generated SQL into the editor and says which engine
+    /// produced it (keyword engine here, so the test needs no model).
+    #[test]
+    fn test_nlq_fills_editor_and_names_engine() -> Result<(), Box<dyn std::error::Error>> {
+        let store = Arc::new(DatabaseStore::open_in_memory()?);
+        let rt = Arc::new(tokio::runtime::Runtime::new()?);
+        let mut app = gui::DatabaseCraftGui::new(store, rt);
+        rt_seed(&mut app)?;
+        app.nlq_engine = "keyword".to_string();
+        app.nlq_prompt = "products with price > 100".to_string();
+        app.sql_query.clear();
+        app.run_nlq_blocking();
+        assert!(app.sql_query.contains("products"), "{}", app.sql_query);
+        assert!(
+            app.status_message.contains("keyword matcher"),
+            "{}",
+            app.status_message
+        );
+        assert!(app.nlq_pending.is_none());
+        let res = app.nlq_result.clone().ok_or("no nlq result")?;
+        assert_eq!(res["engine"], "keyword");
+        Ok(())
+    }
+
     /// Save Copy As writes a real, openable database and refuses to overwrite.
     #[test]
     fn test_save_copy_as_roundtrip() -> Result<(), Box<dyn std::error::Error>> {

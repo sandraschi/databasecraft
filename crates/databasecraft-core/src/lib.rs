@@ -15,6 +15,7 @@ pub mod blueprints;
 pub mod canvas;
 pub mod error;
 pub mod export;
+pub mod llm;
 pub mod models;
 pub mod notifications;
 pub mod seed;
@@ -159,6 +160,10 @@ pub enum Command {
     },
     AiNlToSql {
         prompt: String,
+        /// `auto` (default: local model, keyword fallback), `llm` or `keyword`.
+        /// `None` uses `DATABASECRAFT_NLQ_ENGINE` or `auto`.
+        #[serde(default)]
+        engine: Option<String>,
     },
     AiSemanticDedupe {
         table: String,
@@ -553,11 +558,19 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                 }))
             }
         }
-        Command::AiNlToSql { prompt } => {
-            let full_schema = store
-                .inspect_all()
-                .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
-            let nlq = ai::nl_to_sql(&prompt, &full_schema)?;
+        Command::AiNlToSql { prompt, engine } => {
+            let engine = match engine.as_deref().map(str::to_ascii_lowercase).as_deref() {
+                Some("llm") => llm::NlqEngine::Llm,
+                Some("keyword") => llm::NlqEngine::Keyword,
+                Some("auto") => llm::NlqEngine::Auto,
+                Some(other) => {
+                    return Err(DatabaseCraftError::InvalidInput(format!(
+                        "unknown NLQ engine '{other}' (use auto, llm or keyword)"
+                    )))
+                }
+                None => llm::NlqEngine::from_env(),
+            };
+            let nlq = ai::nl_query(&prompt, store, engine)?;
             Ok(json!({
                 "success": true,
                 "prompt": nlq.prompt,
@@ -566,6 +579,10 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                 "read_only": nlq.read_only,
                 "target_table": nlq.target_table,
                 "confidence": nlq.confidence,
+                "engine": nlq.engine,
+                "model": nlq.model,
+                "fallback_reason": nlq.fallback_reason,
+                "validated": nlq.validated,
             }))
         }
         Command::AiSemanticDedupe {
@@ -942,7 +959,7 @@ pub fn command_registry() -> Vec<CommandDescriptor> {
         CommandDescriptor {
             id: CMD_VECTOR_INIT.to_string(),
             label: "Initialize Vector Table".to_string(),
-            description: "Create vector table for dense embeddings with specified dimension".to_string(),
+            description: "Create a vector table with the given dimension".to_string(),
             params: json!({ "table": "string", "dimensions": "number" }),
         },
         CommandDescriptor {
@@ -954,7 +971,7 @@ pub fn command_registry() -> Vec<CommandDescriptor> {
         CommandDescriptor {
             id: CMD_VECTOR_SEARCH.to_string(),
             label: "Vector Similarity Search".to_string(),
-            description: "Dense vector nearest neighbor search using Cosine, DotProduct, or L2 metric".to_string(),
+            description: "Nearest-neighbor search over stored vectors using Cosine, DotProduct, or L2 metric".to_string(),
             params: json!({ "table": "string", "vector": "array of numbers", "metric": "string (cosine|dot_product|l2)", "top_k": "number" }),
         },
         CommandDescriptor {
@@ -972,19 +989,19 @@ pub fn command_registry() -> Vec<CommandDescriptor> {
         CommandDescriptor {
             id: CMD_HYBRID_SEARCH.to_string(),
             label: "Hybrid RAG Search".to_string(),
-            description: "Execute dense vector + sparse FTS5 search with Reciprocal Rank Fusion".to_string(),
+            description: "Vector + FTS5 BM25 search combined with Reciprocal Rank Fusion".to_string(),
             params: json!({ "vector_table": "string", "fts_table": "string", "query_text": "string", "query_vector": "array of numbers", "top_k": "number" }),
         },
         CommandDescriptor {
             id: CMD_RAG_EMBED.to_string(),
             label: "Generate Text Embedding".to_string(),
-            description: "Deterministic in-process subword semantic vector projection for raw text".to_string(),
+            description: "Deterministic hashed word/subword vector for raw text (lexical, not a language-model embedding)".to_string(),
             params: json!({ "text": "string", "dimensions": "number (optional, default 128)" }),
         },
         CommandDescriptor {
             id: CMD_RAG_ASK.to_string(),
-            label: "Semantic Text Search".to_string(),
-            description: "High-level semantic text search executing in-process embedding + hybrid RRF or vector ranking".to_string(),
+            label: "Text Search (BM25 + word vectors)".to_string(),
+            description: "Text search: hashed word vectors plus FTS5 BM25, fused with RRF (lexical, not semantic)".to_string(),
             params: json!({ "vector_table": "string", "fts_table": "string (optional)", "query": "string", "dimensions": "number (optional)", "top_k": "number (optional)" }),
         },
         CommandDescriptor {
@@ -995,7 +1012,7 @@ pub fn command_registry() -> Vec<CommandDescriptor> {
         },
         CommandDescriptor {
             id: CMD_AI_SEMANTIC_DEDUPE.to_string(),
-            label: "Semantic Deduplication".to_string(),
+            label: "Fuzzy Deduplication".to_string(),
             description: "Detect near-duplicate records in a text column using vector cosine similarity".to_string(),
             params: json!({ "table": "string", "column": "string", "threshold": "number (optional, default 0.75)" }),
         },

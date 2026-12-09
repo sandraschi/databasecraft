@@ -337,6 +337,17 @@ impl DatabaseStore {
         Ok(changed)
     }
 
+    /// Compile (but do not run) one SQL statement. Returns whether it is read-only.
+    /// Fails on syntax errors, unknown tables/columns, and on more than one statement.
+    pub fn check_statement(&self, sql: &str) -> Result<bool, StoreError> {
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|e| StoreError::Lock(e.to_string()))?;
+        let stmt = conn.prepare(sql)?;
+        Ok(stmt.readonly())
+    }
+
     /// Run a SELECT and return column names plus rows as native SQLite values.
     /// Unlike [`query`](Self::query) nothing is converted for display, so BLOBs,
     /// REALs and very large integers survive a copy unchanged.

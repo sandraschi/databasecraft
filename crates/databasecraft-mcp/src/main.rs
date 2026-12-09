@@ -106,7 +106,7 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Generate a deterministic semantic vector embedding from text
+    /// Generate a deterministic hashed word vector from text (lexical, not a language model)
     Embed {
         text: String,
         #[arg(long, default_value = "128")]
@@ -114,7 +114,7 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Execute natural language semantic search (in-process embedding + vector / hybrid RRF)
+    /// Text search: hashed word vectors plus FTS5 BM25, fused with RRF
     SemanticSearch {
         query: String,
         #[arg(long)]
@@ -135,10 +135,13 @@ enum Commands {
         prompt: String,
         #[arg(long)]
         db: Option<String>,
+        /// auto (local Ollama model, keyword fallback), llm or keyword
+        #[arg(long)]
+        engine: Option<String>,
         #[arg(long)]
         json: bool,
     },
-    /// Detect near-duplicate records in a text column using vector embeddings
+    /// Detect near-duplicate records in a text column by word-overlap similarity
     Dedupe {
         table: String,
         column: String,
@@ -572,19 +575,35 @@ fn main() {
                 }
             }
         }
-        Commands::Nlq { prompt, db, json } => {
+        Commands::Nlq {
+            prompt,
+            db,
+            engine,
+            json,
+        } => {
             let store = open_store(db.as_deref());
-            let res = rt.block_on(dispatch(Command::AiNlToSql { prompt }, &store));
+            let res = rt.block_on(dispatch(Command::AiNlToSql { prompt, engine }, &store));
             if json {
                 println!("{res}");
             } else if res["success"] == true {
                 println!("Synthesized SQL: {}", res["sql"]);
                 println!("Explanation:    {}", res["explanation"]);
                 println!("Target Table:   {}", res["target_table"]);
-                println!(
-                    "Confidence:     {:.2}",
-                    res["confidence"].as_f64().unwrap_or(0.0)
-                );
+                println!("Read-only:      {}", res["read_only"]);
+                if res["engine"] == "llm" {
+                    println!(
+                        "Engine:         local model {} (compiled by SQLite, not run)",
+                        res["model"].as_str().unwrap_or("?")
+                    );
+                } else {
+                    println!(
+                        "Engine:         keyword matcher (match strength {:.1})",
+                        res["confidence"].as_f64().unwrap_or(0.0)
+                    );
+                    if let Some(reason) = res["fallback_reason"].as_str() {
+                        println!("Fallback:       {reason}");
+                    }
+                }
             } else {
                 eprintln!("Error: {}", res["error"]);
             }
@@ -1289,7 +1308,7 @@ pub fn tools_list() -> Value {
         },
         {
             "name": "db_vector_search",
-            "description": "Execute a dense vector similarity search (cosine, dot_product, l2) over an embedded vector table",
+            "description": "Nearest-neighbor search (cosine, dot_product, l2) over a stored vector table",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1303,7 +1322,7 @@ pub fn tools_list() -> Value {
         },
         {
             "name": "db_hybrid_search",
-            "description": "Execute a hybrid RAG search combining dense vectors and sparse BM25 text keywords with Reciprocal Rank Fusion",
+            "description": "Hybrid search combining stored vectors and FTS5 BM25 keywords with Reciprocal Rank Fusion",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1318,7 +1337,7 @@ pub fn tools_list() -> Value {
         },
         {
             "name": "db_rag_embed",
-            "description": "Generate deterministic in-process semantic float vector embedding from text string",
+            "description": "Generate a deterministic hashed word vector from text (lexical, not a language-model embedding)",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1345,18 +1364,19 @@ pub fn tools_list() -> Value {
         },
         {
             "name": "db_nlq",
-            "description": "Translate natural language prompt into schema-aware SQLite query with explanation and safety fences",
+            "description": "Translate a natural-language question into one SQLite statement for the open database. Uses a local Ollama model when available (SQL compiled by SQLite, not executed), otherwise a keyword matcher; the result says which engine answered and whether the SQL writes data.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "prompt": { "type": "string", "description": "English query prompt, e.g. 'find products with price > 100 limit 5'" }
+                    "prompt": { "type": "string", "description": "Question, e.g. 'which customers ordered more than 3 times last year'" },
+                    "engine": { "type": "string", "enum": ["auto", "llm", "keyword"], "description": "auto (default): local model with keyword fallback" }
                 },
                 "required": ["prompt"]
             }
         },
         {
             "name": "db_semantic_dedupe",
-            "description": "Analyze text column to find near-duplicate records using vector similarity clustering",
+            "description": "Find near-duplicate records in a text column by word-overlap similarity (hashed word vectors)",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1678,7 +1698,8 @@ pub fn call_tool(rt: &Runtime, store: &DatabaseStore, name: &str, args: &Value) 
         }
         "db_nlq" => {
             let prompt = args["prompt"].as_str().unwrap_or("").to_string();
-            rt.block_on(dispatch(Command::AiNlToSql { prompt }, store))
+            let engine = args["engine"].as_str().map(str::to_string);
+            rt.block_on(dispatch(Command::AiNlToSql { prompt, engine }, store))
         }
         "db_semantic_dedupe" => {
             let table = args["table"].as_str().unwrap_or("").to_string();
