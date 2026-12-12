@@ -38,6 +38,9 @@ Last reviewed: 2026-12-12.
 - **Pre-existing unused-dependency warnings.** `uuid` in core and `chrono` in
   store are flagged by cargo but kept; harmless, recorded here so a release
   gate does not rediscover them.
+- **Chat answers, never acts (v1).** The dock is pure Q&A over the bundled
+  skill and the live status; native tool calling with confirm cards is planned.
+  Writes still go through the NLQ console with human confirmation.
 
 ## History notes (not app gaps, kept so nobody re-investigates)
 

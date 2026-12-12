@@ -68,7 +68,12 @@ Last reviewed: 2026-12-12. Detail for every row lives in [`docs/gaps.md`](docs/g
 | In-place cell editing + Undo/Redo | Implemented | Primary-key write-back, bound parameters |
 | Compact joins (FK label inlining) | Implemented | Scalar subqueries, no Cartesian inflation |
 | Column resize, reorder, tri-state sort | Implemented | Pixel-synced matrix, density presets |
-| 8-menu bar + 5-dialog help suite | Implemented | Pattern 2 workstation, `Ctrl+K` palette |
+| 8-menu bar + 10-item Help | Implemented | Pattern 2 workstation, `Ctrl+K` palette, tabbed Help Center, Bundled Skills |
+| Dashboard home tab | Implemented | KPI cards, quick actions, recent databases, watchdog glance |
+| Chat dock (Ctrl+J) | Implemented | Local Ollama Q&A over the skill and live status; answers, never writes |
+| Local-model settings | Implemented | Ollama URL, discovered model picker, engine radio, persisted per user |
+| Cockpit skins (11) | Implemented | Shared craft-biz-ui palettes, persisted picker in Preferences |
+| Bundled skill + MCP resources | Implemented | `skill://` URIs, `db_skill_read`, CLI `skills` commands |
 | CLI + MCP stdio server (port 14113) | Implemented | `databasecraft-cli`, MCP 2026-07-28 |
 | File Open / New / Save Copy As / Recent | Implemented | Real files; journal mode untouched on open |
 | Natural language to SQL via local Ollama | Implemented | Write statements need GUI confirmation; keyword fallback is labelled |
@@ -84,6 +89,7 @@ Last reviewed: 2026-12-12. Detail for every row lives in [`docs/gaps.md`](docs/g
 | MySQL / Dolt connector | Planned | On demand only, Tier 5.5 |
 | Access (`.mdb` / `.accdb`) import | Planned | Tier 5.2b, read-only source |
 | Real semantic embeddings | Planned | Ollama option next to hashed vectors |
+| Chat tool calling | Planned | dock answers questions today, writes stay in the NLQ console with confirmation |
 
 ---
 
@@ -160,9 +166,11 @@ cargo run -p databasecraft-app -- --control 14113
 - Autonomous CTO Watchdog with quiescent table mutation anomaly detection (e.g. `employees`, `roles`).
 - Desktop GUI with 11 integrated tabs: `Table Data`, `✨ Relational Canvas`, `SQL & NLQ Console`, `Schema ERD`, `AI Copilot`, `RAG Vectors`, `Profiler`, `Doctor`, `Domain Constructor`, `Cross-Craft Export`, `🚨 Alerts & Watchdog`.
 - File menu that works on real files: Open (Ctrl+O), New In-Memory (Ctrl+N), New Database File (Ctrl+Shift+N), Open Recent, Save Copy As, Save Perspective (Ctrl+S). The control port follows the database open in the GUI.
+- Dashboard home tab with KPI cards, quick actions and recent databases; chat dock (Ctrl+J) backed by a local Ollama model; local-model settings with discovered model picker; 11 cockpit skins with a persisted picker.
+- 10-item Help menu with a tabbed Help Center (Get Started, Usage, Tips, Pitfalls, Planned Extensions, Bundled Skills, Docs) and one embedded skill served over MCP `skill://` URIs.
 - Natural-language to SQL through a local Ollama model (`DATABASECRAFT_OLLAMA_URL`, `DATABASECRAFT_NLQ_MODEL`, `DATABASECRAFT_NLQ_ENGINE=auto|llm|keyword`), keyword fallback clearly labelled.
 - All write paths use bound parameters; database salvage copies BLOBs losslessly.
-- 67 automated tests passing, plus live tests run on demand: Ollama (`cargo test -p databasecraft-core --test nlq_llm_tests -- --ignored live_ollama`) and Postgres/Doltgres servers (`DATABASECRAFT_TEST_PG_URL` / `DATABASECRAFT_TEST_DOLTGRES_URL`, see `crates/databasecraft-core/tests/postgres_tests.rs`).
+- 82 automated tests passing, plus live tests run on demand: Ollama (`cargo test -p databasecraft-core --test nlq_llm_tests -- --ignored live_ollama`) and Postgres/Doltgres servers (`DATABASECRAFT_TEST_PG_URL` / `DATABASECRAFT_TEST_DOLTGRES_URL`, see `crates/databasecraft-core/tests/postgres_tests.rs`).
 
 - PostgreSQL and Doltgres (Dolt's Postgres-compatible server): File > Connect to PostgreSQL / Doltgres, or `--db postgres://user:pass@host:port/db` on the CLI/MCP binary. Browse, query, edit cells and records, Relational Canvas (nested relations via `json_agg`), NLQ in PostgreSQL dialect. Dolt is detected (`dolt_version()`); Vacuum runs `dolt_gc()` there. Tested against Postgres 17 and Doltgres containers. Plain TCP only (no TLS yet); the password is never stored.
 
