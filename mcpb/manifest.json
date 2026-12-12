@@ -144,6 +144,14 @@
     {
       "name": "db_update_cell",
       "description": "Atomically update a single table cell identified by its primary key with validation, mutation tracking, and notification bus event"
+    },
+    {
+      "name": "db_skill_read",
+      "description": "List bundled agent skills, or read one skill body (the same skills the in-app chat uses as its preprompt)"
+    },
+    {
+      "name": "db_export_datasette",
+      "description": "Export a clean SQLite snapshot and Datasette (datasette.io) metadata.json with table metadata and canned queries from saved perspectives"
     }
   ]
 }

@@ -10,7 +10,7 @@
 
 use clap::{Parser, Subcommand};
 use databasecraft_core::{
-    command_registry, describe_command, dispatch, models::ExportTarget, Command, APP_NAME,
+    command_registry, describe_command, dispatch, models::ExportTarget, skills, Command, APP_NAME,
     APP_VERSION, CONTROL_PORT,
 };
 use databasecraft_store::DatabaseStore;
@@ -298,6 +298,19 @@ enum Commands {
     /// Inspect parameter signature and description for a specific command ID
     Describe {
         command_id: String,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Bundled agent skills: list, read, or export `skills/<name>/SKILL.md`
+    Skills {
+        /// Read one skill body instead of listing (`databasecraft-workflow`)
+        #[arg(long)]
+        show: Option<String>,
+        /// Export skill files to this directory (refuses to overwrite without --force)
+        #[arg(long)]
+        export_to: Option<std::path::PathBuf>,
+        #[arg(long)]
+        force: bool,
         #[arg(long)]
         json: bool,
     },
@@ -1093,6 +1106,59 @@ fn main() {
                 std::process::exit(1);
             }
         },
+        Commands::Skills {
+            show,
+            export_to,
+            force,
+            json,
+        } => {
+            if let Some(name) = show {
+                match skills::skill_read(&name) {
+                    Some(body) => {
+                        if json {
+                            println!("{}", json!({ "name": name, "body": body }));
+                        } else {
+                            println!("{body}");
+                        }
+                    }
+                    None => {
+                        eprintln!("Unknown skill '{name}'. Available: {}", skills::skill_names().join(", "));
+                        std::process::exit(1);
+                    }
+                }
+                return;
+            }
+            if let Some(dir) = export_to {
+                for skill in skills::SKILLS {
+                    let folder = dir.join(skill.name);
+                    let target = folder.join("SKILL.md");
+                    if target.exists() && !force {
+                        eprintln!("Refuses to overwrite {} without --force", target.display());
+                        std::process::exit(1);
+                    }
+                    if let Err(e) = std::fs::create_dir_all(&folder)
+                        .and_then(|()| std::fs::write(&target, skill.body))
+                    {
+                        eprintln!("Export failed for {}: {e}", skill.name);
+                        std::process::exit(1);
+                    }
+                    println!("Wrote {}", target.display());
+                }
+                return;
+            }
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&skill_read_tool(&json!({})))
+                        .unwrap_or_else(|_| "{}".to_string())
+                );
+            } else {
+                println!("Bundled skills:");
+                for skill in skills::SKILLS {
+                    println!("  {:24} - {}", skill.name, skill.description);
+                }
+            }
+        }
         Commands::Diff { db1, db2, json } => {
             let store1 = open_store(Some(&db1));
             let store2 = open_store(Some(&db2));
@@ -1581,8 +1647,59 @@ pub fn tools_list() -> Value {
                 },
                 "required": ["table", "pk_col", "pk_val", "col", "new_val"]
             }
+        },
+        {
+            "name": "db_skill_read",
+            "description": "List bundled agent skills, or read one skill body (the same skills the in-app chat uses as its preprompt)",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string", "description": "Skill name (e.g. databasecraft-workflow). Omit to list all skills." }
+                }
+            }
         }
     ])
+}
+
+/// `db_skill_read` tool body: list skills, or read one skill by name.
+pub fn skill_read_tool(args: &Value) -> Value {
+    match args["name"].as_str() {
+        Some(name) => match skills::skill_read(name) {
+            Some(body) => json!({ "success": true, "name": name, "body": body }),
+            None => json!({ "success": false, "error": format!("Unknown skill '{name}'") }),
+        },
+        None => json!({
+            "success": true,
+            "skills": skills::SKILLS.iter().map(|s| json!({
+                "name": s.name,
+                "description": s.description,
+                "uri": format!("skill://{}/SKILL.md", s.name),
+            })).collect::<Vec<_>>(),
+        }),
+    }
+}
+
+/// One `resources/list` entry per bundled skill file.
+pub fn resources_list() -> Value {
+    json!(skills::SKILLS.iter().map(|s| json!({
+        "uri": format!("skill://{}/SKILL.md", s.name),
+        "name": s.description,
+        "mimeType": "text/markdown",
+    })).collect::<Vec<_>>())
+}
+
+/// `resources/read` body for a skill URI, or `None` for an unknown URI.
+pub fn resource_read(uri: &str) -> Option<Value> {
+    let name = uri
+        .strip_prefix("skill://")?
+        .strip_suffix("/SKILL.md")?;
+    skills::skill_read(name).map(|body| {
+        json!({
+            "uri": uri,
+            "mimeType": "text/markdown",
+            "text": body,
+        })
+    })
 }
 
 pub fn call_tool(rt: &Runtime, store: &DatabaseStore, name: &str, args: &Value) -> Value {
@@ -1864,6 +1981,7 @@ pub fn call_tool(rt: &Runtime, store: &DatabaseStore, name: &str, args: &Value) 
                 store,
             ))
         }
+        "db_skill_read" => skill_read_tool(args),
         unknown => json!({ "success": false, "error": format!("Unknown tool '{unknown}'") }),
     }
 }
@@ -1904,7 +2022,8 @@ fn run_mcp_stdio(rt: &Runtime, store: &DatabaseStore) {
                     "result": {
                         "protocolVersion": "2026-07-28",
                         "capabilities": {
-                            "tools": { "listChanged": false }
+                            "tools": { "listChanged": false },
+                            "resources": { "listChanged": false }
                         },
                         "serverInfo": {
                             "name": APP_NAME,
@@ -1932,6 +2051,34 @@ fn run_mcp_stdio(rt: &Runtime, store: &DatabaseStore) {
                         "tools": tools_list()
                     }
                 })
+            }
+            "resources/list" => {
+                json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "result": {
+                        "resources": resources_list()
+                    }
+                })
+            }
+            "resources/read" => {
+                let params = req.get("params").cloned().unwrap_or(Value::Null);
+                let uri = params["uri"].as_str().unwrap_or("");
+                match resource_read(uri) {
+                    Some(contents) => json!({
+                        "jsonrpc": "2.0",
+                        "id": id,
+                        "result": { "contents": [contents] }
+                    }),
+                    None => json!({
+                        "jsonrpc": "2.0",
+                        "id": id,
+                        "error": {
+                            "code": -32002,
+                            "message": format!("Resource not found: {uri}")
+                        }
+                    }),
+                }
             }
             "tools/call" => {
                 let params = req.get("params").cloned().unwrap_or(Value::Null);
@@ -2037,5 +2184,73 @@ fn run_mcp_attach(port: u16) {
             break;
         }
         let _ = stdout.flush();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tool_names() -> Vec<String> {
+        tools_list()
+            .as_array()
+            .expect("tools_list is an array")
+            .iter()
+            .filter_map(|t| t["name"].as_str().map(str::to_string))
+            .collect()
+    }
+
+    #[test]
+    fn skill_tool_refs_exist_in_tools_list() {
+        let names = tool_names();
+        let mut refs = std::collections::HashSet::new();
+        for skill in skills::SKILLS {
+            let mut rest = skill.body;
+            while let Some(start) = rest.find('`') {
+                rest = &rest[start + 1..];
+                let Some(end) = rest.find('`') else {
+                    break;
+                };
+                let token = &rest[..end];
+                if (token.starts_with("db_") || token.starts_with("canvas_"))
+                    && token
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || c == '_')
+                {
+                    refs.insert(token.to_string());
+                }
+                rest = &rest[end + 1..];
+            }
+        }
+        assert!(!refs.is_empty(), "skill names at least one tool");
+        for r in &refs {
+            assert!(names.contains(r), "skill references unknown tool {r}");
+        }
+    }
+
+    #[test]
+    fn skill_read_tool_lists_and_reads() {
+        let listed = skill_read_tool(&json!({}));
+        assert_eq!(listed["success"], true);
+        assert!(!listed["skills"].as_array().expect("skills array").is_empty());
+        let body = skill_read_tool(&json!({ "name": "databasecraft-workflow" }));
+        assert_eq!(body["success"], true);
+        assert!(body["body"]
+            .as_str()
+            .expect("body text")
+            .contains("db_status"));
+        let missing = skill_read_tool(&json!({ "name": "nope" }));
+        assert_eq!(missing["success"], false);
+    }
+
+    #[test]
+    fn resources_roundtrip() {
+        let list = resources_list();
+        let arr = list.as_array().expect("resources array");
+        assert_eq!(arr.len(), skills::SKILLS.len());
+        let uri = arr[0]["uri"].as_str().expect("resource uri");
+        let read = resource_read(uri).expect("known uri reads");
+        assert_eq!(read["mimeType"], "text/markdown");
+        assert!(resource_read("skill://nope/SKILL.md").is_none());
     }
 }

@@ -15,9 +15,9 @@ PostgreSQL/Doltgres servers) behind one typed command bus.
    (`sqlite`, `postgres`, `doltgres`), the open database, and table count.
 2. **Inspect.** `db_schema_inspect` for tables and columns,
    `db_schema_relations` for forward (N:1) and reverse (1:N) foreign keys.
-3. **Read.** `db_query` with SELECT for ad-hoc rows. `db_canvas_query` for a
+3. **Read.** `db_query` with SELECT for ad-hoc rows. `canvas_query` for a
    nested perspective (parent rows with child tables inline, no row
-   duplication); `db_canvas_compile_sql` shows the SQL it will run.
+   duplication); `canvas_compile` shows the SQL it will run.
 4. **Ask in words.** `db_nlq` turns one question into one statement. The
    result says which engine answered (`llm` or `keyword`) and whether the
    statement writes data. A statement that writes is never executed by `db_nlq`;
