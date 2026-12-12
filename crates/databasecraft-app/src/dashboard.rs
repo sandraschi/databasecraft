@@ -45,6 +45,7 @@ pub enum DashboardAction {
     OpenSchema,
     OpenAlerts,
     OpenNlq,
+    OpenChat,
     OpenPreferences,
     OpenDatabase,
     NewDatabase,
@@ -163,6 +164,9 @@ pub fn show_dashboard(
         }
         if ui.button("SQL console").clicked() {
             action = DashboardAction::OpenQuery;
+        }
+        if ui.button("Chat").clicked() {
+            action = DashboardAction::OpenChat;
         }
         if ui.button("Schema ERD").clicked() {
             action = DashboardAction::OpenSchema;

@@ -117,7 +117,11 @@ mod tests {
         let mut total = 0usize;
         for skill in SKILLS {
             let len = skill.body.len();
-            assert!(len <= 12 * 1024, "SKILL.md '{}' is at most 12 KB", skill.name);
+            assert!(
+                len <= 12 * 1024,
+                "SKILL.md '{}' is at most 12 KB",
+                skill.name
+            );
             total += len;
         }
         assert!(total <= 40 * 1024, "all skills are at most 40 KB");

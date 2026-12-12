@@ -24,6 +24,7 @@ use std::sync::Arc;
 use std::time::Instant;
 use tokio::runtime::Runtime;
 
+use crate::chat_dock;
 use crate::dashboard;
 use crate::recent;
 use craft_biz_ui::skins::{self, SkinState};
@@ -568,6 +569,10 @@ pub struct DatabaseCraftGui {
     pub import_file_path: String,
     pub import_table_name: String,
     pub import_status: Option<String>,
+    // Right-hand chat dock (local Ollama model, pure Q&A in v1)
+    pub chat: chat_dock::ChatState,
+    // Local model settings (Ollama URL, model, engine) persisted per user
+    pub llm_status: Option<String>,
     // Real database files: which one is open, shared handle, recent list persistence
     pub current_db_label: String,
     pub shared_store: Option<SharedStore>,
@@ -696,6 +701,8 @@ impl DatabaseCraftGui {
             import_file_path: String::new(),
             import_table_name: "imported_data".to_string(),
             import_status: None,
+            chat: chat_dock::ChatState::default(),
+            llm_status: None,
             current_db_label: "in-memory database".to_string(),
             shared_store: None,
             persist_recents: false,
@@ -714,6 +721,8 @@ impl DatabaseCraftGui {
 
         app.refresh_notifications();
         app.refresh_saved_perspectives();
+        app.nlq_engine = app.chat.cfg.engine.as_str().to_string();
+        app.llm_model_label = app.chat.cfg.model.clone();
 
         if let Some(ref t) = first_table {
             app.load_table_data(t);
@@ -2153,6 +2162,7 @@ impl DatabaseCraftGui {
         let mut toggle_palette = false;
         let mut toggle_shortcuts = false;
         let mut toggle_prefs = false;
+        let mut toggle_chat = false;
         let mut do_undo = false;
         let mut do_redo = false;
         let mut switch_tab: Option<ActiveTab> = None;
@@ -2194,6 +2204,11 @@ impl DatabaseCraftGui {
                 || (i.modifiers.command && i.key_pressed(egui::Key::Slash))
             {
                 toggle_shortcuts = true;
+            }
+
+            // Chat dock (Window > Chat, Ctrl+J)
+            if i.modifiers.command && i.key_pressed(egui::Key::J) {
+                toggle_chat = true;
             }
 
             // Preferences (Ctrl+,)
@@ -2265,6 +2280,9 @@ impl DatabaseCraftGui {
             } else {
                 self.active_dialog = Some(ActiveDialog::Preferences);
             }
+        }
+        if toggle_chat {
+            self.chat.open = !self.chat.open;
         }
         if do_undo {
             self.undo_cell_mutation();
@@ -3040,6 +3058,104 @@ impl DatabaseCraftGui {
 
                         skins::skin_settings_card(ui, &mut self.skin);
 
+                        ui.separator();
+                        ui.strong("Local model (Ollama, this machine):");
+                        ui.horizontal(|ui| {
+                            ui.label("Base URL:");
+                            if ui
+                                .text_edit_singleline(&mut self.chat.cfg.base_url)
+                                .changed()
+                            {
+                                self.llm_status = None;
+                            }
+                        });
+                        ui.horizontal(|ui| {
+                            ui.label("Model:");
+                            ui.label(
+                                self.chat
+                                    .cfg
+                                    .model
+                                    .as_deref()
+                                    .unwrap_or("none selected"),
+                            );
+                            if ui.button("Refresh").clicked() {
+                                self.chat.refresh_models();
+                                self.llm_status = None;
+                            }
+                        });
+                        if let Some(ref err) = self.chat.discover_error {
+                            ui.label(
+                                egui::RichText::new(err)
+                                    .small()
+                                    .color(Color32::from_rgb(239, 68, 68)),
+                            );
+                        }
+                        if !self.chat.models.is_empty() {
+                            egui::ScrollArea::vertical()
+                                .max_height(96.0)
+                                .show(ui, |ui| {
+                                    let mut picked: Option<String> = None;
+                                    for model in self.chat.models.clone() {
+                                        let selected =
+                                            self.chat.cfg.model.as_deref() == Some(model.as_str());
+                                        if ui.selectable_label(selected, &model).clicked() {
+                                            picked = Some(model);
+                                        }
+                                    }
+                                    if let Some(model) = picked {
+                                        self.chat.cfg.model = Some(model);
+                                        self.llm_status = None;
+                                    }
+                                });
+                        }
+                        ui.horizontal(|ui| {
+                            ui.label("Engine:");
+                            for (label, engine) in [
+                                ("auto", databasecraft_core::llm::NlqEngine::Auto),
+                                ("llm", databasecraft_core::llm::NlqEngine::Llm),
+                                ("keyword", databasecraft_core::llm::NlqEngine::Keyword),
+                            ] {
+                                if ui
+                                    .selectable_label(self.chat.cfg.engine == engine, label)
+                                    .clicked()
+                                {
+                                    self.chat.cfg.engine = engine;
+                                    self.llm_status = None;
+                                }
+                            }
+                        });
+                        ui.horizontal(|ui| {
+                            if ui.button("Save model settings").clicked() {
+                                match databasecraft_core::llm::save_config(&self.chat.cfg) {
+                                    Ok(()) => {
+                                        self.nlq_engine =
+                                            self.chat.cfg.engine.as_str().to_string();
+                                        self.llm_model_label = self.chat.cfg.model.clone();
+                                        self.llm_label_refresh_at = 0.0;
+                                        self.llm_status =
+                                            Some("Saved. Environment variables still win when set.".to_string());
+                                    }
+                                    Err(e) => {
+                                        self.llm_status =
+                                            Some(format!("Save failed: {e}"));
+                                    }
+                                }
+                            }
+                            let mut transcripts = self.chat.transcripts_on;
+                            ui.checkbox(&mut transcripts, "Save chat transcripts");
+                            if transcripts != self.chat.transcripts_on {
+                                self.chat.transcripts_on = transcripts;
+                                chat_dock::save_transcripts_on(transcripts);
+                            }
+                        });
+                        if let Some(ref status) = self.llm_status {
+                            ui.label(
+                                egui::RichText::new(status)
+                                    .small()
+                                    .color(muted_gray),
+                            );
+                        }
+
                         ui.add_space(6.0);
                         ui.horizontal(|ui| {
                             ui.label("Canvas Density:");
@@ -3619,6 +3735,13 @@ impl eframe::App for DatabaseCraftGui {
                         self.refresh_notifications();
                         ui.close();
                     }
+                    if ui
+                        .checkbox(&mut self.chat.open, "Chat (Ctrl+J)")
+                        .on_hover_text("Right-hand dock: ask a local model about this database")
+                        .changed()
+                    {
+                        ui.close();
+                    }
                     ui.separator();
                     ui.checkbox(&mut self.show_nav_rail, "Navigation Rail");
                     ui.checkbox(&mut self.show_top_command_bar, "Top Action Toolbar");
@@ -4048,6 +4171,30 @@ impl eframe::App for DatabaseCraftGui {
                 });
         }
 
+        // 3b. Right-hand chat dock (Window > Chat, Ctrl+J)
+        {
+            let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+            self.chat.poll(&today);
+            let palette = self.skin.palette();
+            match self.chat.show(ui, &palette) {
+                chat_dock::DockAction::None => {}
+                chat_dock::DockAction::Send => {
+                    let rt = self.runtime.clone();
+                    let store = self.store.clone();
+                    if self.chat.send(&rt, &store, &today) {
+                        self.active_dialog = Some(ActiveDialog::Preferences);
+                    }
+                }
+                chat_dock::DockAction::OpenSettings => {
+                    self.active_dialog = Some(ActiveDialog::Preferences);
+                }
+            }
+            if self.chat.sending {
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_millis(150));
+            }
+        }
+
         // 4. Central Workspace Area
         egui::CentralPanel::default().show(ui, |ui| match self.active_tab {
             ActiveTab::Dashboard => {
@@ -4102,6 +4249,9 @@ impl eframe::App for DatabaseCraftGui {
                     dashboard::DashboardAction::OpenNlq => {
                         self.active_tab = ActiveTab::AiWorkflows;
                         self.ai_subtab = AiSubTab::Nlq;
+                    }
+                    dashboard::DashboardAction::OpenChat => {
+                        self.chat.open = true;
                     }
                     dashboard::DashboardAction::OpenPreferences => {
                         self.active_dialog = Some(ActiveDialog::Preferences);

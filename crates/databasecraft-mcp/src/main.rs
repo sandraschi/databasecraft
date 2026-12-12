@@ -1122,7 +1122,10 @@ fn main() {
                         }
                     }
                     None => {
-                        eprintln!("Unknown skill '{name}'. Available: {}", skills::skill_names().join(", "));
+                        eprintln!(
+                            "Unknown skill '{name}'. Available: {}",
+                            skills::skill_names().join(", ")
+                        );
                         std::process::exit(1);
                     }
                 }
@@ -1681,18 +1684,19 @@ pub fn skill_read_tool(args: &Value) -> Value {
 
 /// One `resources/list` entry per bundled skill file.
 pub fn resources_list() -> Value {
-    json!(skills::SKILLS.iter().map(|s| json!({
-        "uri": format!("skill://{}/SKILL.md", s.name),
-        "name": s.description,
-        "mimeType": "text/markdown",
-    })).collect::<Vec<_>>())
+    json!(skills::SKILLS
+        .iter()
+        .map(|s| json!({
+            "uri": format!("skill://{}/SKILL.md", s.name),
+            "name": s.description,
+            "mimeType": "text/markdown",
+        }))
+        .collect::<Vec<_>>())
 }
 
 /// `resources/read` body for a skill URI, or `None` for an unknown URI.
 pub fn resource_read(uri: &str) -> Option<Value> {
-    let name = uri
-        .strip_prefix("skill://")?
-        .strip_suffix("/SKILL.md")?;
+    let name = uri.strip_prefix("skill://")?.strip_suffix("/SKILL.md")?;
     skills::skill_read(name).map(|body| {
         json!({
             "uri": uri,
@@ -2213,9 +2217,7 @@ mod tests {
                 };
                 let token = &rest[..end];
                 if (token.starts_with("db_") || token.starts_with("canvas_"))
-                    && token
-                        .chars()
-                        .all(|c| c.is_ascii_alphanumeric() || c == '_')
+                    && token.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
                 {
                     refs.insert(token.to_string());
                 }
@@ -2232,7 +2234,10 @@ mod tests {
     fn skill_read_tool_lists_and_reads() {
         let listed = skill_read_tool(&json!({}));
         assert_eq!(listed["success"], true);
-        assert!(!listed["skills"].as_array().expect("skills array").is_empty());
+        assert!(!listed["skills"]
+            .as_array()
+            .expect("skills array")
+            .is_empty());
         let body = skill_read_tool(&json!({ "name": "databasecraft-workflow" }));
         assert_eq!(body["success"], true);
         assert!(body["body"]

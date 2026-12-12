@@ -13,6 +13,7 @@ path = "src/main.rs"
 databasecraft-core = { path = "../databasecraft-core" }
 databasecraft-store = { path = "../databasecraft-store" }
 craft-biz-ui = { path = "../../../craft-biz/crates/craft-biz-ui", default-features = false }
+chrono = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 clap = { workspace = true }

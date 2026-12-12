@@ -10,6 +10,7 @@
 #![deny(clippy::unimplemented)]
 #![deny(clippy::todo)]
 
+mod chat_dock;
 mod dashboard;
 mod gui;
 mod recent;
