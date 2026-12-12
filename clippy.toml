@@ -1,0 +1,5 @@
+# Clippy configuration. Production code keeps the zero-panic harness
+# (`clippy::deny(unwrap_used, expect_used, ...)` in every crate root);
+# tests may use expect/unwrap like the rest of the fleet (craft-biz).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

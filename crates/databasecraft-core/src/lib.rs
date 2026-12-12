@@ -19,6 +19,7 @@ pub mod llm;
 pub mod models;
 pub mod notifications;
 pub mod seed;
+pub mod skills;
 
 use databasecraft_store::DatabaseStore;
 use error::{validate_identifier, DatabaseCraftError};
