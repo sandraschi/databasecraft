@@ -55,6 +55,38 @@ Inspired by the MIT CSAIL *Relational Canvas* research (*SIEUFERD*) and commerci
 
 ---
 
+## Feature matrix
+
+Last reviewed: 2026-12-12. Detail for every row lives in [`docs/gaps.md`](docs/gaps.md) and [`docs/TIERED_PLAN.md`](docs/TIERED_PLAN.md).
+
+| Feature | Status | Notes |
+|---|---|---|
+| SQLite engine (WAL, foreign keys) | Implemented | Reference backend |
+| Universal `Command::dispatch` bus | Implemented | CLI, MCP and GUI route through it |
+| Relational Canvas + SQLite JSON compiler | Implemented | Sub-millisecond nested queries, no row duplication |
+| Relation sprouting (forward + reverse FK) | Implemented | One-click from information schema / FK graph |
+| In-place cell editing + Undo/Redo | Implemented | Primary-key write-back, bound parameters |
+| Compact joins (FK label inlining) | Implemented | Scalar subqueries, no Cartesian inflation |
+| Column resize, reorder, tri-state sort | Implemented | Pixel-synced matrix, density presets |
+| 8-menu bar + 5-dialog help suite | Implemented | Pattern 2 workstation, `Ctrl+K` palette |
+| CLI + MCP stdio server (port 14113) | Implemented | `databasecraft-cli`, MCP 2026-07-28 |
+| File Open / New / Save Copy As / Recent | Implemented | Real files; journal mode untouched on open |
+| Natural language to SQL via local Ollama | Implemented | Write statements need GUI confirmation; keyword fallback is labelled |
+| Cross-craft export payloads | Implemented | DesignCraft, DeckCraft, WordCraft, GridCraft, PdfCraft |
+| Deterministic seed datasets | Implemented | Northwind, ecommerce, film, KPI |
+| CTO watchdog + notification bus | Implemented | Quiescence anomaly detection, ring buffer |
+| PostgreSQL / Doltgres connector | Partial | Browse, query, edit, canvas and NLQ work; no vectors, FTS5, profiler, doctor, salvage, CSV/JSON import or saved perspectives; plain TCP, no TLS; password never stored |
+| Canvas SQL dialects | Partial | SQLite emitter plus `sqlite_to_postgres` rewrite; no per-dialect emitters yet |
+| Vector + keyword search | Partial | Lexical hashed word vectors + FTS5 BM25; no model embeddings yet |
+| Dolt History workspace | Planned | Only the `dolt_version()` detection probe exists |
+| Saved connections + TLS | Planned | Nothing persisted yet |
+| DuckDB file analytics | Planned | Tier 5.4 |
+| MySQL / Dolt connector | Planned | On demand only, Tier 5.5 |
+| Access (`.mdb` / `.accdb`) import | Planned | Tier 5.2b, read-only source |
+| Real semantic embeddings | Planned | Ollama option next to hashed vectors |
+
+---
+
 ## Quickstart
 
 ### 1. Status & Schema Discovery
