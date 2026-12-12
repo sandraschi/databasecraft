@@ -18,6 +18,11 @@ for manifest in $(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^
     case "$rel" in *\**|"") continue ;; esac
     if [ -n "$dir" ]; then target="$dir/$rel"; else target="$rel"; fi
     target=$(printf '%s' "$target" | sed -E ':a;s#[^/]+/\.\./##;ta;s#^\./##')
+    # Cross-repo fleet deps (target escapes this repo, e.g. ../../../craft-biz/...)
+    # are owned, versioned and committed in their own repos; this hook can only
+    # verify in-repo paths. The adopting commit records name+rev in docs.
+    # (Sandra 2026-12-12: databasecraft adopts craft-biz-ui, craft-biz @ f9a65f4.)
+    case "$target" in ../*) continue ;; esac
     if ! git ls-files --cached --error-unmatch -- "$target/Cargo.toml" >/dev/null 2>&1; then
       echo "pre-commit: $manifest refers to '$rel' but $target/Cargo.toml is not tracked."
       echo "            Add that crate to this commit, or remove the reference."

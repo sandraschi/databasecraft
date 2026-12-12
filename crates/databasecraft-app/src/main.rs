@@ -10,6 +10,7 @@
 #![deny(clippy::unimplemented)]
 #![deny(clippy::todo)]
 
+mod dashboard;
 mod gui;
 mod recent;
 
@@ -405,7 +406,7 @@ mod tests {
         ));
 
         let mut gui = gui::DatabaseCraftGui::new(store.clone(), rt.clone());
-        assert_eq!(gui.active_tab, gui::ActiveTab::Canvas);
+        assert_eq!(gui.active_tab, gui::ActiveTab::Dashboard);
         assert!(gui.selected_cell.is_none());
 
         // Simulate high churn on quiescent employees table (> 10 mut/min)

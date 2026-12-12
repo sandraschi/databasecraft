@@ -24,7 +24,9 @@ use std::sync::Arc;
 use std::time::Instant;
 use tokio::runtime::Runtime;
 
+use crate::dashboard;
 use crate::recent;
+use craft_biz_ui::skins::{self, SkinState};
 
 /// Handle to the currently open database, shared between the GUI and the
 /// control-port listener so both always talk to the same database.
@@ -61,6 +63,7 @@ pub struct CellMutation {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ActiveTab {
+    Dashboard,
     Tables,
     Canvas,
     Query,
@@ -471,6 +474,10 @@ pub struct DatabaseCraftGui {
     pub store: Arc<DatabaseStore>,
     pub runtime: Arc<Runtime>,
     pub active_tab: ActiveTab,
+    pub skin: SkinState,
+    pub engine_label: String,
+    pub llm_model_label: Option<String>,
+    pub llm_label_refresh_at: f64,
     pub ai_subtab: AiSubTab,
     pub tables: Vec<String>,
     pub selected_table: Option<String>,
@@ -596,7 +603,14 @@ impl DatabaseCraftGui {
         let mut app = Self {
             store,
             runtime,
-            active_tab: ActiveTab::Canvas,
+            active_tab: ActiveTab::Dashboard,
+            skin: SkinState::load("databasecraft"),
+            engine_label: initial_status["engine"]
+                .as_str()
+                .unwrap_or("sqlite")
+                .to_string(),
+            llm_model_label: None,
+            llm_label_refresh_at: 0.0,
             ai_subtab: AiSubTab::Nlq,
             tables,
             selected_table: first_table.clone(),
@@ -743,6 +757,13 @@ impl DatabaseCraftGui {
             }
         }
         self.current_db_label = label;
+        if let Ok(info) = self.store.engine_info() {
+            if let Some(engine) = info["engine"].as_str() {
+                if !engine.is_empty() {
+                    self.engine_label = engine.to_string();
+                }
+            }
+        }
 
         self.selected_table = None;
         self.table_rows = None;
@@ -3017,10 +3038,7 @@ impl DatabaseCraftGui {
                         );
                         ui.separator();
 
-                        ui.horizontal(|ui| {
-                            ui.label("Interface Theme:");
-                            egui::widgets::global_theme_preference_buttons(ui);
-                        });
+                        skins::skin_settings_card(ui, &mut self.skin);
 
                         ui.add_space(6.0);
                         ui.horizontal(|ui| {
@@ -3099,15 +3117,7 @@ impl eframe::App for DatabaseCraftGui {
         } else if zoom_reset {
             ctx.set_zoom_factor(1.0);
         }
-        let mut visuals = egui::Visuals::dark();
-        let ink = Color32::from_rgb(242, 246, 252);
-        visuals.override_text_color = Some(ink);
-        visuals.weak_text_color = Some(Color32::from_rgb(203, 213, 225));
-        visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, ink);
-        visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, ink);
-        visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.5, Color32::WHITE);
-        visuals.widgets.active.fg_stroke = egui::Stroke::new(1.5, Color32::WHITE);
-        ctx.set_visuals(visuals);
+        self.skin.apply_to_ctx(&ctx);
         for theme in [egui::Theme::Dark, egui::Theme::Light] {
             ctx.style_mut_of(theme, |style| {
                 style
@@ -3580,6 +3590,10 @@ impl eframe::App for DatabaseCraftGui {
                         ui.close();
                     }
                     ui.separator();
+                    if ui.button("Workspace: Dashboard").clicked() {
+                        self.active_tab = ActiveTab::Dashboard;
+                        ui.close();
+                    }
                     if ui.button("Workspace: Relational Canvas").clicked() {
                         self.active_tab = ActiveTab::Canvas;
                         ui.close();
@@ -3963,6 +3977,9 @@ impl eframe::App for DatabaseCraftGui {
                             ui.selectable_label(active, text).clicked()
                         };
 
+                        if nav_button(ui, self.active_tab == ActiveTab::Dashboard, "Dashboard") {
+                            self.active_tab = ActiveTab::Dashboard;
+                        }
                         if nav_button(
                             ui,
                             self.active_tab == ActiveTab::Canvas,
@@ -4033,6 +4050,75 @@ impl eframe::App for DatabaseCraftGui {
 
         // 4. Central Workspace Area
         egui::CentralPanel::default().show(ui, |ui| match self.active_tab {
+            ActiveTab::Dashboard => {
+                let palette = self.skin.palette();
+                let now = ui.ctx().input(|i| i.time);
+                if now >= self.llm_label_refresh_at {
+                    self.llm_label_refresh_at = now + 5.0;
+                    self.llm_model_label =
+                        databasecraft_core::llm::load_config().model;
+                }
+                let watchdog_line = self.watchdog_last_check.as_ref().and_then(|r| {
+                    let new_alerts = r.get("new_alerts_emitted").and_then(|v| v.as_u64())?;
+                    let total = r.get("total_unacknowledged").and_then(|v| v.as_u64())?;
+                    Some(format!("{new_alerts} new, {total} waiting"))
+                });
+                let data = dashboard::DashboardData {
+                    engine_label: self.engine_label.clone(),
+                    db_label: self.current_db_label.clone(),
+                    table_count: Some(self.tables.len()),
+                    perspective: self
+                        .active_perspective_name
+                        .clone()
+                        .or_else(|| self.canvas_root_table.clone()),
+                    unacked_alerts: self.unread_alerts_count,
+                    watchdog_line,
+                    llm_model: self.llm_model_label.clone(),
+                    recent: self.recent_databases.clone(),
+                };
+                match dashboard::show_dashboard(ui, &data, &palette) {
+                    dashboard::DashboardAction::None => {}
+                    dashboard::DashboardAction::OpenTables => {
+                        self.active_tab = ActiveTab::Tables;
+                    }
+                    dashboard::DashboardAction::OpenCanvas => {
+                        self.active_tab = ActiveTab::Canvas;
+                        if self.canvas_spec.is_none() {
+                            if let Some(ref t) = self.selected_table.clone() {
+                                self.init_canvas_for_table(t);
+                            }
+                        }
+                    }
+                    dashboard::DashboardAction::OpenQuery => {
+                        self.active_tab = ActiveTab::Query;
+                    }
+                    dashboard::DashboardAction::OpenSchema => {
+                        self.active_tab = ActiveTab::Schema;
+                    }
+                    dashboard::DashboardAction::OpenAlerts => {
+                        self.active_tab = ActiveTab::Alerts;
+                        self.refresh_notifications();
+                    }
+                    dashboard::DashboardAction::OpenNlq => {
+                        self.active_tab = ActiveTab::AiWorkflows;
+                        self.ai_subtab = AiSubTab::Nlq;
+                    }
+                    dashboard::DashboardAction::OpenPreferences => {
+                        self.active_dialog = Some(ActiveDialog::Preferences);
+                    }
+                    dashboard::DashboardAction::OpenDatabase => {
+                        self.dialog_open_database();
+                    }
+                    dashboard::DashboardAction::NewDatabase => {
+                        if let Err(msg) = self.new_in_memory_database() {
+                            self.status_message = msg;
+                        }
+                    }
+                    dashboard::DashboardAction::OpenRecent(path) => {
+                        self.open_recent(&path);
+                    }
+                }
+            }
             ActiveTab::Tables => {
                 ui.horizontal(|ui| {
                     ui.heading(format!(
