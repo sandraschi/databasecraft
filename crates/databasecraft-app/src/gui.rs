@@ -27,7 +27,11 @@ use tokio::runtime::Runtime;
 use crate::chat_dock;
 use crate::dashboard;
 use crate::recent;
+use craft_biz_ui::help::{self, AppInfo, Doc, HelpState, HelpTab};
 use craft_biz_ui::skins::{self, SkinState};
+
+/// Embedded operator guide: the Help Center's tabbed content when installed.
+const HELP_TEXT: &str = include_str!("../../../HELP.md");
 
 /// Handle to the currently open database, shared between the GUI and the
 /// control-port listener so both always talk to the same database.
@@ -82,7 +86,6 @@ pub enum ActiveTab {
 pub enum ActiveDialog {
     CommandPalette,
     KeyboardShortcuts,
-    ProjectDocs,
     LicensesNotices,
     About,
     Preferences,
@@ -573,6 +576,8 @@ pub struct DatabaseCraftGui {
     pub chat: chat_dock::ChatState,
     // Local model settings (Ollama URL, model, engine) persisted per user
     pub llm_status: Option<String>,
+    // Tabbed Help Center (kit): Get Started, Usage, Tips, Pitfalls, Planned, Skills, Docs
+    pub help: HelpState,
     // Real database files: which one is open, shared handle, recent list persistence
     pub current_db_label: String,
     pub shared_store: Option<SharedStore>,
@@ -703,6 +708,7 @@ impl DatabaseCraftGui {
             import_status: None,
             chat: chat_dock::ChatState::default(),
             llm_status: None,
+            help: HelpState::default(),
             current_db_label: "in-memory database".to_string(),
             shared_store: None,
             persist_recents: false,
@@ -2316,7 +2322,106 @@ impl DatabaseCraftGui {
         }
     }
 
+    /// Tabbed Help Center (shared kit): Get Started, Functions, Usage, Tips,
+    /// Pitfalls, Planned, Skills, Other Crafts, Docs. The kit renders when open.
+    pub fn render_help_center(&mut self, ctx: &egui::Context) {
+        if !self.help.is_open() {
+            return;
+        }
+        let info = AppInfo {
+            name: "DatabaseCraft".to_string(),
+            version: APP_VERSION.to_string(),
+            description: "Pure-Rust relational database, schema engine and data-merge keystone."
+                .to_string(),
+            license: "MIT OR Apache-2.0".to_string(),
+            repository: "https://github.com/sandraschi/databasecraft".to_string(),
+            commit: "unknown".to_string(),
+            built: "unknown".to_string(),
+            safety: "#![forbid(unsafe_code)] across the workspace; errors are typed, never panics."
+                .to_string(),
+            third_party: Vec::new(),
+        };
+        let shortcuts: Vec<help::ShortcutRow> = vec![
+            (
+                "Global".to_string(),
+                "Ctrl+K".to_string(),
+                "Command Palette".to_string(),
+            ),
+            (
+                "Global".to_string(),
+                "F1".to_string(),
+                "Keyboard Shortcuts".to_string(),
+            ),
+            (
+                "Global".to_string(),
+                "Ctrl+J".to_string(),
+                "Chat dock".to_string(),
+            ),
+            (
+                "Global".to_string(),
+                "Ctrl+, ".to_string(),
+                "Preferences (theme, model)".to_string(),
+            ),
+            (
+                "Workspace".to_string(),
+                "F2-F11".to_string(),
+                "Switch workspace tabs".to_string(),
+            ),
+            (
+                "File".to_string(),
+                "Ctrl+O".to_string(),
+                "Open database".to_string(),
+            ),
+        ];
+        let docs = vec![
+            Doc::file("docs/PRD.md", std::path::PathBuf::from("docs/PRD.md")),
+            Doc::file(
+                "docs/CFO_RELATIONAL_CANVAS.md",
+                std::path::PathBuf::from("docs/CFO_RELATIONAL_CANVAS.md"),
+            ),
+            Doc::file(
+                "docs/CTO_RESIDENT_WATCHDOG.md",
+                std::path::PathBuf::from("docs/CTO_RESIDENT_WATCHDOG.md"),
+            ),
+            Doc::file(
+                "docs/TIERED_PLAN.md",
+                std::path::PathBuf::from("docs/TIERED_PLAN.md"),
+            ),
+            Doc::file("docs/TOOLS.md", std::path::PathBuf::from("docs/TOOLS.md")),
+            Doc::file("docs/gaps.md", std::path::PathBuf::from("docs/gaps.md")),
+        ];
+        let skills: Vec<Doc> = databasecraft_core::skills::SKILLS
+            .iter()
+            .map(|s| {
+                Doc::embedded(
+                    s.name,
+                    std::path::PathBuf::from(format!("skills/{}", s.name)),
+                    s.body,
+                )
+            })
+            .collect();
+        let dark = !self.skin.palette().is_light;
+        let change = help::show_center(
+            ctx,
+            &mut self.help,
+            &info,
+            &shortcuts,
+            &docs,
+            &skills,
+            Some(HELP_TEXT),
+            false,
+            dark,
+            ctx.zoom_factor(),
+        );
+        if let Some(zoom) = change.zoom {
+            ctx.set_zoom_factor(zoom.clamp(0.75, 2.0));
+        }
+        // change.dark / change.lang_en stay with the skin picker and English-only
+        // UI: the skin owns light/dark, and this app ships no German catalog.
+    }
+
     pub fn render_dialogs(&mut self, ctx: &egui::Context) {
+        self.render_help_center(ctx);
         let Some(dialog) = self.active_dialog else {
             return;
         };
@@ -2334,6 +2439,7 @@ impl DatabaseCraftGui {
 
                 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
                 enum PaletteActionKind {
+                    NavDashboard,
                     NavCanvas,
                     NavTables,
                     NavQuery,
@@ -2369,6 +2475,12 @@ impl DatabaseCraftGui {
                 }
 
                 let items = [
+                    PaletteItem {
+                        label: "View: Dashboard",
+                        desc: "KPIs, recent databases, watchdog glance and quick actions",
+                        cat: "Navigation",
+                        action: PaletteActionKind::NavDashboard,
+                    },
                     PaletteItem {
                         label: "View: Relational Canvas (F2)",
                         desc: "Switch to Non-1NF Continuous Relational Matrix perspective",
@@ -2634,6 +2746,10 @@ impl DatabaseCraftGui {
                             self.refresh_notifications();
                             self.status_message = "Switched to Alerts & Watchdog".to_string();
                         }
+                        PaletteActionKind::NavDashboard => {
+                            self.active_tab = ActiveTab::Dashboard;
+                            self.status_message = "Switched to Dashboard".to_string();
+                        }
                         PaletteActionKind::SeedNorthwind => {
                             let _ = self.runtime.block_on(dispatch(
                                 Command::SeedDemo {
@@ -2729,7 +2845,7 @@ impl DatabaseCraftGui {
                             self.active_dialog = Some(ActiveDialog::KeyboardShortcuts);
                         }
                         PaletteActionKind::DocsHelp => {
-                            self.active_dialog = Some(ActiveDialog::ProjectDocs);
+                            self.help.open_tab(HelpTab::Docs);
                         }
                         PaletteActionKind::LicensesHelp => {
                             self.active_dialog = Some(ActiveDialog::LicensesNotices);
@@ -2797,6 +2913,11 @@ impl DatabaseCraftGui {
                                             (
                                                 "Ctrl/Cmd + ,",
                                                 "Workstation Preferences & Fences",
+                                                "Global",
+                                            ),
+                                            (
+                                                "Ctrl/Cmd + J",
+                                                "Open Chat Dock (local model Q&A)",
                                                 "Global",
                                             ),
                                             ("Ctrl/Cmd + Q", "Quit Application Cleanly", "Global"),
@@ -2896,68 +3017,6 @@ impl DatabaseCraftGui {
                                         }
                                     });
                             });
-                    });
-
-                if !open {
-                    self.active_dialog = None;
-                }
-            }
-            ActiveDialog::ProjectDocs => {
-                let mut open = true;
-                egui::Window::new("📄 Project Files & Documentation")
-                    .open(&mut open)
-                    .collapsible(false)
-                    .resizable(false)
-                    .default_width(580.0)
-                    .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
-                    .show(ctx, |ui| {
-                        ui.label(
-                            egui::RichText::new("DatabaseCraft Sovereign Documentation Suite")
-                                .strong()
-                                .color(emerald_bright),
-                        );
-                        ui.label("Located in repo root and docs/ directory:");
-                        ui.separator();
-
-                        let docs = [
-                            (
-                                "docs/PRD.md",
-                                "Product Requirements Document: 33 functional requirements F1–F33, MIT CSAIL SIEUFERD Non-1NF Relational Canvas, In-Place Editing, Column Resizing & Reordering.",
-                            ),
-                            (
-                                "docs/CFO_RELATIONAL_CANVAS.md",
-                                "Executive 24/7 financial workstation guide: continuous perspectives, non-1NF matrix, inline rollups, and cross-craft deck publishing.",
-                            ),
-                            (
-                                "docs/CTO_RESIDENT_WATCHDOG.md",
-                                "Resident database administrator architecture: sliding-window quiescence churn detection, disk starvation envelopes, Craft Notification Bus.",
-                            ),
-                            (
-                                "docs/TIERED_PLAN.md",
-                                "4-Tier ArtCraft delivery and verification plan: Core Relational -> MCP / CLI -> Desktop Workstation -> Menu Bar, Help & Hardening.",
-                            ),
-                            (
-                                "docs/TOOLS.md",
-                                "FastMCP 17-tool specification, stdio JSON-RPC 2.0 protocol, parameter validation, and headless command dispatch.",
-                            ),
-                            (
-                                "CRAFT_MENU_BAR_STANDARD.md",
-                                "Universal Storytold Craft App top menu bar standard (Pattern 2 Viewport-Centric Workstation with 8 menus & 5-item Help suite).",
-                            ),
-                            (
-                                "AGENTS.md & HANDOVER.md",
-                                "Agent engineering protocols: pure Rust, registered control port 14113, zero unsafe, and session continuity.",
-                            ),
-                        ];
-
-                        egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
-                            for (doc_name, doc_desc) in &docs {
-                                ui.group(|ui| {
-                                    ui.label(egui::RichText::new(*doc_name).strong().color(sky_blue));
-                                    ui.label(egui::RichText::new(*doc_desc).small().color(light_text));
-                                });
-                            }
-                        });
                     });
 
                 if !open {
@@ -3749,7 +3808,7 @@ impl eframe::App for DatabaseCraftGui {
                     ui.checkbox(&mut self.canvas_show_sql_drawer, "Live SQL Drawer");
                 });
 
-                // 8. Help Menu (Mandatory Storytold 5-Item Transparency Suite)
+                // 8. Help Menu (Storytold 10-Item Transparency Suite)
                 ui.menu_button("Help", |ui| {
                     if ui.button("Command Palette... (Ctrl+Shift+P / Ctrl+K)").clicked() {
                         self.active_dialog = Some(ActiveDialog::CommandPalette);
@@ -3760,15 +3819,40 @@ impl eframe::App for DatabaseCraftGui {
                         self.active_dialog = Some(ActiveDialog::KeyboardShortcuts);
                         ui.close();
                     }
-                    if ui.button("Project Files & Docs...").clicked() {
-                        self.active_dialog = Some(ActiveDialog::ProjectDocs);
+                    ui.separator();
+                    if ui.button("Getting Started...").clicked() {
+                        self.help.open_tab(HelpTab::GetStarted);
                         ui.close();
                     }
+                    if ui.button("Usage (GUI, CLI & MCP)...").clicked() {
+                        self.help.open_tab(HelpTab::Usage);
+                        ui.close();
+                    }
+                    if ui.button("Tips & Tricks...").clicked() {
+                        self.help.open_tab(HelpTab::TipsTricks);
+                        ui.close();
+                    }
+                    if ui.button("Common Pitfalls & Safety...").clicked() {
+                        self.help.open_tab(HelpTab::PitfallsSafety);
+                        ui.close();
+                    }
+                    if ui.button("Planned Extensions...").clicked() {
+                        self.help.open_tab(HelpTab::PlannedExtensions);
+                        ui.close();
+                    }
+                    if ui.button("Bundled Skills...").clicked() {
+                        self.help.open_tab(HelpTab::Skills);
+                        ui.close();
+                    }
+                    if ui.button("Project Files & Docs...").clicked() {
+                        self.help.open_tab(HelpTab::Docs);
+                        ui.close();
+                    }
+                    ui.separator();
                     if ui.button("Licenses & Notices...").clicked() {
                         self.active_dialog = Some(ActiveDialog::LicensesNotices);
                         ui.close();
                     }
-                    ui.separator();
                     if ui.button("About DatabaseCraft").clicked() {
                         self.active_dialog = Some(ActiveDialog::About);
                         ui.close();

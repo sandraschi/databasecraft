@@ -5,7 +5,7 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
 ## 1. Get Started
 
 1. **Launch the Desktop App**: Run `cargo run -p databasecraft-app -- --control 14113` (or launch `databasecraft-app.exe` from the Start Menu).
-2. **Seed a Realistic Demo Dataset**: Open **Domain Constructor** (or run `databasecraft-mcp seed-demo --name ecommerce` / `northwind` / `film` / `executive`) to populate a local `.dbcraft` SQLite database with multi-table foreign keys.
+2. **Seed a Realistic Demo Dataset**: Open **Domain Constructor** (or run `databasecraft-cli seed-demo --name ecommerce` / `northwind` / `film` / `executive`) to populate a local `.dbcraft` SQLite database with multi-table foreign keys.
 3. **Explore the Relational Canvas**: Open the **Relational Canvas** tab to inspect parent rows with nested `1:N` child tables (for example `customers -> orders -> order_items`) in one continuous hierarchical spreadsheet without Cartesian row duplication.
 4. **Sprout Relations & Inline Rollups**: Click any discovered forward (`N:1`) or reverse (`1:N`) foreign key to sprout child perspectives or inline human-readable compact joins, and add real-time `SUM` / `COUNT` / `AVG` rollups in parent headers.
 5. **Edit Safely & Publish Cross-Craft**: Double-click cells for primary-key write-back with multi-step Undo/Redo, then open **Cross-Craft Export** to emit verified hierarchical payloads for **DesignCraft**, **DeckCraft**, **WordCraft**, **GridCraft**, or **PdfCraft**.
@@ -27,17 +27,18 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
   - `Ctrl+K` / `Ctrl+Shift+P` - Command Palette
   - `F1` / `Ctrl+/` - Keyboard Shortcuts
   - Drag column dividers to resize (double-click to reset); drag headers to reorder and recompile the live perspective AST.
-- **CLI (`databasecraft-mcp`)**:
+- **CLI (`databasecraft-cli`)**:
   ```powershell
-  databasecraft-mcp status
-  databasecraft-mcp watchdog
-  databasecraft-mcp notifications
-  databasecraft-mcp seed-demo --name ecommerce
-  databasecraft-mcp schema-relations --table categories
-  databasecraft-mcp query --sql "SELECT id, name FROM categories;"
-  databasecraft-mcp export-merge --query "SELECT sku, title, price, hero_image FROM products;" --target designcraft
+  databasecraft-cli status
+  databasecraft-cli watchdog
+  databasecraft-cli notifications
+  databasecraft-cli seed-demo --name ecommerce
+  databasecraft-cli schema-relations --table categories
+  databasecraft-cli query --sql "SELECT id, name FROM categories;"
+  databasecraft-cli export-merge --query "SELECT sku, title, price, hero_image FROM products;" --target designcraft
+  databasecraft-cli skills
   ```
-- **MCP (`stdio`)**: Run `databasecraft-mcp mcp` (pure JSON-RPC 2.0 on `stdout`).
+- **MCP (`stdio`)**: Run `databasecraft-cli mcp` (pure JSON-RPC 2.0 on `stdout`).
 
 ## 4. Tips & Tricks
 
@@ -51,7 +52,24 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
 - **Quiescent Table Auditing**: Mutating low-churn tables (`employees`, `roles`) triggers CTO Watchdog audit notifications automatically.
 - **Headless CI Verification**: Always verify desktop builds without a GPU via `cargo run -p databasecraft-app -- --smoke`.
 
-## 6. Deep Docs & Crate Sub-READMEs
+## 6. Planned Extensions
+
+- **Dolt History workspace**: commit log, diffs, per-cell blame and as-of views on Doltgres targets (detection already ships; the workspace does not).
+- **DuckDB analytics** over Parquet/CSV, **MySQL/Dolt** on demand, and **Access (`.mdb`/`.accdb`) import** (read-only source, import report per table).
+- **Real semantic embeddings** via a local Ollama model next to the lexical hashed vectors.
+- **Saved connections and TLS** for server targets (passwords are still never stored).
+- **Chat tool calling** with confirm cards for writes (the chat dock answers questions today and never changes data).
+
+## 7. Other Crafts
+
+- **DesignCraft**: catalog spreads from `db_export_merge --target designcraft`.
+- **DeckCraft**: board slides from perspective queries.
+- **WordCraft**: mail-merge contracts from customer/order rows.
+- **GridCraft**: sheet-shaped exports of flat query results.
+- **PdfCraft**: print-ready snapshots via Datasette exports.
+- Boundaries: DatabaseCraft never edits another craft's files; it hands over payloads and JSON the sibling renders.
+
+## 8. Deep Docs & Crate Sub-READMEs
 
 - Crate Docs: [databasecraft-core](crates/databasecraft-core/README.md), [databasecraft-store](crates/databasecraft-store/README.md), [databasecraft-mcp](crates/databasecraft-mcp/README.md), [databasecraft-app](crates/databasecraft-app/README.md)
 - Architecture Docs: [CFO Relational Canvas](docs/CFO_RELATIONAL_CANVAS.md), [CTO Resident Watchdog](docs/CTO_RESIDENT_WATCHDOG.md), [PRD](docs/PRD.md), [Cross-Craft Flows](docs/CROSS_CRAFT_FLOWS.md), [RAG Facility](docs/RAG_FACILITY.md)

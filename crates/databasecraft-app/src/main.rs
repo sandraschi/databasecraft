@@ -718,9 +718,9 @@ mod tests {
         app.active_dialog = Some(ActiveDialog::KeyboardShortcuts);
         assert_eq!(app.active_dialog, Some(ActiveDialog::KeyboardShortcuts));
 
-        // Project Docs
-        app.active_dialog = Some(ActiveDialog::ProjectDocs);
-        assert_eq!(app.active_dialog, Some(ActiveDialog::ProjectDocs));
+        // Project Docs (tabbed Help Center via the shared kit)
+        app.help.open_tab(craft_biz_ui::help::HelpTab::Docs);
+        assert!(app.help.is_open());
 
         // Licenses & Notices
         app.active_dialog = Some(ActiveDialog::LicensesNotices);
