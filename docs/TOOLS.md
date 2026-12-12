@@ -4,7 +4,7 @@
 **Parent Standard**: [`mcp-central-docs/standards/RUST_ARTCRAFT_STANDARD.md`](../../mcp-central-docs/standards/RUST_ARTCRAFT_STANDARD.md)  
 **Registered Port**: `14113` [Plane 2 Active]  
 **Architecture**: Headless-First Pure-Rust (`databasecraft-mcp`, `databasecraft-core`, `databasecraft-store`)  
-**Status**: Active Production Standard (v0.7.0)
+**Status**: Active Production Standard (v0.8.0)
 
 ---
 

@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - 2026-12-09
+## [0.8.0] - 2026-12-12
 
 ### Fixed
 - File menu items "New In-Memory Database", "Open SQLite Database...", "Open Recent" and "Save Perspective Snapshot" only set a status message. They now work; the recent list no longer shows four invented seed names.
