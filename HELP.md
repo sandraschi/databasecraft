@@ -45,6 +45,11 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
 - **Compact Joins Over Raw Foreign Keys**: Enable compact joins to project `customers.company_name` directly inline instead of opaque numeric `customer_id` columns.
 - **Density Control**: Switch between `Compact`, `Standard`, and `Relaxed` matrix density for 24/7 second-monitor executive cockpit viewing.
 - **Smart Cell Formatting**: Currency columns (`$1,850.00`), order/delivery status pills, tabular numerals, and monospace timestamps format automatically.
+- **Try it on demo data first**: `databasecraft-cli seed-demo --name ecommerce` (or `northwind`,
+  `film`, `executive`) fills a database to explore.
+- **Undo is multi-step**: cell edits write back by primary key, and Undo/Redo walk them back one
+  by one.
+- **Check builds without a GPU**: `cargo run -p databasecraft-app -- --smoke`.
 
 ## 5. Common Pitfalls & Safety
 
