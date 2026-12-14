@@ -10,6 +10,9 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 rusqlite = { workspace = true }
 chrono = { workspace = true }
+
+# Native only: needs sockets and threads, which do not exist in the browser (wasm32).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 postgres = "0.19"
 
 [lints]
