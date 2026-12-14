@@ -15,5 +15,11 @@ chrono = { workspace = true }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 postgres = "0.19"
 
+# Browser only: snapshot()/open_from_snapshot() use SQLite serialize so the page can keep the
+# in-memory database across reloads (the VFS crates for sqlite-wasm-rs 0.6+ only offer OPFS in
+# a worker, which a main-thread egui app cannot use).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rusqlite = { workspace = true, features = ["serialize"] }
+
 [lints]
 workspace = true

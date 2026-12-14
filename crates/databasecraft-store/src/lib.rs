@@ -239,6 +239,36 @@ impl DatabaseStore {
         })
     }
 
+    /// Browser only: open an in-memory database and load a snapshot taken earlier with
+    /// [`snapshot`](Self::snapshot). The browser has no file system, so the page keeps the
+    /// bytes (IndexedDB) and hands them back on the next visit.
+    #[cfg(target_arch = "wasm32")]
+    pub fn open_from_snapshot(bytes: &[u8]) -> Result<Self, StoreError> {
+        let mut conn = Connection::open_in_memory()?;
+        conn.deserialize_read_exact(rusqlite::MAIN_DB, bytes, bytes.len(), false)?;
+        conn.execute_batch(
+            "PRAGMA foreign_keys = ON;
+             PRAGMA busy_timeout = 5000;",
+        )?;
+        // Touch the schema so corrupt bytes fail here, not on first use.
+        conn.query_row("SELECT count(*) FROM sqlite_master;", [], |r| {
+            r.get::<_, i64>(0)
+        })?;
+        Ok(Self {
+            backend: Backend::Sqlite(Mutex::new(conn)),
+        })
+    }
+
+    /// Browser only: the whole database as one byte image for
+    /// [`open_from_snapshot`](Self::open_from_snapshot). A database with no tables yet has
+    /// no image and returns an error.
+    #[cfg(target_arch = "wasm32")]
+    pub fn snapshot(&self) -> Result<Vec<u8>, StoreError> {
+        let mut conn = self.sqlite()?;
+        let data = conn.serialize(rusqlite::MAIN_DB)?;
+        Ok(data.to_vec())
+    }
+
     /// Open a disk-backed SQLite database (.dbcraft, .sqlite, .db).
     pub fn open(path: impl AsRef<Path>) -> Result<Self, StoreError> {
         let conn = Connection::open(path)?;
