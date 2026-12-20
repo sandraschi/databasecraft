@@ -1,0 +1,96 @@
+# DatabaseCraft interface, ja. Columns: context TAB English (the key) TAB translation.
+# Machine translation, unreviewed (see docs/i18n.md). Placeholders such as {name} must match the source.
+	AI	AI
+	AI Workflows	AIワークフロー
+	Alerts	アラート
+	Alerts & Watchdog	アラートとウォッチドッグ
+	Alerts ({n})	アラート ({n})
+	App	アプリ
+	Auto (system)	自動（システム）
+	Base URL	ベースURL
+	Canvas compiled to SQL in the console	キャンバスをSQLに変換してコンソールに入れました
+	Chat	チャット
+	Check Disk & WAL Space	ディスクとWALの空きを確認
+	Check Table Churn	テーブルの変更頻度を確認
+	Column widths reset	列幅をリセットしました
+	Commands	コマンド
+	Compact	コンパクト
+	Compile Canvas to SQL	キャンバスをSQLに変換
+	Connect to PostgreSQL / Doltgres...	PostgreSQL / Doltgres に接続...
+	Cross-Craft Export	クロスクラフト書き出し
+	Dashboard	ダッシュボード
+	Data Profiler	データプロファイラー
+	Database vacuumed and defragmented	データベースを最適化しました
+	Demo Datasets	デモデータセット
+	Demo data	デモデータ
+	Diagnose & Repair Database	データベースを診断して修復
+	Disk warning: less than 500 MB free.	ディスク警告: 空き容量が500 MB未満。
+	Doctor & Repair	診断と修復
+	Document into RAG Store...	RAG ストアに文書を追加...
+	Domain Constructor	ドメインコンストラクター
+	Ecommerce catalog	EC カタログ
+	Engine	エンジン
+	Executive KPI metrics	経営KPI指標
+	Export for DeckCraft (slides)	DeckCraft 用に書き出し（スライド）
+	Export for DesignCraft (tokens)	DesignCraft 用に書き出し（トークン）
+	Export for GridCraft (sheet)	GridCraft 用に書き出し（シート）
+	Export for WordCraft (report)	WordCraft 用に書き出し（レポート）
+	Fields & Joins...	フィールドと結合...
+	Film production takes	映画制作のテイク
+	Find Duplicates	重複を検出
+	Foreign Key Label...	外部キーのラベル...
+	Hybrid Search (BM25 + vectors)	ハイブリッド検索 (BM25 + ベクトル)
+	Import CSV / JSON...	CSV / JSON を取り込む...
+	Insert	挿入
+	Language not saved: {error}	言語を保存できませんでした: {error}
+	Live SQL Drawer	ライブSQLドロワー
+	Local model (Ollama, this machine)	ローカルモデル (Ollama、このマシン)
+	Lookup Column (N:1)...	参照列 (N:1)...
+	Model	モデル
+	Modify	変更
+	Natural Language to SQL	自然言語からSQLへ
+	New Database File...	新規データベースファイル...
+	New In-Memory Database	新規インメモリデータベース
+	Northwind Traders (customers, orders)	Northwind Traders（顧客、注文）
+	Nothing to redo	やり直す操作はありません
+	Nothing to undo	元に戻す操作はありません
+	Open a table on the canvas first	先にキャンバスでテーブルを開いてください
+	Operating fences (always on)	安全柵（常に有効）
+	Operations	運用
+	Perspective closed	パースペクティブを閉じました
+	RAG & Vectors	RAGとベクトル
+	Refresh	更新
+	Related Table (1:N)...	関連テーブル (1:N)...
+	Relational Canvas	リレーショナルキャンバス
+	Relational canvas	リレーショナルキャンバス
+	Relaxed	ゆったり
+	Reset Column Widths	列幅をリセット
+	Rollup (SUM / COUNT / AVG)...	集計 (SUM / COUNT / AVG)...
+	Row Density	行の密度
+	Row density	行の密度
+	SQL & NLQ Console	SQL・NLQ コンソール
+	Save Copy As...	コピーを保存...
+	Save Perspective As...	パースペクティブに名前を付けて保存...
+	Save chat transcripts	チャット記録を保存
+	Save failed: {error}	保存に失敗しました: {error}
+	Save model settings	モデル設定を保存
+	Saved. Environment variables still win when set.	保存しました。環境変数が設定されている場合はそちらが優先されます。
+	Schema & ERD	スキーマとER図
+	Schema & Index Advisor	スキーマとインデックスのアドバイザー
+	Seeded demo dataset {name}	デモデータ {name} を読み込みました
+	Settings	設定
+	Show the live SQL drawer on the canvas	キャンバスにライブSQLドロワーを表示
+	Skin, local model, canvas defaults. Language and layout are in the View menu.	スキン、ローカルモデル、キャンバスの既定値。言語とレイアウトは「表示」メニューにあります。
+	Standard	標準
+	Synthetic Rows...	合成行...
+	Table Data	テーブルデータ
+	Table and column names: letters, digits and underscores only.	テーブル名と列名は英字、数字、アンダースコアのみ。
+	Vacuum & Optimize Database	データベースを最適化 (VACUUM)
+	Values are bound as query parameters, never pasted into SQL.	値はクエリパラメーターとしてバインドされ、SQLに直接埋め込まれることはありません。
+	Watchdog churn alert: more than 10 changes to a table in 60 seconds.	ウォッチドッグ警告: 60秒間に1つのテーブルで10回を超える変更。
+	Workspace	ワークスペース
+	Writes from natural language need your confirmation.	自然言語からの書き込みには確認が必要です。
+	cell edit	セル編集
+	last query {ms} ms	直近のクエリ {ms} ms
+	none selected	未選択
+@plural	{n} table|{n} tables	{n} 個のテーブル

@@ -1,0 +1,96 @@
+# DatabaseCraft interface, es. Columns: context TAB English (the key) TAB translation.
+# Machine translation, unreviewed (see docs/i18n.md). Placeholders such as {name} must match the source.
+	AI	IA
+	AI Workflows	Flujos de IA
+	Alerts	Alertas
+	Alerts & Watchdog	Alertas y vigilancia
+	Alerts ({n})	Alertas ({n})
+	App	Aplicación
+	Auto (system)	Automático (sistema)
+	Base URL	URL base
+	Canvas compiled to SQL in the console	Lienzo compilado a SQL en la consola
+	Chat	Chat
+	Check Disk & WAL Space	Comprobar espacio de disco y WAL
+	Check Table Churn	Comprobar cambios en tablas
+	Column widths reset	Anchos de columna restablecidos
+	Commands	Comandos
+	Compact	Compacta
+	Compile Canvas to SQL	Compilar el lienzo a SQL
+	Connect to PostgreSQL / Doltgres...	Conectar a PostgreSQL / Doltgres...
+	Cross-Craft Export	Exportación entre Crafts
+	Dashboard	Panel
+	Data Profiler	Perfil de datos
+	Database vacuumed and defragmented	Base de datos compactada y desfragmentada
+	Demo Datasets	Conjuntos de demostración
+	Demo data	Datos de demo
+	Diagnose & Repair Database	Diagnosticar y reparar la base de datos
+	Disk warning: less than 500 MB free.	Aviso de disco: menos de 500 MB libres.
+	Doctor & Repair	Diagnóstico y reparación
+	Document into RAG Store...	Documento al almacén RAG...
+	Domain Constructor	Constructor de dominio
+	Ecommerce catalog	Catálogo de comercio electrónico
+	Engine	Motor
+	Executive KPI metrics	Indicadores de dirección
+	Export for DeckCraft (slides)	Exportar para DeckCraft (diapositivas)
+	Export for DesignCraft (tokens)	Exportar para DesignCraft (tokens)
+	Export for GridCraft (sheet)	Exportar para GridCraft (hoja)
+	Export for WordCraft (report)	Exportar para WordCraft (informe)
+	Fields & Joins...	Campos y uniones...
+	Film production takes	Tomas de rodaje
+	Find Duplicates	Buscar duplicados
+	Foreign Key Label...	Etiqueta de clave foránea...
+	Hybrid Search (BM25 + vectors)	Búsqueda híbrida (BM25 + vectores)
+	Import CSV / JSON...	Importar CSV / JSON...
+	Insert	Insertar
+	Language not saved: {error}	Idioma no guardado: {error}
+	Live SQL Drawer	Panel SQL en vivo
+	Local model (Ollama, this machine)	Modelo local (Ollama, este equipo)
+	Lookup Column (N:1)...	Columna de búsqueda (N:1)...
+	Model	Modelo
+	Modify	Modificar
+	Natural Language to SQL	Lenguaje natural a SQL
+	New Database File...	Nuevo archivo de base de datos...
+	New In-Memory Database	Nueva base de datos en memoria
+	Northwind Traders (customers, orders)	Northwind Traders (clientes, pedidos)
+	Nothing to redo	Nada que rehacer
+	Nothing to undo	Nada que deshacer
+	Open a table on the canvas first	Primero abre una tabla en el lienzo
+	Operating fences (always on)	Salvaguardas (siempre activas)
+	Operations	Operaciones
+	Perspective closed	Perspectiva cerrada
+	RAG & Vectors	RAG y vectores
+	Refresh	Actualizar
+	Related Table (1:N)...	Tabla relacionada (1:N)...
+	Relational Canvas	Lienzo relacional
+	Relational canvas	Lienzo relacional
+	Relaxed	Amplia
+	Reset Column Widths	Restablecer anchos de columna
+	Rollup (SUM / COUNT / AVG)...	Agregado (SUM / COUNT / AVG)...
+	Row Density	Densidad de filas
+	Row density	Densidad de filas
+	SQL & NLQ Console	Consola SQL y NLQ
+	Save Copy As...	Guardar copia como...
+	Save Perspective As...	Guardar perspectiva como...
+	Save chat transcripts	Guardar transcripciones del chat
+	Save failed: {error}	No se pudo guardar: {error}
+	Save model settings	Guardar ajustes del modelo
+	Saved. Environment variables still win when set.	Guardado. Las variables de entorno definidas siguen teniendo prioridad.
+	Schema & ERD	Esquema y ERD
+	Schema & Index Advisor	Asesor de esquema e índices
+	Seeded demo dataset {name}	Datos de demostración {name} cargados
+	Settings	Ajustes
+	Show the live SQL drawer on the canvas	Mostrar el panel SQL en vivo en el lienzo
+	Skin, local model, canvas defaults. Language and layout are in the View menu.	Tema, modelo local, valores del lienzo. El idioma y el diseño están en el menú Ver.
+	Standard	Estándar
+	Synthetic Rows...	Filas sintéticas...
+	Table Data	Datos de tabla
+	Table and column names: letters, digits and underscores only.	Nombres de tablas y columnas: solo letras, dígitos y guiones bajos.
+	Vacuum & Optimize Database	Compactar y optimizar la base de datos
+	Values are bound as query parameters, never pasted into SQL.	Los valores se enlazan como parámetros, nunca se pegan en el SQL.
+	Watchdog churn alert: more than 10 changes to a table in 60 seconds.	Alerta de vigilancia: más de 10 cambios en una tabla en 60 segundos.
+	Workspace	Espacio de trabajo
+	Writes from natural language need your confirmation.	Las escrituras desde lenguaje natural necesitan tu confirmación.
+	cell edit	edición de celda
+	last query {ms} ms	última consulta {ms} ms
+	none selected	ninguno elegido
+@plural	{n} table|{n} tables	{n} tabla|{n} tablas

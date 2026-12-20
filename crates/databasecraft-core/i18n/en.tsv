@@ -1,0 +1,96 @@
+# DatabaseCraft interface, English source. Columns: context TAB English TAB English.
+# Every key the window uses; other catalogs must carry every row (tested).
+	AI	AI
+	AI Workflows	AI Workflows
+	Alerts	Alerts
+	Alerts & Watchdog	Alerts & Watchdog
+	Alerts ({n})	Alerts ({n})
+	App	App
+	Auto (system)	Auto (system)
+	Base URL	Base URL
+	Canvas compiled to SQL in the console	Canvas compiled to SQL in the console
+	Chat	Chat
+	Check Disk & WAL Space	Check Disk & WAL Space
+	Check Table Churn	Check Table Churn
+	Column widths reset	Column widths reset
+	Commands	Commands
+	Compact	Compact
+	Compile Canvas to SQL	Compile Canvas to SQL
+	Connect to PostgreSQL / Doltgres...	Connect to PostgreSQL / Doltgres...
+	Cross-Craft Export	Cross-Craft Export
+	Dashboard	Dashboard
+	Data Profiler	Data Profiler
+	Database vacuumed and defragmented	Database vacuumed and defragmented
+	Demo Datasets	Demo Datasets
+	Demo data	Demo data
+	Diagnose & Repair Database	Diagnose & Repair Database
+	Disk warning: less than 500 MB free.	Disk warning: less than 500 MB free.
+	Doctor & Repair	Doctor & Repair
+	Document into RAG Store...	Document into RAG Store...
+	Domain Constructor	Domain Constructor
+	Ecommerce catalog	Ecommerce catalog
+	Engine	Engine
+	Executive KPI metrics	Executive KPI metrics
+	Export for DeckCraft (slides)	Export for DeckCraft (slides)
+	Export for DesignCraft (tokens)	Export for DesignCraft (tokens)
+	Export for GridCraft (sheet)	Export for GridCraft (sheet)
+	Export for WordCraft (report)	Export for WordCraft (report)
+	Fields & Joins...	Fields & Joins...
+	Film production takes	Film production takes
+	Find Duplicates	Find Duplicates
+	Foreign Key Label...	Foreign Key Label...
+	Hybrid Search (BM25 + vectors)	Hybrid Search (BM25 + vectors)
+	Import CSV / JSON...	Import CSV / JSON...
+	Insert	Insert
+	Language not saved: {error}	Language not saved: {error}
+	Live SQL Drawer	Live SQL Drawer
+	Local model (Ollama, this machine)	Local model (Ollama, this machine)
+	Lookup Column (N:1)...	Lookup Column (N:1)...
+	Model	Model
+	Modify	Modify
+	Natural Language to SQL	Natural Language to SQL
+	New Database File...	New Database File...
+	New In-Memory Database	New In-Memory Database
+	Northwind Traders (customers, orders)	Northwind Traders (customers, orders)
+	Nothing to redo	Nothing to redo
+	Nothing to undo	Nothing to undo
+	Open a table on the canvas first	Open a table on the canvas first
+	Operating fences (always on)	Operating fences (always on)
+	Operations	Operations
+	Perspective closed	Perspective closed
+	RAG & Vectors	RAG & Vectors
+	Refresh	Refresh
+	Related Table (1:N)...	Related Table (1:N)...
+	Relational Canvas	Relational Canvas
+	Relational canvas	Relational canvas
+	Relaxed	Relaxed
+	Reset Column Widths	Reset Column Widths
+	Rollup (SUM / COUNT / AVG)...	Rollup (SUM / COUNT / AVG)...
+	Row Density	Row Density
+	Row density	Row density
+	SQL & NLQ Console	SQL & NLQ Console
+	Save Copy As...	Save Copy As...
+	Save Perspective As...	Save Perspective As...
+	Save chat transcripts	Save chat transcripts
+	Save failed: {error}	Save failed: {error}
+	Save model settings	Save model settings
+	Saved. Environment variables still win when set.	Saved. Environment variables still win when set.
+	Schema & ERD	Schema & ERD
+	Schema & Index Advisor	Schema & Index Advisor
+	Seeded demo dataset {name}	Seeded demo dataset {name}
+	Settings	Settings
+	Show the live SQL drawer on the canvas	Show the live SQL drawer on the canvas
+	Skin, local model, canvas defaults. Language and layout are in the View menu.	Skin, local model, canvas defaults. Language and layout are in the View menu.
+	Standard	Standard
+	Synthetic Rows...	Synthetic Rows...
+	Table Data	Table Data
+	Table and column names: letters, digits and underscores only.	Table and column names: letters, digits and underscores only.
+	Vacuum & Optimize Database	Vacuum & Optimize Database
+	Values are bound as query parameters, never pasted into SQL.	Values are bound as query parameters, never pasted into SQL.
+	Watchdog churn alert: more than 10 changes to a table in 60 seconds.	Watchdog churn alert: more than 10 changes to a table in 60 seconds.
+	Workspace	Workspace
+	Writes from natural language need your confirmation.	Writes from natural language need your confirmation.
+	cell edit	cell edit
+	last query {ms} ms	last query {ms} ms
+	none selected	none selected
+@plural	{n} table|{n} tables	{n} table|{n} tables

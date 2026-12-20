@@ -1,0 +1,96 @@
+# DatabaseCraft interface, ko. Columns: context TAB English (the key) TAB translation.
+# Machine translation, unreviewed (see docs/i18n.md). Placeholders such as {name} must match the source.
+	AI	AI
+	AI Workflows	AI 워크플로
+	Alerts	경고
+	Alerts & Watchdog	경고 및 감시
+	Alerts ({n})	경고 ({n})
+	App	앱
+	Auto (system)	자동 (시스템)
+	Base URL	기본 URL
+	Canvas compiled to SQL in the console	캔버스를 SQL로 변환해 콘솔에 넣었습니다
+	Chat	채팅
+	Check Disk & WAL Space	디스크 및 WAL 공간 확인
+	Check Table Churn	테이블 변경량 확인
+	Column widths reset	열 너비를 재설정했습니다
+	Commands	명령
+	Compact	조밀하게
+	Compile Canvas to SQL	캔버스를 SQL로 변환
+	Connect to PostgreSQL / Doltgres...	PostgreSQL / Doltgres에 연결...
+	Cross-Craft Export	크래프트 간 내보내기
+	Dashboard	대시보드
+	Data Profiler	데이터 프로파일러
+	Database vacuumed and defragmented	데이터베이스를 정리하고 조각 모음했습니다
+	Demo Datasets	데모 데이터 세트
+	Demo data	데모 데이터
+	Diagnose & Repair Database	데이터베이스 진단 및 복구
+	Disk warning: less than 500 MB free.	디스크 경고: 남은 공간이 500 MB 미만.
+	Doctor & Repair	진단 및 복구
+	Document into RAG Store...	RAG 저장소에 문서 넣기...
+	Domain Constructor	도메인 생성기
+	Ecommerce catalog	전자상거래 카탈로그
+	Engine	엔진
+	Executive KPI metrics	경영 KPI 지표
+	Export for DeckCraft (slides)	DeckCraft용 내보내기 (슬라이드)
+	Export for DesignCraft (tokens)	DesignCraft용 내보내기 (토큰)
+	Export for GridCraft (sheet)	GridCraft용 내보내기 (시트)
+	Export for WordCraft (report)	WordCraft용 내보내기 (보고서)
+	Fields & Joins...	필드 및 조인...
+	Film production takes	영화 촬영 테이크
+	Find Duplicates	중복 찾기
+	Foreign Key Label...	외래 키 레이블...
+	Hybrid Search (BM25 + vectors)	하이브리드 검색 (BM25 + 벡터)
+	Import CSV / JSON...	CSV / JSON 가져오기...
+	Insert	삽입
+	Language not saved: {error}	언어를 저장하지 못했습니다: {error}
+	Live SQL Drawer	실시간 SQL 서랍
+	Local model (Ollama, this machine)	로컬 모델 (Ollama, 이 컴퓨터)
+	Lookup Column (N:1)...	조회 열 (N:1)...
+	Model	모델
+	Modify	수정
+	Natural Language to SQL	자연어를 SQL로
+	New Database File...	새 데이터베이스 파일...
+	New In-Memory Database	새 메모리 데이터베이스
+	Northwind Traders (customers, orders)	Northwind Traders (고객, 주문)
+	Nothing to redo	다시 실행할 항목이 없습니다
+	Nothing to undo	실행 취소할 항목이 없습니다
+	Open a table on the canvas first	먼저 캔버스에서 테이블을 여세요
+	Operating fences (always on)	안전 장치 (항상 켜짐)
+	Operations	운영
+	Perspective closed	관점을 닫았습니다
+	RAG & Vectors	RAG 및 벡터
+	Refresh	새로 고침
+	Related Table (1:N)...	관련 테이블 (1:N)...
+	Relational Canvas	관계형 캔버스
+	Relational canvas	관계형 캔버스
+	Relaxed	넉넉하게
+	Reset Column Widths	열 너비 재설정
+	Rollup (SUM / COUNT / AVG)...	집계 (SUM / COUNT / AVG)...
+	Row Density	행 밀도
+	Row density	행 밀도
+	SQL & NLQ Console	SQL 및 NLQ 콘솔
+	Save Copy As...	사본 저장...
+	Save Perspective As...	다른 이름으로 관점 저장...
+	Save chat transcripts	채팅 기록 저장
+	Save failed: {error}	저장 실패: {error}
+	Save model settings	모델 설정 저장
+	Saved. Environment variables still win when set.	저장했습니다. 환경 변수가 설정되어 있으면 그 값이 우선합니다.
+	Schema & ERD	스키마 및 ERD
+	Schema & Index Advisor	스키마 및 인덱스 도우미
+	Seeded demo dataset {name}	데모 데이터 {name}을(를) 불러왔습니다
+	Settings	설정
+	Show the live SQL drawer on the canvas	캔버스에 실시간 SQL 서랍 표시
+	Skin, local model, canvas defaults. Language and layout are in the View menu.	스킨, 로컬 모델, 캔버스 기본값. 언어와 레이아웃은 보기 메뉴에 있습니다.
+	Standard	표준
+	Synthetic Rows...	합성 행...
+	Table Data	테이블 데이터
+	Table and column names: letters, digits and underscores only.	테이블과 열 이름: 문자, 숫자, 밑줄만 허용.
+	Vacuum & Optimize Database	데이터베이스 정리 및 최적화
+	Values are bound as query parameters, never pasted into SQL.	값은 쿼리 매개변수로 바인딩되며 SQL에 직접 붙여 넣지 않습니다.
+	Watchdog churn alert: more than 10 changes to a table in 60 seconds.	감시 경고: 60초 안에 한 테이블이 10번 넘게 변경됨.
+	Workspace	작업 공간
+	Writes from natural language need your confirmation.	자연어로 만든 쓰기 작업은 확인이 필요합니다.
+	cell edit	셀 편집
+	last query {ms} ms	마지막 쿼리 {ms} ms
+	none selected	선택 안 됨
+@plural	{n} table|{n} tables	테이블 {n}개

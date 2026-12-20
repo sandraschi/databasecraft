@@ -1,0 +1,96 @@
+# DatabaseCraft interface, zh. Columns: context TAB English (the key) TAB translation.
+# Machine translation, unreviewed (see docs/i18n.md). Placeholders such as {name} must match the source.
+	AI	AI
+	AI Workflows	AI 工作流
+	Alerts	警报
+	Alerts & Watchdog	警报与看门狗
+	Alerts ({n})	警报（{n}）
+	App	应用
+	Auto (system)	自动（系统）
+	Base URL	基础 URL
+	Canvas compiled to SQL in the console	画布已编译为 SQL 并放入控制台
+	Chat	聊天
+	Check Disk & WAL Space	检查磁盘与 WAL 空间
+	Check Table Churn	检查表变更频率
+	Column widths reset	已重置列宽
+	Commands	命令
+	Compact	紧凑
+	Compile Canvas to SQL	将画布编译为 SQL
+	Connect to PostgreSQL / Doltgres...	连接 PostgreSQL / Doltgres...
+	Cross-Craft Export	跨 Craft 导出
+	Dashboard	仪表板
+	Data Profiler	数据剖析
+	Database vacuumed and defragmented	数据库已清理并整理碎片
+	Demo Datasets	演示数据集
+	Demo data	演示数据
+	Diagnose & Repair Database	诊断并修复数据库
+	Disk warning: less than 500 MB free.	磁盘警告：可用空间不足 500 MB。
+	Doctor & Repair	诊断与修复
+	Document into RAG Store...	将文档放入 RAG 存储...
+	Domain Constructor	领域构建器
+	Ecommerce catalog	电商目录
+	Engine	引擎
+	Executive KPI metrics	管理层 KPI 指标
+	Export for DeckCraft (slides)	导出到 DeckCraft（幻灯片）
+	Export for DesignCraft (tokens)	导出到 DesignCraft（令牌）
+	Export for GridCraft (sheet)	导出到 GridCraft（表格）
+	Export for WordCraft (report)	导出到 WordCraft（报告）
+	Fields & Joins...	字段与连接...
+	Film production takes	电影拍摄镜次
+	Find Duplicates	查找重复项
+	Foreign Key Label...	外键标签...
+	Hybrid Search (BM25 + vectors)	混合搜索（BM25 + 向量）
+	Import CSV / JSON...	导入 CSV / JSON...
+	Insert	插入
+	Language not saved: {error}	语言未保存：{error}
+	Live SQL Drawer	实时 SQL 抽屉
+	Local model (Ollama, this machine)	本地模型（Ollama，本机）
+	Lookup Column (N:1)...	查找列（N:1）...
+	Model	模型
+	Modify	修改
+	Natural Language to SQL	自然语言转 SQL
+	New Database File...	新建数据库文件...
+	New In-Memory Database	新建内存数据库
+	Northwind Traders (customers, orders)	Northwind Traders（客户、订单）
+	Nothing to redo	没有可重做的操作
+	Nothing to undo	没有可撤销的操作
+	Open a table on the canvas first	请先在画布上打开一张表
+	Operating fences (always on)	安全护栏（始终开启）
+	Operations	运维
+	Perspective closed	视角已关闭
+	RAG & Vectors	RAG 与向量
+	Refresh	刷新
+	Related Table (1:N)...	关联表（1:N）...
+	Relational Canvas	关系画布
+	Relational canvas	关系画布
+	Relaxed	宽松
+	Reset Column Widths	重置列宽
+	Rollup (SUM / COUNT / AVG)...	汇总（SUM / COUNT / AVG）...
+	Row Density	行密度
+	Row density	行密度
+	SQL & NLQ Console	SQL 与自然语言控制台
+	Save Copy As...	另存副本...
+	Save Perspective As...	将视角另存为...
+	Save chat transcripts	保存聊天记录
+	Save failed: {error}	保存失败：{error}
+	Save model settings	保存模型设置
+	Saved. Environment variables still win when set.	已保存。设置了环境变量时仍以其为准。
+	Schema & ERD	架构与 ER 图
+	Schema & Index Advisor	架构与索引顾问
+	Seeded demo dataset {name}	已载入演示数据 {name}
+	Settings	设置
+	Show the live SQL drawer on the canvas	在画布上显示实时 SQL 抽屉
+	Skin, local model, canvas defaults. Language and layout are in the View menu.	皮肤、本地模型、画布默认值。语言和布局在“视图”菜单中。
+	Standard	标准
+	Synthetic Rows...	合成行...
+	Table Data	表数据
+	Table and column names: letters, digits and underscores only.	表名和列名：仅限字母、数字和下划线。
+	Vacuum & Optimize Database	清理并优化数据库
+	Values are bound as query parameters, never pasted into SQL.	值作为查询参数绑定，绝不直接拼入 SQL。
+	Watchdog churn alert: more than 10 changes to a table in 60 seconds.	看门狗警报：60 秒内同一张表变更超过 10 次。
+	Workspace	工作区
+	Writes from natural language need your confirmation.	由自然语言产生的写入需要您确认。
+	cell edit	单元格编辑
+	last query {ms} ms	上次查询 {ms} 毫秒
+	none selected	未选择
+@plural	{n} table|{n} tables	{n} 张表
