@@ -106,6 +106,33 @@ pub fn tools_list() -> Value {
             }
         },
         {
+            "name": "db_text_search",
+            "description": "Full-text search over the database's existing tables: one table, or all. A row matches when every word appears in one of its text columns; a trailing * matches a prefix. Uses the table's search index where one exists (ranked, accents ignored, highlighted snippet), else scans its text columns. Returns per table the matching rows, a snippet with the match in [brackets], and has_more for paging.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "query": { "type": "string", "description": "Words to find, e.g. 'mueller wien' or 'inv*'" },
+                    "table": { "type": "string", "description": "Only this table (optional; default all tables)" },
+                    "limit": { "type": "integer", "description": "Hits per table (default 20, max 500)" },
+                    "offset": { "type": "integer", "description": "Skip this many hits per table, for paging (default 0)" }
+                },
+                "required": ["query"]
+            }
+        },
+        {
+            "name": "db_text_index",
+            "description": "Build or rebuild an FTS5 search index for an existing SQLite table so db_text_search on it is fast, ranked and accent-insensitive. The index mirrors the table's text columns (or the columns given) and triggers keep it current. drop=true removes it. The table itself is not changed.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "table": { "type": "string", "description": "Existing table" },
+                    "columns": { "type": "array", "items": { "type": "string" }, "description": "Columns to index (optional; default every text column)" },
+                    "drop": { "type": "boolean", "description": "Remove the index instead (default false)" }
+                },
+                "required": ["table"]
+            }
+        },
+        {
             "name": "db_export_merge",
             "description": "Query database and format rows for another Craft family member (designcraft, deckcraft, wordcraft, gridcraft, pdfcraft)",
             "inputSchema": {
@@ -492,6 +519,38 @@ pub fn call_tool(rt: &Runtime, store: &DatabaseStore, name: &str, args: &Value) 
                 )),
                 None => json!({ "success": false, "error": "records must be an array of objects" }),
             }
+        }
+        "db_text_search" => {
+            let query = args["query"].as_str().unwrap_or("").to_string();
+            let table = args["table"].as_str().map(str::to_string);
+            let limit = args["limit"].as_u64().map(|n| n as usize);
+            let offset = args["offset"].as_u64().map(|n| n as usize);
+            rt.block_on(dispatch(
+                Command::TextSearch {
+                    query,
+                    table,
+                    limit,
+                    offset,
+                },
+                store,
+            ))
+        }
+        "db_text_index" => {
+            let table = args["table"].as_str().unwrap_or("").to_string();
+            let columns = args["columns"].as_array().map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect()
+            });
+            let drop = args["drop"].as_bool().unwrap_or(false);
+            rt.block_on(dispatch(
+                Command::TextIndex {
+                    table,
+                    columns,
+                    drop,
+                },
+                store,
+            ))
         }
         "db_transaction" => {
             match serde_json::from_value::<Vec<crate::TxStatement>>(args["statements"].clone()) {

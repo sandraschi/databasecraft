@@ -90,6 +90,31 @@ enum Commands {
         #[arg(long)]
         db: Option<String>,
     },
+    /// Full-text search over existing tables (all, or one with --table)
+    TextSearch {
+        /// Words to find; a trailing * matches a prefix
+        query: String,
+        #[arg(long)]
+        table: Option<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long)]
+        offset: Option<usize>,
+        #[arg(long)]
+        db: Option<String>,
+    },
+    /// Build, rebuild or drop (--drop) the FTS5 search index of an existing SQLite table
+    TextIndex {
+        #[arg(long)]
+        table: String,
+        /// Columns to index (default: every text column)
+        #[arg(long, value_delimiter = ',')]
+        columns: Option<Vec<String>>,
+        #[arg(long)]
+        drop: bool,
+        #[arg(long)]
+        db: Option<String>,
+    },
     /// Export relational query directly formatted for DesignCraft, DeckCraft, WordCraft, GridCraft, or PdfCraft
     ExportMerge {
         #[arg(long)]
@@ -479,6 +504,48 @@ fn main() {
             };
             let store = open_store(db.as_deref());
             let res = databasecraft_core::tools::call_tool(&rt, &store, "db_batch_insert", &args);
+            println!("{res}");
+            if res["success"] != true {
+                std::process::exit(1);
+            }
+        }
+        Commands::TextSearch {
+            query,
+            table,
+            limit,
+            offset,
+            db,
+        } => {
+            let store = open_store(db.as_deref());
+            let res = rt.block_on(dispatch(
+                Command::TextSearch {
+                    query,
+                    table,
+                    limit,
+                    offset,
+                },
+                &store,
+            ));
+            println!("{res}");
+            if res["success"] != true {
+                std::process::exit(1);
+            }
+        }
+        Commands::TextIndex {
+            table,
+            columns,
+            drop,
+            db,
+        } => {
+            let store = open_store(db.as_deref());
+            let res = rt.block_on(dispatch(
+                Command::TextIndex {
+                    table,
+                    columns,
+                    drop,
+                },
+                &store,
+            ));
             println!("{res}");
             if res["success"] != true {
                 std::process::exit(1);

@@ -23,6 +23,7 @@ pub mod notifications;
 pub mod schema_diff;
 pub mod seed;
 pub mod skills;
+pub mod table_search;
 pub mod tools;
 
 use databasecraft_store::DatabaseStore;
@@ -45,6 +46,8 @@ pub const CMD_QUERY: &str = "db.query";
 pub const CMD_RECORD_INSERT: &str = "db.record_insert";
 pub const CMD_BATCH_INSERT: &str = "db.batch_insert";
 pub const CMD_TRANSACTION: &str = "db.transaction";
+pub const CMD_TEXT_SEARCH: &str = "db.text_search";
+pub const CMD_TEXT_INDEX: &str = "db.text_index";
 pub const CMD_RECORD_UPDATE: &str = "db.record_update";
 pub const CMD_RECORD_DELETE: &str = "db.record_delete";
 pub const CMD_EXPORT_MERGE: &str = "db.export_merge";
@@ -110,6 +113,24 @@ pub enum Command {
     /// Run several statements, all or none (one transaction).
     Transaction {
         statements: Vec<TxStatement>,
+    },
+    /// Full-text search over existing tables (one, or all when `table` is None).
+    TextSearch {
+        query: String,
+        #[serde(default)]
+        table: Option<String>,
+        #[serde(default)]
+        limit: Option<usize>,
+        #[serde(default)]
+        offset: Option<usize>,
+    },
+    /// Build, rebuild or drop the FTS5 search index of an existing SQLite table.
+    TextIndex {
+        table: String,
+        #[serde(default)]
+        columns: Option<Vec<String>>,
+        #[serde(default)]
+        drop: bool,
     },
     RecordUpdate {
         table: String,
@@ -444,6 +465,23 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                 })),
             }
         }
+        Command::TextSearch {
+            query,
+            table,
+            limit,
+            offset,
+        } => table_search::search(
+            store,
+            &query,
+            table.as_deref(),
+            limit.unwrap_or(table_search::DEFAULT_LIMIT),
+            offset.unwrap_or(0),
+        ),
+        Command::TextIndex {
+            table,
+            columns,
+            drop,
+        } => table_search::index(store, &table, columns, drop),
         Command::RecordUpdate { table, id, changes } => {
             validate_identifier(&table)?;
             let obj = changes.as_object().ok_or_else(|| {
@@ -1059,6 +1097,18 @@ pub fn command_registry() -> Vec<CommandDescriptor> {
             label: "Transaction".to_string(),
             description: "Run several SQL statements with bound params, all or none (one transaction)".to_string(),
             params: json!({ "statements": "array" }),
+        },
+        CommandDescriptor {
+            id: CMD_TEXT_SEARCH.to_string(),
+            label: "Search Tables".to_string(),
+            description: "Full-text search over existing tables: one table or all; uses a search index where one exists, else scans text columns".to_string(),
+            params: json!({ "query": "string", "table": "string?", "limit": "number?", "offset": "number?" }),
+        },
+        CommandDescriptor {
+            id: CMD_TEXT_INDEX.to_string(),
+            label: "Index Table for Search".to_string(),
+            description: "Build, rebuild or drop the FTS5 search index of an existing SQLite table (kept current by triggers)".to_string(),
+            params: json!({ "table": "string", "columns": "array?", "drop": "boolean?" }),
         },
         CommandDescriptor {
             id: CMD_RECORD_UPDATE.to_string(),
