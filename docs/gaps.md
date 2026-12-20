@@ -33,10 +33,6 @@ Last reviewed: 2026-12-20.
 - **DuckDB, MySQL/Dolt, and Access import are planned, not built.**
   DuckDB analytics (5.4), MySQL/Dolt on demand (5.5), and `.mdb`/`.accdb`
   import (5.2b) have no code yet.
-- **Shell chrome is German or English only until the craft-biz pin moves.**
-  craft-biz-ui 0.3.8 draws its own menus (File, Edit, View, Window, Help) in
-  all seven locales, but it is not tagged yet; DatabaseCraft still pins
-  v0.3.6, where those menus stay English in fr/es/ja/ko/zh.
 - **One large function.** `gui/canvas_grid.rs` (about 1.2k lines) is the
   canvas grid as a single method of nested closures; splitting it needs a
   real refactor of its shared action variables. `gui/view_ops.rs` is about

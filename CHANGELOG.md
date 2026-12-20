@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- craft-biz pinned to v0.3.8: the shell's own menus, Help and Preferences follow all seven locales (were de/en only).
 - The window now runs inside the shared craft-biz-ui `Shell` (`SuiteApp`): standard menu bar, View > Sidebar / Button bar / None, View > Interface Theme, Help suite, command palette, shortcuts, status bar, File > Open / Recent through the shell opener. The hand-rolled menu bar, rail, top bar and dialogs are gone.
 - Preferences is now the Settings view (skin, local model, canvas density).
 - `gui.rs` (2.4k lines) and `gui/view_canvas.rs` (1.8k lines) split into `gui/{files,actions,cells,canvas_edit,canvas_state,canvas_bar,canvas_grid,panels}.rs`.
