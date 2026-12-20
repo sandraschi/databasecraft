@@ -49,6 +49,8 @@ mod tests;
 mod tests_connections;
 #[cfg(test)]
 mod tests_doctor;
+#[cfg(test)]
+mod tests_export;
 
 use craft_biz_ui::app::{Args as ShellArgs, Shell};
 use databasecraft_core::{dispatch, Command, CONTROL_PORT};

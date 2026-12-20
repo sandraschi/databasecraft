@@ -257,6 +257,7 @@ impl DatabaseCraftGui {
                 .desired_width(f32::INFINITY),
         );
 
+        let mut export_csv = false;
         ui.separator();
         if let Some(ref res) = self.query_result {
             if res["success"] == true {
@@ -272,6 +273,9 @@ impl DatabaseCraftGui {
                             muted_gray,
                             tln!("• {n} column", "• {n} columns", cols.len()),
                         );
+                        if ui.button(tl!("Export CSV...")).clicked() {
+                            export_csv = true;
+                        }
                     });
 
                     egui::ScrollArea::both().show(ui, |ui| {
@@ -301,6 +305,9 @@ impl DatabaseCraftGui {
                     tlf!("Query Error: {error}", "error" => res["error"]),
                 );
             }
+        }
+        if export_csv {
+            self.dialog_export_query_csv();
         }
     }
 

@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gui.rs` split: views live in `gui/view_*.rs`; MCP tool catalog moved to `databasecraft-core::tools`; control channel moved to `control.rs`.
 
 ### Added
+- CSV export of query results: SQL console "Export CSV..." and File > Export > Export Query Result as CSV. RFC 4180 quoting, CRLF, UTF-8 BOM, NULL as empty field (`databasecraft-core::csv_export`).
 - Saved connections (File > Saved Connections, Connections view): SQLite files and servers by name in `connections.json` beside `recent.json`; Open, Check, Check all (reachable, tables, Doctor verdict), Remove. Passwords are never saved.
 - Test: Doctor repairs that delete rows ask first; Cancel keeps the rows, confirming deletes them (real pointer clicks).
 - Interface translations with craft-i18n: en, de, fr, es, ja, ko, zh (non-English machine, unreviewed) plus en-XA and ar-XB pseudo-locales (`scripts/pseudo_locales.py`); View > Language with Auto.

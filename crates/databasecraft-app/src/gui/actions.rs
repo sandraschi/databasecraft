@@ -53,6 +53,42 @@ impl DatabaseCraftGui {
         self.refresh_tables();
     }
 
+    /// Write the SQL console's last result to `path` as CSV. Returns the rows written.
+    pub fn export_query_csv_to(&mut self, path: &Path) -> Result<usize, String> {
+        let res = self
+            .query_result
+            .as_ref()
+            .filter(|r| r["success"] == true && r["columns"].is_array())
+            .ok_or_else(|| tl!("Run a query first: there is no result to export."))?;
+        let n = databasecraft_core::csv_export::write_result(path, res).map_err(
+            |e| tlf!("Could not write {path}: {error}", "path" => path.display(), "error" => e),
+        )?;
+        self.status_message = tlf!(
+            "Exported {count} rows to {path}",
+            "count" => n,
+            "path" => path.display()
+        );
+        Ok(n)
+    }
+
+    /// Ask where to save, then export the last result as CSV.
+    pub fn dialog_export_query_csv(&mut self) {
+        if self.query_result.is_none() {
+            self.status_message = tl!("Run a query first: there is no result to export.");
+            return;
+        }
+        let picked = rfd::FileDialog::new()
+            .set_title(tl!("Export query result as CSV"))
+            .add_filter(tl!("CSV file"), &["csv"])
+            .set_file_name("query.csv")
+            .save_file();
+        if let Some(path) = picked {
+            if let Err(msg) = self.export_query_csv_to(&path) {
+                self.status_message = msg;
+            }
+        }
+    }
+
     /// Translate the question on a background thread (a local model can take seconds),
     /// so the window stays responsive. `poll_nlq` picks up the result.
     pub fn run_nlq(&mut self) {

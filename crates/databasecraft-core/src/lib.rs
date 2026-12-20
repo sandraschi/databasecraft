@@ -13,6 +13,7 @@
 pub mod ai;
 pub mod blueprints;
 pub mod canvas;
+pub mod csv_export;
 pub mod error;
 pub mod export;
 pub mod i18n;

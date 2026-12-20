@@ -441,6 +441,7 @@ impl SuiteApp for DatabaseCraftGui {
             ],
             save_as: Some(Item::action(tl!("Save Copy As..."), "db.save_copy")),
             export: vec![
+                Item::action(tl!("Export Query Result as CSV..."), "db.export_csv"),
                 Item::action(tl!("Export for DeckCraft (slides)"), "export:deck").key(cmd, Key::E),
                 Item::action(tl!("Export for DesignCraft (tokens)"), "export:design"),
                 Item::action(tl!("Export for WordCraft (report)"), "export:word"),
@@ -552,6 +553,7 @@ impl SuiteApp for DatabaseCraftGui {
             "db.new_file" => self.dialog_new_database_file(),
             "db.connect_pg" => self.pg_dialog_open = true,
             "db.connections" => self.go(ActiveTab::Connections, f),
+            "db.export_csv" => self.dialog_export_query_csv(),
             "db.import" => self.import_dialog_open = true,
             "db.save_copy" => self.dialog_save_copy_as(),
             "db.vacuum" => {
