@@ -94,3 +94,410 @@
 	last query {ms} ms	dernière requête {ms} ms
 	none selected	aucun choisi
 @plural	{n} table|{n} tables	{n} table|{n} tables
+# Views and chat dock (added 2026-12-20).
+	No model selected. Open Settings (Ctrl+,), refresh the model list and pick a local model.	Aucun modèle sélectionné. Ouvrez les Paramètres (Ctrl+,), actualisez la liste des modèles et choisissez un modèle local.
+	Chat failed: {cause}	Échec du chat : {cause}
+	Chat worker stopped without an answer.	Le processus du chat s'est arrêté sans réponse.
+	Cancelled.	Annulé.
+	no model - open Settings	aucun modèle - ouvrez les Paramètres
+	LLM settings (also Ctrl+,)	Paramètres LLM (aussi Ctrl+,)
+	Close	Fermer
+	View prompt	Voir le prompt
+	Clear	Effacer
+	What the model sees (last send):	Ce que le modèle voit (dernier envoi) :
+	Nothing sent yet.	Rien d'envoyé pour l'instant.
+	{part}: ~{size} bytes	{part} : ~{size} octets
+	Ask about this database. Answers come from a local Ollama model reading the skill and the live status. Nothing here changes data.	Posez une question sur cette base. Les réponses viennent d'un modèle Ollama local qui lit la compétence et l'état en direct. Rien ici ne modifie les données.
+	{role}:	{role} :
+	user	utilisateur
+	assistant	assistant
+	error	erreur
+	Thinking on this machine...	Réflexion sur cette machine...
+	Cancel	Annuler
+	Send	Envoyer
+	Ask about this database (Enter sends, Shift+Enter newline)	Posez une question sur cette base (Entrée envoie, Maj+Entrée saut de ligne)
+	{db} on {engine}	{db} sur {engine}
+	Tables	Tables
+	Open the Table Grid	Ouvrir la grille de table
+	Open the Relational Canvas	Ouvrir le canevas relationnel
+	Watchdog alerts	Alertes de surveillance
+	Open Alerts and Watchdog	Ouvrir Alertes et surveillance
+	Local model	Modèle local
+	Open the NLQ console	Ouvrir la console NLQ
+	no perspective open	aucune perspective ouverte
+	open	ouverte
+	idle	inactif
+	nested views without row duplication	vues imbriquées sans duplication de lignes
+	no check yet	aucune vérification
+	none	aucune
+	NLQ and chat ready	NLQ et chat prêts
+	pick one in Settings	choisissez-en un dans les Paramètres
+	Open database	Ouvrir une base
+	New in-memory	Nouvelle base en mémoire
+	SQL console	Console SQL
+	Schema ERD	Schéma ERD
+	Recent databases	Bases récentes
+	No recent databases yet. Open a file to pin it here.	Aucune base récente. Ouvrez un fichier pour l'épingler ici.
+	At a glance	En un coup d'œil
+	Database	Base de données
+	Alerts waiting	Alertes en attente
+	Watchdog	Surveillance
+	Writes need confirmation. Passwords are never stored. Server targets skip SQLite-only tools and say so.	Les écritures demandent confirmation. Les mots de passe ne sont jamais enregistrés. Les cibles serveur ignorent les outils réservés à SQLite et le signalent.
+	AI Copilot & Workflow Automation Engine	Copilote IA et moteur d'automatisation des flux
+	💬 NL to SQL	💬 NL vers SQL
+	🔍 Fuzzy Dedupe	🔍 Dédoublonnage flou
+	🧪 Synthetic Data	🧪 Données synthétiques
+	🛡️ Schema Advisor	🛡️ Conseiller de schéma
+	📄 Document Ingest	📄 Ingestion de documents
+	Ask a question about the open database in plain language:	Posez une question en langage naturel sur la base ouverte :
+	⚡ Synthesize SQL	⚡ Synthétiser le SQL
+	unknown	inconnu
+	Error: {error}	Erreur : {error}
+	Generated SQL Statement:	Instruction SQL générée :
+	Explanation: {explanation}	Explication : {explanation}
+	Target Table: {table}	Table cible : {table}
+	I have reviewed this statement and want it to change the data	J'ai relu cette instruction et je veux qu'elle modifie les données
+	▶ Execute Generated Query	▶ Exécuter la requête générée
+	Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):	Détecte les enregistrements quasi doublons par similarité de recouvrement de mots (vecteurs de mots hachés, sans modèle de langage) :
+	None	Aucune
+	Column:	Colonne :
+	Similarity Threshold:	Seuil de similarité :
+	sim	sim
+	🔍 Find Duplicates	🔍 Trouver les doublons
+	Evaluated {pairs} pairs • Found {clusters} duplicate clusters	{pairs} paires évaluées • {clusters} groupes de doublons trouvés
+	{pct}% Match	{pct} % de correspondance
+	Record #{id_a} vs #{id_b}	Enregistrement #{id_a} vs #{id_b}
+	A: '{text}'	A : '{text}'
+	B: '{text}'	B : '{text}'
+	Generate realistic, context-aware synthetic rows with valid foreign keys:	Génère des lignes synthétiques réalistes et contextuelles avec des clés étrangères valides :
+	Row Count:	Nombre de lignes :
+	Insert directly into database	Insérer directement dans la base
+	🧪 Generate Rows	🧪 Générer les lignes
+	Generated {count} records (inserted: {inserted})	{count} enregistrements générés (insérés : {inserted})
+	Scan schema for missing indexes, primary keys, and performance bottlenecks:	Analyse le schéma pour trouver index manquants, clés primaires et goulots de performance :
+	🛡️ Scan Schema	🛡️ Analyser le schéma
+	Inspected {tables} tables • Found {issues} optimization recommendations	{tables} tables inspectées • {issues} recommandations d'optimisation trouvées
+	Table '{table}': {issue}	Table '{table}' : {issue}
+	Fix DDL: {ddl}	DDL correctif : {ddl}
+	Ingest unstructured text or notes with automatic section chunking and vector indexing:	Ingère du texte ou des notes non structurés avec découpage automatique en sections et indexation vectorielle :
+	Title:	Titre :
+	Tags (comma separated):	Étiquettes (séparées par des virgules) :
+	📄 Ingest & Chunk	📄 Ingérer et découper
+	Document Content (Markdown):	Contenu du document (Markdown) :
+	Successfully indexed {chunks} chunks into tables: '{table}', '{vector}', '{fts}'	{chunks} segments indexés avec succès dans les tables : '{table}', '{vector}', '{fts}'
+	RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)	Atelier RAG et recherche en processus (BM25 + vecteurs de mots hachés)
+	Search Query:	Requête de recherche :
+	⚡ Search	⚡ Rechercher
+	Retrieved {count} hits (retrieval mode: {mode}):	{count} résultats récupérés (mode de récupération : {mode}) :
+	#{rank}: ID {id}	#{rank} : ID {id}
+	Similarity Score: {score}	Score de similarité : {score}
+	Root:	Racine :
+	Filter:	Filtre :
+	Fields & Joins	Champs et jointures
+	Hide SQL	Masquer le SQL
+	View SQL	Voir le SQL
+	↻ Reload	↻ Recharger
+	↶ Undo ({n})	↶ Annuler ({n})
+	Undo perspective change	Annuler le changement de perspective
+	↷ Redo ({n})	↷ Rétablir ({n})
+	Redo perspective change	Rétablir le changement de perspective
+	Save...	Enregistrer...
+	Density:	Densité :
+	↩ Undo ({n})	↩ Annuler ({n})
+	↪ Redo ({n})	↪ Rétablir ({n})
+	⇲ Reset Widths	⇲ Réinitialiser les largeurs
+	Save Perspective:	Enregistrer la perspective :
+	perspective name...	nom de la perspective...
+	Save	Enregistrer
+	Relations:	Relations :
+	+ Inline: {name}	+ En ligne : {name}
+	Filters:	Filtres :
+	Clear all	Tout effacer
+	× Filter	× Filtre
+	+ Filter	+ Filtre
+	contains	contient
+	is null	est nul
+	is not null	n'est pas nul
+	value...	valeur...
+	Apply	Appliquer
+	Compiled SQLite JSON Aggregation Query:	Requête d'agrégation JSON SQLite compilée :
+	• Execution Latency: {lat}ms	• Latence d'exécution : {lat} ms
+	Next ›	Suivant ›
+	Page {page}	Page {page}
+	‹ Prev	‹ Préc.
+	Rows:	Lignes :
+	Sprout {name} (1:N)	Déployer {name} (1:N)
+	Sprout {name} (N:1)	Déployer {name} (N:1)
+	Inline {name} (N:1)	Incorporer {name} (N:1)
+	{n} INLINED	{n} INCORPORÉES
+	∑ ROLLUPS	∑ AGRÉGATS
+	fx FORMULAS	fx FORMULES
+	Toggle Sort	Basculer le tri
+	Hide Column	Masquer la colonne
+	Reset Width	Réinitialiser la largeur
+	⇄ Reordering Column:	⇄ Réorganisation de la colonne :
+	Filter: {col} IS NULL	Filtre : {col} IS NULL
+	Filter: {col} IS NOT NULL	Filtre : {col} IS NOT NULL
+	Filter: {col} = {value}	Filtre : {col} = {value}
+	Filter: {col} != {value}	Filtre : {col} != {value}
+	Copy Value	Copier la valeur
+	Edit Cell	Modifier la cellule
+	(empty)	(vide)
+	Canvas Error: {error}	Erreur du canevas : {error}
+	Unknown	Inconnu
+	Select a table from the left navigation rail to initialize the Relational Canvas.	Sélectionnez une table dans le rail de navigation de gauche pour initialiser le canevas relationnel.
+	Root Table Columns	Colonnes de la table racine
+	Show All	Tout afficher
+	Hide All	Tout masquer
+	Nested Relation Columns	Colonnes des relations imbriquées
+	Add Inline Rollup Metric:	Ajouter un agrégat en ligne :
+	Target Col:	Col. cible :
+	Func:	Fonction :
+	Alias:	Alias :
+	+ Add Rollup	+ Ajouter l'agrégat
+	Add Calculated Formula Column (fx):	Ajouter une colonne calculée (fx) :
+	Expr:	Expr. :
+	e.g. freight * 1.15	ex. freight * 1.15
+	+ Add Formula	+ Ajouter la formule
+	Close Palette	Fermer la palette
+	{new_alerts} new, {total} waiting	{new_alerts} nouvelles, {total} en attente
+	Table: {table}	Table : {table}
+	✨ Open in Relational Canvas	✨ Ouvrir dans le canevas relationnel
+	Search filter:	Filtre de recherche :
+	⟳ Reload	⟳ Recharger
+	Showing {shown} of {total} rows	{shown} lignes affichées sur {total}
+	Select a table from the left navigation rail or click Seed above to populate data.	Sélectionnez une table dans le rail de navigation de gauche ou cliquez sur Seed ci-dessus pour charger des données.
+	SQL & Natural Language Query Console	Console SQL et requêtes en langage naturel
+	🤖 Ask in plain language:	🤖 Demandez en langage naturel :
+	⚡ Translate to SQL	⚡ Traduire en SQL
+	Target: {table}	Cible : {table}
+	▶ Run Query (Ctrl+Enter)	▶ Exécuter la requête (Ctrl+Entrée)
+	Templates:	Modèles :
+	Query Error: {error}	Erreur de requête : {error}
+	Database Schema Inspector & Visual ERD	Inspecteur de schéma et ERD visuel
+	🛡️ Run Index Advisor	🛡️ Lancer le conseiller d'index
+	Data Profiler & Quality Metrics: {table}	Profilage des données et qualité : {table}
+	⟳ Re-profile	⟳ Reprofiler
+	Total Records: {rows} • Table: {table}	Total des enregistrements : {rows} • Table : {table}
+	Column	Colonne
+	Type	Type
+	Nulls	Nuls
+	Distinct Values	Valeurs distinctes
+	Min Bound	Borne min.
+	Max Bound	Borne max.
+	Database Health Inspector, Integrity Doctor & Repair Suite	Inspecteur de santé de la base, docteur d'intégrité et suite de réparation
+	🩺 Run Full Diagnostic Scan	🩺 Lancer l'analyse diagnostique complète
+	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	CRITIQUE : corruption de pages B-Tree ou pointeurs de cellule invalides détectés ! Réindexation ou récupération immédiate requise.
+	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	DÉGRADÉ : incohérence relationnelle détectée. Des lignes filles orphelines violent les contraintes de clé étrangère.
+	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	SAIN : toutes les pages B-Tree, tous les index et contraintes de clé étrangère SQLite sont vérifiés cohérents à 100 %.
+	{icon} Database Status:	{icon} État de la base :
+	B-Tree Integrity: {result}	Intégrité B-Tree : {result}
+	PASS (ok)	RÉUSSI (ok)
+	FAIL	ÉCHEC
+	Foreign Key Violations: {count} orphans	Violations de clé étrangère : {count} orphelines
+	Inspected Tables: {count}	Tables inspectées : {count}
+	Detected Anomalies & Inconsistencies:	Anomalies et incohérences détectées :
+	• [B-Tree Corruption] {error}	• [Corruption B-Tree] {error}
+	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [Orphelin de clé étrangère] Table '{table}' rowid {rowid} -> ligne inexistante dans '{target}' (contrainte fkid {fkid})
+	Automated Repair & Salvage Center	Centre de réparation et de récupération automatisées
+	⚡ Auto-Repair Sequence	⚡ Séquence de réparation auto
+	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	Exécute Reindex + purge des orphelins FK + défragmentation Vacuum en séquence sûre.
+	🔧 Execute Auto-Repair	🔧 Lancer la réparation auto
+	🔨 Rebuild B-Tree Indexes	🔨 Reconstruire les index B-Tree
+	Rebuilds all database indexes from table data without modifying rows.	Reconstruit tous les index de la base à partir des données des tables sans modifier les lignes.
+	🔨 Execute REINDEX	🔨 Exécuter REINDEX
+	🧹 Purge Orphaned FK Rows	🧹 Purger les lignes FK orphelines
+	Deletes orphaned child records that violate foreign key integrity.	Supprime les enregistrements enfants orphelins qui violent l'intégrité des clés étrangères.
+	🧹 Purge FK Orphans	🧹 Purger les orphelins FK
+	🛡️ Salvage & Clean Clone	🛡️ Récupérer et cloner proprement
+	Recovers surviving schemas and rows row-by-row into a brand new clean file.	Récupère les schémas et lignes survivants ligne par ligne dans un nouveau fichier propre.
+	Path:	Chemin :
+	🛡️ Salvage to Clean Clone	🛡️ Récupérer vers un clone propre
+	Last Repair Execution Log:	Dernier journal d'exécution de réparation :
+	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	Cliquez sur « Lancer l'analyse diagnostique complète » ci-dessus pour inspecter les pages B-tree et l'intégrité relationnelle de la base.
+	🏗️ Turnkey Domain Database Constructor	🏗️ Constructeur de base de domaine clé en main
+	⟳ Refresh Blueprints	⟳ Actualiser les modèles
+	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	Construisez instantanément des schémas relationnels éprouvés pour les organisations courantes, avec clés étrangères, index multicolonnes, recherche plein texte (FTS5), vecteurs d'embedding et jeux de départ réalistes.
+	🏢 Small Business	🏢 Petite entreprise
+	Commerce & Trade	Commerce et négoce
+	Customers, Products, Invoices, Items, Payments + FTS5	Clients, Produits, Factures, Lignes, Paiements + FTS5
+	🏆 Club & Society	🏆 Club et association
+	Community & Sports	Communauté et sport
+	Tiers, Members, Teams, Dues, Events + FTS5	Niveaux, Membres, Équipes, Cotisations, Événements + FTS5
+	🩺 Medical Clinic	🩺 Cabinet médical
+	Healthcare & Practice	Santé et pratique
+	Practitioners, Patients, Appointments, Notes, Vectors	Praticiens, Patients, Rendez-vous, Notes, Vecteurs
+	🎨 Creative Studio	🎨 Studio créatif
+	Production & Media	Production et médias
+	Clients, Projects, Deliverables, Time Logs + FTS5	Clients, Projets, Livrables, Journaux de temps + FTS5
+	🏡 Real Estate	🏡 Immobilier
+	Property & Leasing	Biens et location
+	Properties, Units, Tenants, Leases, Tickets + FTS5	Biens, Logements, Locataires, Baux, Tickets + FTS5
+	● ACTIVE: {name}	● ACTIF : {name}
+	Selected	Sélectionné
+	Choose	Choisir
+	🔧 Field Service	🔧 Service sur site
+	Contractors & Trades	Entrepreneurs et corps de métier
+	Accounts, Technicians, Work Orders, Parts, Invoices	Comptes, Techniciens, Ordres de travail, Pièces, Factures
+	🍽️ Restaurant Dining	🍽️ Restaurant
+	Hospitality & Tables	Hôtellerie et tables
+	Sections, Tables, Guests, Reservations, Allergies	Salles, Tables, Clients, Réservations, Allergies
+	⚖️ Legal Practice	⚖️ Cabinet juridique
+	Law & Case Docket	Droit et registre des affaires
+	Clients, Matters, Filings, Deadlines, Time Logs	Clients, Dossiers, Actes, Échéances, Journaux de temps
+	🚗 Auto Garage	🚗 Garage automobile
+	Workshop & Fleet	Atelier et flotte
+	Owners, Vehicles, Job Cards, Parts, MOT Tests	Propriétaires, Véhicules, Fiches de travaux, Pièces, Contrôles techniques
+	🎓 Academy & School	🎓 Académie et école
+	Education & Tutoring	Éducation et tutorat
+	Instructors, Students, Courses, Cohorts, Roll Call	Instructeurs, Élèves, Cours, Cohortes, Appel
+	Configuration Options:	Options de configuration :
+	Seed Realistic Starter Records	Charger des enregistrements de départ réalistes
+	Enable FTS5 Full-Text & Vector Search Tables	Activer les tables de recherche plein texte FTS5 et vectorielle
+	🚀 Construct Blueprint Now	🚀 Construire le modèle maintenant
+	✔ SUCCESS:	✔ SUCCÈS :
+	Constructed Blueprint '{name}' ({id})	Modèle '{name}' ({id}) construit
+	• Tables Created: {count}	• Tables créées : {count}
+	• Indexes Created: {count}	• Index créés : {count}
+	• Starter Records Seeded: {count}	• Enregistrements de départ chargés : {count}
+	Tables: {names}	Tables : {names}
+	✖ Construction Error: {error}	✖ Erreur de construction : {error}
+	Select a domain archetype above and click 'Construct Blueprint Now' to create the schema and starter records.	Sélectionnez un archétype de domaine ci-dessus et cliquez sur « Construire le modèle maintenant » pour créer le schéma et les enregistrements de départ.
+	Cross-Craft Multi-App Data Merge	Fusion de données multi-applications inter-Crafts
+	Target Application:	Application cible :
+	🚀 Generate Merge Payload	🚀 Générer la charge de fusion
+	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 Surveillance des opérations CTO et bus d'alertes d'anomalies
+	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	Surveillance proactive 24h/24 et 7j/7 de la saturation disque, de l'activité des tables au repos, des orphelins de clés étrangères et de la corruption structurelle.
+	🔍 Run Watchdog Scan Now	🔍 Lancer l'analyse de surveillance
+	⟳ Refresh Feed	⟳ Actualiser le flux
+	Unacknowledged only	Non acquittées seulement
+	Severity:	Gravité :
+	All	Toutes
+	Warning+	Avertissement+
+	Critical+	Critique+
+	💽 Storage & WAL Health	💽 Stockage et santé WAL
+	DB Size: {size} MB	Taille de la base : {size} Mo
+	WAL Size: {size} KB	Taille WAL : {size} Ko
+	In-Memory / Default	En mémoire / par défaut
+	Click 'Run Watchdog Scan' to measure disk	Cliquez sur « Lancer l'analyse de surveillance » pour mesurer le disque
+	⚡ Quiescent Table Churn	⚡ Activité des tables au repos
+	Monitored: employees, roles, config	Surveillées : employees, roles, config
+	Threshold: ≤10 mut/min	Seuil : ≤10 mut/min
+	All static tables quiescent (0 mut/min)	Toutes les tables statiques au repos (0 mut/min)
+	{table}: {rate} mut/min	{table} : {rate} mut/min
+	No churn recorded	Aucune activité enregistrée
+	Sliding 60-second window active	Fenêtre glissante de 60 secondes active
+	🛡️ System & Integrity Health	🛡️ Santé du système et de l'intégrité
+	✓ Zero Active Anomalies	✓ Aucune anomalie active
+	🚨 {count} Unacknowledged Alerts	🚨 {count} alertes non acquittées
+	Watchdog Status: {status}	État de la surveillance : {status}
+	Awaiting initial manual scan	En attente de la première analyse manuelle
+	NOTIFICATION FEED & REMEDIATION PIPELINE	FLUX DE NOTIFICATIONS ET PIPELINE DE REMÉDIATION
+	Nominal Operating State:	État de fonctionnement nominal :
+	No active operational alerts or threshold violations detected.	Aucune alerte opérationnelle active ni dépassement de seuil détecté.
+	💥 DISASTER	💥 SINISTRE
+	🚨 CRITICAL	🚨 CRITIQUE
+	⚠️ WARNING	⚠️ AVERTISSEMENT
+	ℹ️ INFO	ℹ️ INFO
+	✓ Acknowledged	✓ Acquittée
+	✓ Acknowledge	✓ Acquitter
+	Source Entity:	Entité source :
+	View Anomaly Metrics	Voir les métriques d'anomalie
+	Suggested Remediation:	Remédiation suggérée :
+	🧹 Run VACUUM Now	🧹 Exécuter VACUUM maintenant
+	🩺 Jump to Doctor & Auto-Repair	🩺 Aller au diagnostic et à la réparation auto
+	📋 Open Table Viewer	📋 Ouvrir la visionneuse de tables
+	Vacuum executed successfully from notification remediation action	VACUUM exécuté avec succès depuis l'action de remédiation de la notification
+	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version} initialisé sur le port {port} [Prêt]
+	Warning: control port still on previous database ({error})	Attention : le port de contrôle est toujours sur la base précédente ({error})
+	Could not open {path}: {error}	Impossible d'ouvrir {path} : {error}
+	Opened {path} ({count} tables)	{path} ouvert ({count} tables)
+	Could not create {path}: {error}	Impossible de créer {path} : {error}
+	Created database {path}	Base créée : {path}
+	Could not create in-memory database: {error}	Impossible de créer la base en mémoire : {error}
+	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	Nouvelle base en mémoire vide (pas sur disque ; utilisez Fichier > Enregistrer une copie sous... pour la conserver)
+	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	Connecté à {label} (Dolt {version}) : historique des versions disponible via dolt_log / dolt_diff. {count} tables
+	Connected to {label}. {count} tables	Connecté à {label}. {count} tables
+	Connect to PostgreSQL / Doltgres	Se connecter à PostgreSQL / Doltgres
+	Host	Hôte
+	Port	Port
+	User	Utilisateur
+	Password	Mot de passe
+	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	TCP simple (sans TLS) : à utiliser sur localhost ou un réseau de confiance. Le mot de passe n'est enregistré nulle part.
+	Connect	Se connecter
+	{path} already exists; VACUUM INTO will not overwrite a file	{path} existe déjà ; VACUUM INTO n'écrasera pas un fichier
+	Saved a copy to {path}	Copie enregistrée dans {path}
+	Save copy failed: {error}	Échec de l'enregistrement de la copie : {error}
+	unknown error	erreur inconnue
+	Save Copy of Database As	Enregistrer une copie de la base sous
+	DatabaseCraft database	Base DatabaseCraft
+	SQLite database	Base SQLite
+	Open SQLite Database	Ouvrir une base SQLite
+	All files	Tous les fichiers
+	New Database File	Nouveau fichier de base
+	Query executed in {ms} ms: {rows} rows returned	Requête exécutée en {ms} ms : {rows} lignes retournées
+	SQL error: {error}	Erreur SQL : {error}
+	Still translating the previous question...	Traduction de la question précédente en cours...
+	Translating question to SQL...	Traduction de la question en SQL...
+	Translation worker stopped without an answer	Le processus de traduction s'est arrêté sans réponse
+	read-only	lecture seule
+	WRITES DATA	ÉCRIT DES DONNÉES
+	SQL from local model {model} ({effect}, compiled by SQLite, not run yet). Review, then Run.	SQL du modèle local {model} ({effect}, compilé par SQLite, pas encore exécuté). Relisez, puis exécutez.
+	SQL from keyword matcher ({effect}); no model used: {reason}	SQL du moteur de mots-clés ({effect}) ; aucun modèle utilisé : {reason}
+	SQL from keyword matcher ({effect})	SQL du moteur de mots-clés ({effect})
+	NLQ error: {error}	Erreur NLQ : {error}
+	Local model only	Modèle local uniquement
+	Keyword matcher	Moteur de mots-clés
+	Auto (model, else keywords)	Auto (modèle, sinon mots-clés)
+	Local model: Ollama on this machine (DATABASECRAFT_OLLAMA_URL, DATABASECRAFT_NLQ_MODEL). Cloud models are never auto-picked.	Modèle local : Ollama sur cette machine (DATABASECRAFT_OLLAMA_URL, DATABASECRAFT_NLQ_MODEL). Les modèles cloud ne sont jamais choisis automatiquement.
+	thinking... {secs}s	réflexion... {secs} s
+	Engine: local model {model} - SQL compiled by SQLite, not executed	Moteur : modèle local {model} - SQL compilé par SQLite, non exécuté
+	Engine: keyword matcher (rough match strength {pct}%)	Moteur : moteur de mots-clés (force de correspondance approximative {pct} %)
+	No model used: {reason}	Aucun modèle utilisé : {reason}
+	This statement changes data. Review it before running.	Cette instruction modifie des données. Relisez-la avant de l'exécuter.
+	No table selected for deduplication	Aucune table sélectionnée pour le dédoublonnage
+	Duplicate scan complete (word-overlap similarity)	Analyse des doublons terminée (similarité de recouvrement de mots)
+	Schema and Index Advisor scan complete	Analyse du conseiller de schéma et d'index terminée
+	No table selected for synthetic rows	Aucune table sélectionnée pour les lignes synthétiques
+	Generated and inserted {count} synthetic rows into '{table}'	{count} lignes synthétiques générées et insérées dans '{table}'
+	Generated preview of {count} synthetic rows for '{table}'	Aperçu de {count} lignes synthétiques généré pour '{table}'
+	Document chunked and ingested into relational, vector, and FTS tables	Document découpé et ingéré dans les tables relationnelle, vectorielle et FTS
+	No table selected for profiling	Aucune table sélectionnée pour le profilage
+	Table profiling metrics computed	Métriques de profilage de la table calculées
+	Integrity check finished: [{status}]	Contrôle d'intégrité terminé : [{status}]
+	Constructed turnkey domain database blueprint '{blueprint}'	Modèle de base de domaine clé en main '{blueprint}' construit
+	Cell updated successfully	Cellule mise à jour
+	Cell update failed: {error}	Échec de la mise à jour de la cellule : {error}
+	Undid last cell edit	Dernière modification de cellule annulée
+	Redid cell edit	Modification de cellule rétablie
+	Undid perspective change	Changement de perspective annulé
+	Redid perspective change	Changement de perspective rétabli
+	Saved perspective '{name}'	Perspective '{name}' enregistrée
+	Loaded perspective '{name}'	Perspective '{name}' chargée
+	Deleted perspective '{name}'	Perspective '{name}' supprimée
+	Provide both file path and target table name.	Indiquez le chemin du fichier et le nom de la table cible.
+	Failed to read file: {error}	Échec de la lecture du fichier : {error}
+	Imported {count} rows into '{table}'.	{count} lignes importées dans '{table}'.
+	Imported {count} rows into '{table}'	{count} lignes importées dans '{table}'
+	Import error: {error}	Erreur d'importation : {error}
+	No table selected for export	Aucune table sélectionnée pour l'export
+	Export generated for {target}	Export généré pour {target}
+	Watchdog scan complete in {ms} ms: {emitted} notifications emitted (Health: {health})	Analyse de surveillance terminée en {ms} ms : {emitted} notifications émises (santé : {health})
+	Acknowledged notification {id}	Notification {id} acquittée
+	Perspective	Perspective
+	Delete saved perspective '{name}'	Supprimer la perspective enregistrée '{name}'
+	Open SQL & NLQ Console	Ouvrir la console SQL et NLQ
+	DATA SOURCES ({count})	SOURCES DE DONNÉES ({count})
+	Refresh tables	Actualiser les tables
+	Filter tables...	Filtrer les tables...
+	Import CSV / JSON Dataset	Importer un jeu de données CSV / JSON
+	Import a local .csv or .json (array of objects) file into a new SQLite table:	Importe un fichier .csv ou .json local (tableau d'objets) dans une nouvelle table SQLite :
+	File Path:	Chemin du fichier :
+	Table Name:	Nom de la table :
+	Import	Importer
+@plural	Perspective: {n} record|Perspective: {n} records	Perspective : {n} enregistrement|Perspective : {n} enregistrements
+@plural	• {n} sprouted subquery|• {n} sprouted subqueries	• {n} sous-requête déployée|• {n} sous-requêtes déployées
+@plural	• {n} rollup|• {n} rollups	• {n} agrégat|• {n} agrégats
+@plural	• {n} column|• {n} columns	• {n} colonne|• {n} colonnes
+@plural	Result: {n} row|Result: {n} rows	Résultat : {n} ligne|Résultat : {n} lignes
+@plural	({n} col)|({n} cols)	({n} col.)|({n} col.)

@@ -94,3 +94,410 @@
 	last query {ms} ms	마지막 쿼리 {ms} ms
 	none selected	선택 안 됨
 @plural	{n} table|{n} tables	테이블 {n}개
+# Views and chat dock (added 2026-12-20).
+	No model selected. Open Settings (Ctrl+,), refresh the model list and pick a local model.	선택한 모델이 없습니다. 설정(Ctrl+,)을 열고 모델 목록을 새로 고친 뒤 로컬 모델을 선택하세요.
+	Chat failed: {cause}	채팅 실패: {cause}
+	Chat worker stopped without an answer.	채팅 작업자가 답변 없이 중지되었습니다.
+	Cancelled.	취소되었습니다.
+	no model - open Settings	모델 없음 - 설정 열기
+	LLM settings (also Ctrl+,)	LLM 설정 (Ctrl+, 도 가능)
+	Close	닫기
+	View prompt	프롬프트 보기
+	Clear	지우기
+	What the model sees (last send):	모델이 보는 내용 (마지막 전송):
+	Nothing sent yet.	아직 전송한 내용이 없습니다.
+	{part}: ~{size} bytes	{part}: ~{size} 바이트
+	Ask about this database. Answers come from a local Ollama model reading the skill and the live status. Nothing here changes data.	이 데이터베이스에 대해 질문하세요. 답변은 스킬과 실시간 상태를 읽는 로컬 Ollama 모델이 만듭니다. 여기서는 데이터가 변경되지 않습니다.
+	{role}:	{role}:
+	user	사용자
+	assistant	어시스턴트
+	error	오류
+	Thinking on this machine...	이 컴퓨터에서 생각하는 중...
+	Cancel	취소
+	Send	보내기
+	Ask about this database (Enter sends, Shift+Enter newline)	이 데이터베이스에 대해 질문 (Enter로 전송, Shift+Enter로 줄 바꿈)
+	{db} on {engine}	{engine}의 {db}
+	Tables	테이블
+	Open the Table Grid	테이블 그리드 열기
+	Open the Relational Canvas	관계형 캔버스 열기
+	Watchdog alerts	감시 경고
+	Open Alerts and Watchdog	경고 및 감시 열기
+	Local model	로컬 모델
+	Open the NLQ console	NLQ 콘솔 열기
+	no perspective open	열린 관점 없음
+	open	열림
+	idle	대기 중
+	nested views without row duplication	행 중복 없는 중첩 보기
+	no check yet	아직 검사 안 함
+	none	없음
+	NLQ and chat ready	NLQ 및 채팅 준비됨
+	pick one in Settings	설정에서 선택하세요
+	Open database	데이터베이스 열기
+	New in-memory	새 메모리 DB
+	SQL console	SQL 콘솔
+	Schema ERD	스키마 ERD
+	Recent databases	최근 데이터베이스
+	No recent databases yet. Open a file to pin it here.	최근 데이터베이스가 아직 없습니다. 파일을 열면 여기에 고정됩니다.
+	At a glance	한눈에 보기
+	Database	데이터베이스
+	Alerts waiting	대기 중인 경고
+	Watchdog	감시
+	Writes need confirmation. Passwords are never stored. Server targets skip SQLite-only tools and say so.	쓰기 작업은 확인이 필요합니다. 비밀번호는 저장되지 않습니다. 서버 대상은 SQLite 전용 도구를 건너뛰고 그 사실을 알려 줍니다.
+	AI Copilot & Workflow Automation Engine	AI 코파일럿 및 워크플로 자동화 엔진
+	💬 NL to SQL	💬 자연어를 SQL로
+	🔍 Fuzzy Dedupe	🔍 유사 중복 제거
+	🧪 Synthetic Data	🧪 합성 데이터
+	🛡️ Schema Advisor	🛡️ 스키마 도우미
+	📄 Document Ingest	📄 문서 수집
+	Ask a question about the open database in plain language:	열려 있는 데이터베이스에 대해 일상 언어로 질문하세요:
+	⚡ Synthesize SQL	⚡ SQL 생성
+	unknown	알 수 없음
+	Error: {error}	오류: {error}
+	Generated SQL Statement:	생성된 SQL 문:
+	Explanation: {explanation}	설명: {explanation}
+	Target Table: {table}	대상 테이블: {table}
+	I have reviewed this statement and want it to change the data	이 문을 검토했으며 데이터를 변경하려고 합니다
+	▶ Execute Generated Query	▶ 생성된 쿼리 실행
+	Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):	단어 중복 유사도(해시된 단어 벡터, 언어 모델 없음)로 거의 같은 레코드를 찾습니다:
+	None	없음
+	Column:	열:
+	Similarity Threshold:	유사도 임계값:
+	sim	유사도
+	🔍 Find Duplicates	🔍 중복 찾기
+	Evaluated {pairs} pairs • Found {clusters} duplicate clusters	{pairs}개 쌍 평가 • 중복 클러스터 {clusters}개 발견
+	{pct}% Match	{pct}% 일치
+	Record #{id_a} vs #{id_b}	레코드 #{id_a} 대 #{id_b}
+	A: '{text}'	A: '{text}'
+	B: '{text}'	B: '{text}'
+	Generate realistic, context-aware synthetic rows with valid foreign keys:	유효한 외래 키를 갖춘 현실적이고 맥락에 맞는 합성 행을 생성합니다:
+	Row Count:	행 수:
+	Insert directly into database	데이터베이스에 바로 삽입
+	🧪 Generate Rows	🧪 행 생성
+	Generated {count} records (inserted: {inserted})	레코드 {count}개 생성 (삽입됨: {inserted})
+	Scan schema for missing indexes, primary keys, and performance bottlenecks:	누락된 인덱스, 기본 키, 성능 병목을 찾아 스키마를 검사합니다:
+	🛡️ Scan Schema	🛡️ 스키마 검사
+	Inspected {tables} tables • Found {issues} optimization recommendations	테이블 {tables}개 검사 • 최적화 권장 사항 {issues}개 발견
+	Table '{table}': {issue}	테이블 '{table}': {issue}
+	Fix DDL: {ddl}	수정 DDL: {ddl}
+	Ingest unstructured text or notes with automatic section chunking and vector indexing:	비정형 텍스트나 메모를 자동 섹션 분할과 벡터 인덱싱으로 수집합니다:
+	Title:	제목:
+	Tags (comma separated):	태그 (쉼표로 구분):
+	📄 Ingest & Chunk	📄 수집 및 분할
+	Document Content (Markdown):	문서 내용 (Markdown):
+	Successfully indexed {chunks} chunks into tables: '{table}', '{vector}', '{fts}'	청크 {chunks}개를 테이블 '{table}', '{vector}', '{fts}'에 인덱싱했습니다
+	RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)	RAG 및 프로세스 내 검색 작업대 (BM25 + 해시된 단어 벡터)
+	Search Query:	검색 쿼리:
+	⚡ Search	⚡ 검색
+	Retrieved {count} hits (retrieval mode: {mode}):	{count}개 결과를 찾았습니다 (검색 모드: {mode}):
+	#{rank}: ID {id}	#{rank}: ID {id}
+	Similarity Score: {score}	유사도 점수: {score}
+	Root:	루트:
+	Filter:	필터:
+	Fields & Joins	필드 및 조인
+	Hide SQL	SQL 숨기기
+	View SQL	SQL 보기
+	↻ Reload	↻ 다시 불러오기
+	↶ Undo ({n})	↶ 실행 취소 ({n})
+	Undo perspective change	관점 변경 실행 취소
+	↷ Redo ({n})	↷ 다시 실행 ({n})
+	Redo perspective change	관점 변경 다시 실행
+	Save...	저장...
+	Density:	밀도:
+	↩ Undo ({n})	↩ 실행 취소 ({n})
+	↪ Redo ({n})	↪ 다시 실행 ({n})
+	⇲ Reset Widths	⇲ 너비 재설정
+	Save Perspective:	관점 저장:
+	perspective name...	관점 이름...
+	Save	저장
+	Relations:	관계:
+	+ Inline: {name}	+ 인라인: {name}
+	Filters:	필터:
+	Clear all	모두 지우기
+	× Filter	× 필터
+	+ Filter	+ 필터
+	contains	포함
+	is null	NULL임
+	is not null	NULL 아님
+	value...	값...
+	Apply	적용
+	Compiled SQLite JSON Aggregation Query:	변환된 SQLite JSON 집계 쿼리:
+	• Execution Latency: {lat}ms	• 실행 지연 시간: {lat}ms
+	Next ›	다음 ›
+	Page {page}	{page} 페이지
+	‹ Prev	‹ 이전
+	Rows:	행:
+	Sprout {name} (1:N)	{name} 펼치기 (1:N)
+	Sprout {name} (N:1)	{name} 펼치기 (N:1)
+	Inline {name} (N:1)	{name} 인라인 (N:1)
+	{n} INLINED	{n} 인라인됨
+	∑ ROLLUPS	∑ 집계
+	fx FORMULAS	fx 수식
+	Toggle Sort	정렬 전환
+	Hide Column	열 숨기기
+	Reset Width	너비 재설정
+	⇄ Reordering Column:	⇄ 열 순서 변경 중:
+	Filter: {col} IS NULL	필터: {col} IS NULL
+	Filter: {col} IS NOT NULL	필터: {col} IS NOT NULL
+	Filter: {col} = {value}	필터: {col} = {value}
+	Filter: {col} != {value}	필터: {col} != {value}
+	Copy Value	값 복사
+	Edit Cell	셀 편집
+	(empty)	(비어 있음)
+	Canvas Error: {error}	캔버스 오류: {error}
+	Unknown	알 수 없음
+	Select a table from the left navigation rail to initialize the Relational Canvas.	왼쪽 탐색 막대에서 테이블을 선택하면 관계형 캔버스가 초기화됩니다.
+	Root Table Columns	루트 테이블 열
+	Show All	모두 표시
+	Hide All	모두 숨기기
+	Nested Relation Columns	중첩 관계 열
+	Add Inline Rollup Metric:	인라인 집계 지표 추가:
+	Target Col:	대상 열:
+	Func:	함수:
+	Alias:	별칭:
+	+ Add Rollup	+ 집계 추가
+	Add Calculated Formula Column (fx):	계산 수식 열 추가 (fx):
+	Expr:	식:
+	e.g. freight * 1.15	예: freight * 1.15
+	+ Add Formula	+ 수식 추가
+	Close Palette	팔레트 닫기
+	{new_alerts} new, {total} waiting	새 경고 {new_alerts}개, 대기 {total}개
+	Table: {table}	테이블: {table}
+	✨ Open in Relational Canvas	✨ 관계형 캔버스에서 열기
+	Search filter:	검색 필터:
+	⟳ Reload	⟳ 다시 불러오기
+	Showing {shown} of {total} rows	전체 {total}행 중 {shown}행 표시
+	Select a table from the left navigation rail or click Seed above to populate data.	왼쪽 탐색 막대에서 테이블을 선택하거나 위의 Seed를 눌러 데이터를 채우세요.
+	SQL & Natural Language Query Console	SQL 및 자연어 쿼리 콘솔
+	🤖 Ask in plain language:	🤖 일상 언어로 질문:
+	⚡ Translate to SQL	⚡ SQL로 변환
+	Target: {table}	대상: {table}
+	▶ Run Query (Ctrl+Enter)	▶ 쿼리 실행 (Ctrl+Enter)
+	Templates:	템플릿:
+	Query Error: {error}	쿼리 오류: {error}
+	Database Schema Inspector & Visual ERD	데이터베이스 스키마 검사기 및 시각적 ERD
+	🛡️ Run Index Advisor	🛡️ 인덱스 도우미 실행
+	Data Profiler & Quality Metrics: {table}	데이터 프로파일러 및 품질 지표: {table}
+	⟳ Re-profile	⟳ 다시 프로파일링
+	Total Records: {rows} • Table: {table}	전체 레코드: {rows} • 테이블: {table}
+	Column	열
+	Type	형식
+	Nulls	NULL 수
+	Distinct Values	고유 값
+	Min Bound	최솟값
+	Max Bound	최댓값
+	Database Health Inspector, Integrity Doctor & Repair Suite	데이터베이스 상태 검사기, 무결성 진단 및 복구 도구
+	🩺 Run Full Diagnostic Scan	🩺 전체 진단 검사 실행
+	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	치명적: B-Tree 페이지 손상 또는 잘못된 셀 포인터가 감지되었습니다! 즉시 인덱스 재생성 또는 복구가 필요합니다.
+	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	저하됨: 관계 불일치가 감지되었습니다. 고아 자식 행이 외래 키 제약 조건을 위반합니다.
+	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	정상: 모든 SQLite B-Tree 페이지, 인덱스, 외래 키 제약 조건이 100% 일치함을 확인했습니다.
+	{icon} Database Status:	{icon} 데이터베이스 상태:
+	B-Tree Integrity: {result}	B-Tree 무결성: {result}
+	PASS (ok)	통과 (ok)
+	FAIL	실패
+	Foreign Key Violations: {count} orphans	외래 키 위반: 고아 {count}개
+	Inspected Tables: {count}	검사한 테이블: {count}
+	Detected Anomalies & Inconsistencies:	감지된 이상 및 불일치:
+	• [B-Tree Corruption] {error}	• [B-Tree 손상] {error}
+	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [FK 고아 위반] 테이블 '{table}'의 rowid {rowid} -> '{target}'에 없는 행 (제약 조건 fkid {fkid})
+	Automated Repair & Salvage Center	자동 복구 및 구조 센터
+	⚡ Auto-Repair Sequence	⚡ 자동 복구 순서
+	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	인덱스 재생성, FK 고아 삭제, Vacuum 조각 모음을 안전한 순서로 실행합니다.
+	🔧 Execute Auto-Repair	🔧 자동 복구 실행
+	🔨 Rebuild B-Tree Indexes	🔨 B-Tree 인덱스 재구성
+	Rebuilds all database indexes from table data without modifying rows.	행을 수정하지 않고 테이블 데이터로 모든 데이터베이스 인덱스를 다시 만듭니다.
+	🔨 Execute REINDEX	🔨 REINDEX 실행
+	🧹 Purge Orphaned FK Rows	🧹 고아 FK 행 삭제
+	Deletes orphaned child records that violate foreign key integrity.	외래 키 무결성을 위반하는 고아 자식 레코드를 삭제합니다.
+	🧹 Purge FK Orphans	🧹 FK 고아 삭제
+	🛡️ Salvage & Clean Clone	🛡️ 구조 및 정리된 복제본
+	Recovers surviving schemas and rows row-by-row into a brand new clean file.	남아 있는 스키마와 행을 한 행씩 복구해 완전히 새로운 깨끗한 파일에 담습니다.
+	Path:	경로:
+	🛡️ Salvage to Clean Clone	🛡️ 정리된 복제본으로 구조
+	Last Repair Execution Log:	마지막 복구 실행 로그:
+	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	위의 '전체 진단 검사 실행'을 눌러 데이터베이스 B-tree 페이지와 관계 무결성을 검사하세요.
+	🏗️ Turnkey Domain Database Constructor	🏗️ 턴키 도메인 데이터베이스 생성기
+	⟳ Refresh Blueprints	⟳ 청사진 새로 고침
+	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	외래 키, 다중 열 인덱스, 전체 텍스트 검색(FTS5), 벡터 임베딩, 현실적인 시작 데이터를 갖춘, 검증된 관계형 스키마를 일반적인 조직 유형별로 즉시 만듭니다.
+	🏢 Small Business	🏢 소규모 사업체
+	Commerce & Trade	상거래 및 무역
+	Customers, Products, Invoices, Items, Payments + FTS5	고객, 제품, 청구서, 항목, 결제 + FTS5
+	🏆 Club & Society	🏆 클럽 및 협회
+	Community & Sports	커뮤니티 및 스포츠
+	Tiers, Members, Teams, Dues, Events + FTS5	등급, 회원, 팀, 회비, 이벤트 + FTS5
+	🩺 Medical Clinic	🩺 의원
+	Healthcare & Practice	의료 및 진료
+	Practitioners, Patients, Appointments, Notes, Vectors	의료진, 환자, 예약, 메모, 벡터
+	🎨 Creative Studio	🎨 크리에이티브 스튜디오
+	Production & Media	제작 및 미디어
+	Clients, Projects, Deliverables, Time Logs + FTS5	고객, 프로젝트, 납품물, 시간 기록 + FTS5
+	🏡 Real Estate	🏡 부동산
+	Property & Leasing	자산 및 임대
+	Properties, Units, Tenants, Leases, Tickets + FTS5	부동산, 호실, 임차인, 임대 계약, 티켓 + FTS5
+	● ACTIVE: {name}	● 활성: {name}
+	Selected	선택됨
+	Choose	선택
+	🔧 Field Service	🔧 현장 서비스
+	Contractors & Trades	시공업체 및 기술직
+	Accounts, Technicians, Work Orders, Parts, Invoices	계정, 기술자, 작업 지시, 부품, 청구서
+	🍽️ Restaurant Dining	🍽️ 레스토랑 식사
+	Hospitality & Tables	접객 및 테이블
+	Sections, Tables, Guests, Reservations, Allergies	구역, 테이블, 손님, 예약, 알레르기
+	⚖️ Legal Practice	⚖️ 법률 사무소
+	Law & Case Docket	법률 및 사건 목록
+	Clients, Matters, Filings, Deadlines, Time Logs	의뢰인, 사건, 제출 서류, 기한, 시간 기록
+	🚗 Auto Garage	🚗 자동차 정비소
+	Workshop & Fleet	작업장 및 차량
+	Owners, Vehicles, Job Cards, Parts, MOT Tests	소유자, 차량, 작업 카드, 부품, MOT 검사
+	🎓 Academy & School	🎓 학원 및 학교
+	Education & Tutoring	교육 및 지도
+	Instructors, Students, Courses, Cohorts, Roll Call	강사, 학생, 강좌, 기수, 출석 확인
+	Configuration Options:	구성 옵션:
+	Seed Realistic Starter Records	현실적인 시작 레코드 채우기
+	Enable FTS5 Full-Text & Vector Search Tables	FTS5 전체 텍스트 및 벡터 검색 테이블 사용
+	🚀 Construct Blueprint Now	🚀 지금 청사진 생성
+	✔ SUCCESS:	✔ 성공:
+	Constructed Blueprint '{name}' ({id})	청사진 '{name}' ({id})을(를) 생성했습니다
+	• Tables Created: {count}	• 생성된 테이블: {count}
+	• Indexes Created: {count}	• 생성된 인덱스: {count}
+	• Starter Records Seeded: {count}	• 채워진 시작 레코드: {count}
+	Tables: {names}	테이블: {names}
+	✖ Construction Error: {error}	✖ 생성 오류: {error}
+	Select a domain archetype above and click 'Construct Blueprint Now' to create the schema and starter records.	위에서 도메인 유형을 선택하고 '지금 청사진 생성'을 눌러 스키마와 시작 레코드를 만드세요.
+	Cross-Craft Multi-App Data Merge	크래프트 간 다중 앱 데이터 병합
+	Target Application:	대상 애플리케이션:
+	🚀 Generate Merge Payload	🚀 병합 페이로드 생성
+	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 CTO 운영 감시 및 이상 경고 버스
+	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	데이터베이스 디스크 부족, 정지된 테이블의 변경, 외래 키 고아, 구조적 손상을 24시간 선제적으로 감시합니다.
+	🔍 Run Watchdog Scan Now	🔍 지금 감시 검사 실행
+	⟳ Refresh Feed	⟳ 피드 새로 고침
+	Unacknowledged only	미확인만
+	Severity:	심각도:
+	All	전체
+	Warning+	경고 이상
+	Critical+	치명적 이상
+	💽 Storage & WAL Health	💽 저장소 및 WAL 상태
+	DB Size: {size} MB	DB 크기: {size} MB
+	WAL Size: {size} KB	WAL 크기: {size} KB
+	In-Memory / Default	메모리 / 기본값
+	Click 'Run Watchdog Scan' to measure disk	디스크를 측정하려면 '감시 검사 실행'을 누르세요
+	⚡ Quiescent Table Churn	⚡ 정지된 테이블의 변경
+	Monitored: employees, roles, config	감시 대상: employees, roles, config
+	Threshold: ≤10 mut/min	임계값: ≤10 mut/min
+	All static tables quiescent (0 mut/min)	모든 정적 테이블이 정지 상태 (0 mut/min)
+	{table}: {rate} mut/min	{table}: {rate} mut/min
+	No churn recorded	기록된 변경 없음
+	Sliding 60-second window active	60초 슬라이딩 윈도 활성
+	🛡️ System & Integrity Health	🛡️ 시스템 및 무결성 상태
+	✓ Zero Active Anomalies	✓ 활성 이상 없음
+	🚨 {count} Unacknowledged Alerts	🚨 미확인 경고 {count}개
+	Watchdog Status: {status}	감시 상태: {status}
+	Awaiting initial manual scan	최초 수동 검사 대기 중
+	NOTIFICATION FEED & REMEDIATION PIPELINE	알림 피드 및 조치 파이프라인
+	Nominal Operating State:	정상 운영 상태:
+	No active operational alerts or threshold violations detected.	활성 운영 경고나 임계값 위반이 감지되지 않았습니다.
+	💥 DISASTER	💥 재해
+	🚨 CRITICAL	🚨 치명적
+	⚠️ WARNING	⚠️ 경고
+	ℹ️ INFO	ℹ️ 정보
+	✓ Acknowledged	✓ 확인됨
+	✓ Acknowledge	✓ 확인
+	Source Entity:	원본 개체:
+	View Anomaly Metrics	이상 지표 보기
+	Suggested Remediation:	권장 조치:
+	🧹 Run VACUUM Now	🧹 지금 VACUUM 실행
+	🩺 Jump to Doctor & Auto-Repair	🩺 진단 및 자동 복구로 이동
+	📋 Open Table Viewer	📋 테이블 뷰어 열기
+	Vacuum executed successfully from notification remediation action	알림 조치에서 Vacuum을 성공적으로 실행했습니다
+	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version}이(가) 포트 {port}에서 초기화되었습니다 [준비됨]
+	Warning: control port still on previous database ({error})	경고: 제어 포트가 아직 이전 데이터베이스에 연결되어 있습니다 ({error})
+	Could not open {path}: {error}	{path}을(를) 열 수 없습니다: {error}
+	Opened {path} ({count} tables)	{path}을(를) 열었습니다 (테이블 {count}개)
+	Could not create {path}: {error}	{path}을(를) 만들 수 없습니다: {error}
+	Created database {path}	데이터베이스 {path}을(를) 만들었습니다
+	Could not create in-memory database: {error}	메모리 데이터베이스를 만들 수 없습니다: {error}
+	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	새 빈 메모리 데이터베이스 (디스크에 없음, 보관하려면 파일 > 사본 저장...을 사용하세요)
+	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	{label}에 연결했습니다 (Dolt {version}): dolt_log / dolt_diff로 버전 기록을 볼 수 있습니다. 테이블 {count}개
+	Connected to {label}. {count} tables	{label}에 연결했습니다. 테이블 {count}개
+	Connect to PostgreSQL / Doltgres	PostgreSQL / Doltgres에 연결
+	Host	호스트
+	Port	포트
+	User	사용자
+	Password	비밀번호
+	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	일반 TCP (TLS 없음): localhost나 신뢰할 수 있는 네트워크에서 사용하세요. 비밀번호는 어디에도 저장되지 않습니다.
+	Connect	연결
+	{path} already exists; VACUUM INTO will not overwrite a file	{path}이(가) 이미 있습니다. VACUUM INTO는 파일을 덮어쓰지 않습니다
+	Saved a copy to {path}	사본을 {path}에 저장했습니다
+	Save copy failed: {error}	사본 저장 실패: {error}
+	unknown error	알 수 없는 오류
+	Save Copy of Database As	데이터베이스 사본 저장
+	DatabaseCraft database	DatabaseCraft 데이터베이스
+	SQLite database	SQLite 데이터베이스
+	Open SQLite Database	SQLite 데이터베이스 열기
+	All files	모든 파일
+	New Database File	새 데이터베이스 파일
+	Query executed in {ms} ms: {rows} rows returned	쿼리를 {ms} ms에 실행했습니다: {rows}행 반환
+	SQL error: {error}	SQL 오류: {error}
+	Still translating the previous question...	이전 질문을 아직 변환하는 중...
+	Translating question to SQL...	질문을 SQL로 변환하는 중...
+	Translation worker stopped without an answer	변환 작업자가 답변 없이 중지되었습니다
+	read-only	읽기 전용
+	WRITES DATA	데이터 쓰기
+	SQL from local model {model} ({effect}, compiled by SQLite, not run yet). Review, then Run.	로컬 모델 {model}이(가) 만든 SQL ({effect}, SQLite가 변환, 아직 실행 안 함). 검토한 뒤 실행하세요.
+	SQL from keyword matcher ({effect}); no model used: {reason}	키워드 매처가 만든 SQL ({effect}), 모델 사용 안 함: {reason}
+	SQL from keyword matcher ({effect})	키워드 매처가 만든 SQL ({effect})
+	NLQ error: {error}	NLQ 오류: {error}
+	Local model only	로컬 모델만
+	Keyword matcher	키워드 매처
+	Auto (model, else keywords)	자동 (모델, 없으면 키워드)
+	Local model: Ollama on this machine (DATABASECRAFT_OLLAMA_URL, DATABASECRAFT_NLQ_MODEL). Cloud models are never auto-picked.	로컬 모델: 이 컴퓨터의 Ollama (DATABASECRAFT_OLLAMA_URL, DATABASECRAFT_NLQ_MODEL). 클라우드 모델은 자동 선택되지 않습니다.
+	thinking... {secs}s	생각하는 중... {secs}초
+	Engine: local model {model} - SQL compiled by SQLite, not executed	엔진: 로컬 모델 {model} - SQL은 SQLite가 변환했으며 실행되지 않음
+	Engine: keyword matcher (rough match strength {pct}%)	엔진: 키워드 매처 (대략적인 일치 강도 {pct}%)
+	No model used: {reason}	모델 사용 안 함: {reason}
+	This statement changes data. Review it before running.	이 문은 데이터를 변경합니다. 실행하기 전에 검토하세요.
+	No table selected for deduplication	중복 제거할 테이블이 선택되지 않았습니다
+	Duplicate scan complete (word-overlap similarity)	중복 검사 완료 (단어 중복 유사도)
+	Schema and Index Advisor scan complete	스키마 및 인덱스 도우미 검사 완료
+	No table selected for synthetic rows	합성 행을 만들 테이블이 선택되지 않았습니다
+	Generated and inserted {count} synthetic rows into '{table}'	'{table}'에 합성 행 {count}개를 생성하고 삽입했습니다
+	Generated preview of {count} synthetic rows for '{table}'	'{table}'의 합성 행 {count}개 미리 보기를 생성했습니다
+	Document chunked and ingested into relational, vector, and FTS tables	문서를 분할해 관계형, 벡터, FTS 테이블에 수집했습니다
+	No table selected for profiling	프로파일링할 테이블이 선택되지 않았습니다
+	Table profiling metrics computed	테이블 프로파일링 지표를 계산했습니다
+	Integrity check finished: [{status}]	무결성 검사 완료: [{status}]
+	Constructed turnkey domain database blueprint '{blueprint}'	턴키 도메인 데이터베이스 청사진 '{blueprint}'을(를) 생성했습니다
+	Cell updated successfully	셀을 업데이트했습니다
+	Cell update failed: {error}	셀 업데이트 실패: {error}
+	Undid last cell edit	마지막 셀 편집을 실행 취소했습니다
+	Redid cell edit	셀 편집을 다시 실행했습니다
+	Undid perspective change	관점 변경을 실행 취소했습니다
+	Redid perspective change	관점 변경을 다시 실행했습니다
+	Saved perspective '{name}'	관점 '{name}'을(를) 저장했습니다
+	Loaded perspective '{name}'	관점 '{name}'을(를) 불러왔습니다
+	Deleted perspective '{name}'	관점 '{name}'을(를) 삭제했습니다
+	Provide both file path and target table name.	파일 경로와 대상 테이블 이름을 모두 입력하세요.
+	Failed to read file: {error}	파일을 읽지 못했습니다: {error}
+	Imported {count} rows into '{table}'.	'{table}'에 {count}행을 가져왔습니다.
+	Imported {count} rows into '{table}'	'{table}'에 {count}행을 가져왔습니다
+	Import error: {error}	가져오기 오류: {error}
+	No table selected for export	내보낼 테이블이 선택되지 않았습니다
+	Export generated for {target}	{target}용 내보내기를 생성했습니다
+	Watchdog scan complete in {ms} ms: {emitted} notifications emitted (Health: {health})	감시 검사를 {ms} ms에 완료했습니다: 알림 {emitted}개 발생 (상태: {health})
+	Acknowledged notification {id}	알림 {id}을(를) 확인했습니다
+	Perspective	관점
+	Delete saved perspective '{name}'	저장된 관점 '{name}' 삭제
+	Open SQL & NLQ Console	SQL 및 NLQ 콘솔 열기
+	DATA SOURCES ({count})	데이터 소스 ({count})
+	Refresh tables	테이블 새로 고침
+	Filter tables...	테이블 필터...
+	Import CSV / JSON Dataset	CSV / JSON 데이터 세트 가져오기
+	Import a local .csv or .json (array of objects) file into a new SQLite table:	로컬 .csv 또는 .json(객체 배열) 파일을 새 SQLite 테이블로 가져옵니다:
+	File Path:	파일 경로:
+	Table Name:	테이블 이름:
+	Import	가져오기
+@plural	Perspective: {n} record|Perspective: {n} records	관점: 레코드 {n}개
+@plural	• {n} sprouted subquery|• {n} sprouted subqueries	• 펼친 하위 쿼리 {n}개
+@plural	• {n} rollup|• {n} rollups	• 집계 {n}개
+@plural	• {n} column|• {n} columns	• 열 {n}개
+@plural	Result: {n} row|Result: {n} rows	결과: {n}행
+@plural	({n} col)|({n} cols)	(열 {n}개)

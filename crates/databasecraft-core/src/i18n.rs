@@ -149,9 +149,10 @@ pub fn trn(lang: Lang, one: &str, other: &str, n: i64) -> String {
     ENGINE.trn(lang.to_craft(), count, one, other)
 }
 
-/// Fill `{name}` placeholders in one pass (values are bidi-isolated).
+/// Fill `{name}` placeholders in one pass. No bidi isolate marks: egui would
+/// draw them, and the offered locales are left-to-right.
 pub fn fmt(template: &str, args: &[(&str, &str)]) -> String {
-    craft_i18n::fmt(template, args)
+    craft_i18n::fmt_plain(template, args)
 }
 
 /// The machine's preferred interface locale, English when nothing matches.

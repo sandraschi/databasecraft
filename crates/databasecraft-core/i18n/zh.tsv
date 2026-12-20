@@ -94,3 +94,410 @@
 	last query {ms} ms	上次查询 {ms} 毫秒
 	none selected	未选择
 @plural	{n} table|{n} tables	{n} 张表
+# Views and chat dock (added 2026-12-20).
+	No model selected. Open Settings (Ctrl+,), refresh the model list and pick a local model.	未选择模型。请打开设置（Ctrl+,），刷新模型列表并选择一个本地模型。
+	Chat failed: {cause}	聊天失败：{cause}
+	Chat worker stopped without an answer.	聊天工作线程已停止，未返回答案。
+	Cancelled.	已取消。
+	no model - open Settings	无模型 - 请打开设置
+	LLM settings (also Ctrl+,)	LLM 设置（也可按 Ctrl+,）
+	Close	关闭
+	View prompt	查看提示词
+	Clear	清除
+	What the model sees (last send):	模型看到的内容（最近一次发送）：
+	Nothing sent yet.	尚未发送任何内容。
+	{part}: ~{size} bytes	{part}：约 {size} 字节
+	Ask about this database. Answers come from a local Ollama model reading the skill and the live status. Nothing here changes data.	询问有关此数据库的问题。答案来自本地 Ollama 模型，它会读取技能和实时状态。此处不会更改任何数据。
+	{role}:	{role}：
+	user	用户
+	assistant	助手
+	error	错误
+	Thinking on this machine...	正在本机思考...
+	Cancel	取消
+	Send	发送
+	Ask about this database (Enter sends, Shift+Enter newline)	询问有关此数据库的问题（Enter 发送，Shift+Enter 换行）
+	{db} on {engine}	{db}，引擎：{engine}
+	Tables	表
+	Open the Table Grid	打开表格网格
+	Open the Relational Canvas	打开关系画布
+	Watchdog alerts	看门狗警报
+	Open Alerts and Watchdog	打开警报与看门狗
+	Local model	本地模型
+	Open the NLQ console	打开 NLQ 控制台
+	no perspective open	未打开视角
+	open	已打开
+	idle	空闲
+	nested views without row duplication	嵌套视图，不产生重复行
+	no check yet	尚未检查
+	none	无
+	NLQ and chat ready	NLQ 与聊天已就绪
+	pick one in Settings	请在设置中选择
+	Open database	打开数据库
+	New in-memory	新建内存数据库
+	SQL console	SQL 控制台
+	Schema ERD	架构 ER 图
+	Recent databases	最近的数据库
+	No recent databases yet. Open a file to pin it here.	暂无最近的数据库。打开一个文件即可固定在此处。
+	At a glance	概览
+	Database	数据库
+	Alerts waiting	待处理警报
+	Watchdog	看门狗
+	Writes need confirmation. Passwords are never stored. Server targets skip SQLite-only tools and say so.	写入需要确认。密码绝不会被保存。服务器目标会跳过仅限 SQLite 的工具并给出提示。
+	AI Copilot & Workflow Automation Engine	AI 副驾驶与工作流自动化引擎
+	💬 NL to SQL	💬 自然语言转 SQL
+	🔍 Fuzzy Dedupe	🔍 模糊去重
+	🧪 Synthetic Data	🧪 合成数据
+	🛡️ Schema Advisor	🛡️ 架构顾问
+	📄 Document Ingest	📄 文档摄取
+	Ask a question about the open database in plain language:	用自然语言就已打开的数据库提问：
+	⚡ Synthesize SQL	⚡ 生成 SQL
+	unknown	未知
+	Error: {error}	错误：{error}
+	Generated SQL Statement:	生成的 SQL 语句：
+	Explanation: {explanation}	说明：{explanation}
+	Target Table: {table}	目标表：{table}
+	I have reviewed this statement and want it to change the data	我已审阅此语句，并同意其更改数据
+	▶ Execute Generated Query	▶ 执行生成的查询
+	Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):	按词重叠相似度检测近似重复记录（哈希词向量，不使用语言模型）：
+	None	无
+	Column:	列：
+	Similarity Threshold:	相似度阈值：
+	sim	相似度
+	🔍 Find Duplicates	🔍 查找重复项
+	Evaluated {pairs} pairs • Found {clusters} duplicate clusters	已评估 {pairs} 对 • 发现 {clusters} 个重复簇
+	{pct}% Match	匹配度 {pct}%
+	Record #{id_a} vs #{id_b}	记录 #{id_a} 与 #{id_b}
+	A: '{text}'	A：'{text}'
+	B: '{text}'	B：'{text}'
+	Generate realistic, context-aware synthetic rows with valid foreign keys:	生成真实、符合上下文且外键有效的合成行：
+	Row Count:	行数：
+	Insert directly into database	直接插入数据库
+	🧪 Generate Rows	🧪 生成行
+	Generated {count} records (inserted: {inserted})	已生成 {count} 条记录（已插入：{inserted}）
+	Scan schema for missing indexes, primary keys, and performance bottlenecks:	扫描架构中缺失的索引、主键和性能瓶颈：
+	🛡️ Scan Schema	🛡️ 扫描架构
+	Inspected {tables} tables • Found {issues} optimization recommendations	已检查 {tables} 张表 • 发现 {issues} 条优化建议
+	Table '{table}': {issue}	表 '{table}'：{issue}
+	Fix DDL: {ddl}	修复 DDL：{ddl}
+	Ingest unstructured text or notes with automatic section chunking and vector indexing:	摄取非结构化文本或笔记，自动分段并建立向量索引：
+	Title:	标题：
+	Tags (comma separated):	标签（逗号分隔）：
+	📄 Ingest & Chunk	📄 摄取并分块
+	Document Content (Markdown):	文档内容（Markdown）：
+	Successfully indexed {chunks} chunks into tables: '{table}', '{vector}', '{fts}'	已成功将 {chunks} 个分块索引到表：'{table}'、'{vector}'、'{fts}'
+	RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)	RAG 与进程内检索工作台（BM25 + 哈希词向量）
+	Search Query:	搜索查询：
+	⚡ Search	⚡ 搜索
+	Retrieved {count} hits (retrieval mode: {mode}):	已检索到 {count} 条结果（检索模式：{mode}）：
+	#{rank}: ID {id}	#{rank}：ID {id}
+	Similarity Score: {score}	相似度得分：{score}
+	Root:	根表：
+	Filter:	筛选：
+	Fields & Joins	字段与连接
+	Hide SQL	隐藏 SQL
+	View SQL	查看 SQL
+	↻ Reload	↻ 重新加载
+	↶ Undo ({n})	↶ 撤销（{n}）
+	Undo perspective change	撤销视角更改
+	↷ Redo ({n})	↷ 重做（{n}）
+	Redo perspective change	重做视角更改
+	Save...	保存...
+	Density:	密度：
+	↩ Undo ({n})	↩ 撤销（{n}）
+	↪ Redo ({n})	↪ 重做（{n}）
+	⇲ Reset Widths	⇲ 重置列宽
+	Save Perspective:	保存视角：
+	perspective name...	视角名称...
+	Save	保存
+	Relations:	关联：
+	+ Inline: {name}	+ 内联：{name}
+	Filters:	筛选条件：
+	Clear all	全部清除
+	× Filter	× 筛选
+	+ Filter	+ 筛选
+	contains	包含
+	is null	为空
+	is not null	不为空
+	value...	值...
+	Apply	应用
+	Compiled SQLite JSON Aggregation Query:	已编译的 SQLite JSON 聚合查询：
+	• Execution Latency: {lat}ms	• 执行延迟：{lat}ms
+	Next ›	下一页 ›
+	Page {page}	第 {page} 页
+	‹ Prev	‹ 上一页
+	Rows:	行：
+	Sprout {name} (1:N)	展开 {name}（1:N）
+	Sprout {name} (N:1)	展开 {name}（N:1）
+	Inline {name} (N:1)	内联 {name}（N:1）
+	{n} INLINED	{n} 个内联
+	∑ ROLLUPS	∑ 汇总
+	fx FORMULAS	fx 公式
+	Toggle Sort	切换排序
+	Hide Column	隐藏列
+	Reset Width	重置列宽
+	⇄ Reordering Column:	⇄ 正在调整列顺序：
+	Filter: {col} IS NULL	筛选：{col} IS NULL
+	Filter: {col} IS NOT NULL	筛选：{col} IS NOT NULL
+	Filter: {col} = {value}	筛选：{col} = {value}
+	Filter: {col} != {value}	筛选：{col} != {value}
+	Copy Value	复制值
+	Edit Cell	编辑单元格
+	(empty)	（空）
+	Canvas Error: {error}	画布错误：{error}
+	Unknown	未知
+	Select a table from the left navigation rail to initialize the Relational Canvas.	请从左侧导航栏选择一张表，以初始化关系画布。
+	Root Table Columns	根表的列
+	Show All	全部显示
+	Hide All	全部隐藏
+	Nested Relation Columns	嵌套关联的列
+	Add Inline Rollup Metric:	添加内联汇总指标：
+	Target Col:	目标列：
+	Func:	函数：
+	Alias:	别名：
+	+ Add Rollup	+ 添加汇总
+	Add Calculated Formula Column (fx):	添加计算公式列（fx）：
+	Expr:	表达式：
+	e.g. freight * 1.15	例如 freight * 1.15
+	+ Add Formula	+ 添加公式
+	Close Palette	关闭面板
+	{new_alerts} new, {total} waiting	{new_alerts} 条新警报，共 {total} 条待处理
+	Table: {table}	表：{table}
+	✨ Open in Relational Canvas	✨ 在关系画布中打开
+	Search filter:	搜索筛选：
+	⟳ Reload	⟳ 重新加载
+	Showing {shown} of {total} rows	显示 {shown} / {total} 行
+	Select a table from the left navigation rail or click Seed above to populate data.	请从左侧导航栏选择一张表，或点击上方的“载入”以填充数据。
+	SQL & Natural Language Query Console	SQL 与自然语言查询控制台
+	🤖 Ask in plain language:	🤖 用自然语言提问：
+	⚡ Translate to SQL	⚡ 转换为 SQL
+	Target: {table}	目标：{table}
+	▶ Run Query (Ctrl+Enter)	▶ 运行查询（Ctrl+Enter）
+	Templates:	模板：
+	Query Error: {error}	查询错误：{error}
+	Database Schema Inspector & Visual ERD	数据库架构检查器与可视化 ER 图
+	🛡️ Run Index Advisor	🛡️ 运行索引顾问
+	Data Profiler & Quality Metrics: {table}	数据剖析与质量指标：{table}
+	⟳ Re-profile	⟳ 重新剖析
+	Total Records: {rows} • Table: {table}	记录总数：{rows} • 表：{table}
+	Column	列
+	Type	类型
+	Nulls	空值数
+	Distinct Values	不同值数
+	Min Bound	最小值
+	Max Bound	最大值
+	Database Health Inspector, Integrity Doctor & Repair Suite	数据库健康检查器、完整性诊断与修复套件
+	🩺 Run Full Diagnostic Scan	🩺 运行完整诊断扫描
+	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	严重：检测到 B-Tree 页损坏或无效的单元格指针！需要立即重建索引或抢救数据。
+	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	降级：检测到关系不一致。孤立的子行违反了外键约束。
+	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	健康：所有 SQLite B-Tree 页、索引和外键约束均已验证为 100% 一致。
+	{icon} Database Status:	{icon} 数据库状态：
+	B-Tree Integrity: {result}	B-Tree 完整性：{result}
+	PASS (ok)	通过（ok）
+	FAIL	失败
+	Foreign Key Violations: {count} orphans	外键违规：{count} 条孤立记录
+	Inspected Tables: {count}	已检查的表：{count}
+	Detected Anomalies & Inconsistencies:	检测到的异常与不一致：
+	• [B-Tree Corruption] {error}	• [B-Tree 损坏] {error}
+	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [外键孤立违规] 表 '{table}' 的 rowid {rowid} -> '{target}' 中不存在的行（约束 fkid {fkid}）
+	Automated Repair & Salvage Center	自动修复与抢救中心
+	⚡ Auto-Repair Sequence	⚡ 自动修复流程
+	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	按安全顺序依次执行重建索引、清除外键孤立记录和 VACUUM 整理。
+	🔧 Execute Auto-Repair	🔧 执行自动修复
+	🔨 Rebuild B-Tree Indexes	🔨 重建 B-Tree 索引
+	Rebuilds all database indexes from table data without modifying rows.	根据表数据重建数据库的所有索引，不修改任何行。
+	🔨 Execute REINDEX	🔨 执行 REINDEX
+	🧹 Purge Orphaned FK Rows	🧹 清除外键孤立行
+	Deletes orphaned child records that violate foreign key integrity.	删除违反外键完整性的孤立子记录。
+	🧹 Purge FK Orphans	🧹 清除外键孤立行
+	🛡️ Salvage & Clean Clone	🛡️ 抢救并生成干净副本
+	Recovers surviving schemas and rows row-by-row into a brand new clean file.	将幸存的架构和行逐行恢复到一个全新的干净文件中。
+	Path:	路径：
+	🛡️ Salvage to Clean Clone	🛡️ 抢救到干净副本
+	Last Repair Execution Log:	最近一次修复执行日志：
+	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	点击上方的“运行完整诊断扫描”，检查数据库 B-tree 页和关系完整性。
+	🏗️ Turnkey Domain Database Constructor	🏗️ 即用型领域数据库构建器
+	⟳ Refresh Blueprints	⟳ 刷新蓝图
+	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	一键构建经过实战检验的关系型架构，适用于常见的组织场景，包含外键、多列索引、全文搜索（FTS5）、向量嵌入和真实的初始示例数据。
+	🏢 Small Business	🏢 小型企业
+	Commerce & Trade	商业与贸易
+	Customers, Products, Invoices, Items, Payments + FTS5	客户、产品、发票、明细项、付款 + FTS5
+	🏆 Club & Society	🏆 俱乐部与社团
+	Community & Sports	社区与体育
+	Tiers, Members, Teams, Dues, Events + FTS5	等级、会员、团队、会费、活动 + FTS5
+	🩺 Medical Clinic	🩺 医疗诊所
+	Healthcare & Practice	医疗与执业
+	Practitioners, Patients, Appointments, Notes, Vectors	医师、患者、预约、记录、向量
+	🎨 Creative Studio	🎨 创意工作室
+	Production & Media	制作与媒体
+	Clients, Projects, Deliverables, Time Logs + FTS5	客户、项目、交付物、工时记录 + FTS5
+	🏡 Real Estate	🏡 房地产
+	Property & Leasing	物业与租赁
+	Properties, Units, Tenants, Leases, Tickets + FTS5	物业、单元、租户、租约、工单 + FTS5
+	● ACTIVE: {name}	● 当前使用：{name}
+	Selected	已选择
+	Choose	选择
+	🔧 Field Service	🔧 现场服务
+	Contractors & Trades	承包商与工种
+	Accounts, Technicians, Work Orders, Parts, Invoices	账户、技术员、工单、零件、发票
+	🍽️ Restaurant Dining	🍽️ 餐厅用餐
+	Hospitality & Tables	餐饮服务与餐桌
+	Sections, Tables, Guests, Reservations, Allergies	区域、餐桌、宾客、预订、过敏信息
+	⚖️ Legal Practice	⚖️ 法律事务
+	Law & Case Docket	法律与案件档期
+	Clients, Matters, Filings, Deadlines, Time Logs	客户、案件、备案、截止日期、工时记录
+	🚗 Auto Garage	🚗 汽车维修店
+	Workshop & Fleet	车间与车队
+	Owners, Vehicles, Job Cards, Parts, MOT Tests	车主、车辆、工作单、零件、MOT 检测
+	🎓 Academy & School	🎓 学院与学校
+	Education & Tutoring	教育与辅导
+	Instructors, Students, Courses, Cohorts, Roll Call	讲师、学生、课程、班级、点名
+	Configuration Options:	配置选项：
+	Seed Realistic Starter Records	载入真实的初始记录
+	Enable FTS5 Full-Text & Vector Search Tables	启用 FTS5 全文与向量搜索表
+	🚀 Construct Blueprint Now	🚀 立即构建蓝图
+	✔ SUCCESS:	✔ 成功：
+	Constructed Blueprint '{name}' ({id})	已构建蓝图 '{name}'（{id}）
+	• Tables Created: {count}	• 已创建的表：{count}
+	• Indexes Created: {count}	• 已创建的索引：{count}
+	• Starter Records Seeded: {count}	• 已载入的初始记录：{count}
+	Tables: {names}	表：{names}
+	✖ Construction Error: {error}	✖ 构建错误：{error}
+	Select a domain archetype above and click 'Construct Blueprint Now' to create the schema and starter records.	请在上方选择一个领域模板，然后点击“立即构建蓝图”以创建架构和初始记录。
+	Cross-Craft Multi-App Data Merge	跨 Craft 多应用数据合并
+	Target Application:	目标应用：
+	🚀 Generate Merge Payload	🚀 生成合并载荷
+	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 CTO 运维看门狗与异常警报总线
+	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	全天候主动监控数据库磁盘不足、静态表异常变更、外键孤立记录和结构损坏。
+	🔍 Run Watchdog Scan Now	🔍 立即运行看门狗扫描
+	⟳ Refresh Feed	⟳ 刷新信息流
+	Unacknowledged only	仅未确认
+	Severity:	严重程度：
+	All	全部
+	Warning+	警告及以上
+	Critical+	严重及以上
+	💽 Storage & WAL Health	💽 存储与 WAL 健康
+	DB Size: {size} MB	数据库大小：{size} MB
+	WAL Size: {size} KB	WAL 大小：{size} KB
+	In-Memory / Default	内存 / 默认
+	Click 'Run Watchdog Scan' to measure disk	点击“运行看门狗扫描”以测量磁盘
+	⚡ Quiescent Table Churn	⚡ 静态表变更频率
+	Monitored: employees, roles, config	监控对象：employees、roles、config
+	Threshold: ≤10 mut/min	阈值：≤10 次变更/分钟
+	All static tables quiescent (0 mut/min)	所有静态表均无变更（0 次变更/分钟）
+	{table}: {rate} mut/min	{table}：{rate} 次变更/分钟
+	No churn recorded	未记录到变更
+	Sliding 60-second window active	60 秒滑动窗口已启用
+	🛡️ System & Integrity Health	🛡️ 系统与完整性健康
+	✓ Zero Active Anomalies	✓ 无活动异常
+	🚨 {count} Unacknowledged Alerts	🚨 {count} 条未确认警报
+	Watchdog Status: {status}	看门狗状态：{status}
+	Awaiting initial manual scan	等待首次手动扫描
+	NOTIFICATION FEED & REMEDIATION PIPELINE	通知信息流与修复流程
+	Nominal Operating State:	正常运行状态：
+	No active operational alerts or threshold violations detected.	未检测到活动的运行警报或阈值违规。
+	💥 DISASTER	💥 灾难
+	🚨 CRITICAL	🚨 严重
+	⚠️ WARNING	⚠️ 警告
+	ℹ️ INFO	ℹ️ 信息
+	✓ Acknowledged	✓ 已确认
+	✓ Acknowledge	✓ 确认
+	Source Entity:	来源实体：
+	View Anomaly Metrics	查看异常指标
+	Suggested Remediation:	建议的修复措施：
+	🧹 Run VACUUM Now	🧹 立即运行 VACUUM
+	🩺 Jump to Doctor & Auto-Repair	🩺 跳转到诊断与自动修复
+	📋 Open Table Viewer	📋 打开表查看器
+	Vacuum executed successfully from notification remediation action	已通过通知中的修复操作成功执行 VACUUM
+	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version} 已在端口 {port} 初始化 [就绪]
+	Warning: control port still on previous database ({error})	警告：控制端口仍指向之前的数据库（{error}）
+	Could not open {path}: {error}	无法打开 {path}：{error}
+	Opened {path} ({count} tables)	已打开 {path}（{count} 张表）
+	Could not create {path}: {error}	无法创建 {path}：{error}
+	Created database {path}	已创建数据库 {path}
+	Could not create in-memory database: {error}	无法创建内存数据库：{error}
+	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	新建的空内存数据库（不在磁盘上；请使用“文件 > 另存副本...”保留）
+	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	已连接到 {label}（Dolt {version}）：可通过 dolt_log / dolt_diff 查看版本历史。共 {count} 张表
+	Connected to {label}. {count} tables	已连接到 {label}。共 {count} 张表
+	Connect to PostgreSQL / Doltgres	连接 PostgreSQL / Doltgres
+	Host	主机
+	Port	端口
+	User	用户
+	Password	密码
+	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	明文 TCP（无 TLS）：请在本机或受信任的网络中使用。密码不会保存在任何位置。
+	Connect	连接
+	{path} already exists; VACUUM INTO will not overwrite a file	{path} 已存在；VACUUM INTO 不会覆盖文件
+	Saved a copy to {path}	已将副本保存到 {path}
+	Save copy failed: {error}	保存副本失败：{error}
+	unknown error	未知错误
+	Save Copy of Database As	将数据库副本另存为
+	DatabaseCraft database	DatabaseCraft 数据库
+	SQLite database	SQLite 数据库
+	Open SQLite Database	打开 SQLite 数据库
+	All files	所有文件
+	New Database File	新建数据库文件
+	Query executed in {ms} ms: {rows} rows returned	查询耗时 {ms} 毫秒：返回 {rows} 行
+	SQL error: {error}	SQL 错误：{error}
+	Still translating the previous question...	仍在转换上一个问题...
+	Translating question to SQL...	正在将问题转换为 SQL...
+	Translation worker stopped without an answer	转换工作线程已停止，未返回结果
+	read-only	只读
+	WRITES DATA	写入数据
+	SQL from local model {model} ({effect}, compiled by SQLite, not run yet). Review, then Run.	来自本地模型 {model} 的 SQL（{effect}，已由 SQLite 编译，尚未运行）。请审阅后再运行。
+	SQL from keyword matcher ({effect}); no model used: {reason}	来自关键词匹配器的 SQL（{effect}）；未使用模型：{reason}
+	SQL from keyword matcher ({effect})	来自关键词匹配器的 SQL（{effect}）
+	NLQ error: {error}	NLQ 错误：{error}
+	Local model only	仅本地模型
+	Keyword matcher	关键词匹配器
+	Auto (model, else keywords)	自动（优先模型，否则关键词）
+	Local model: Ollama on this machine (DATABASECRAFT_OLLAMA_URL, DATABASECRAFT_NLQ_MODEL). Cloud models are never auto-picked.	本地模型：本机上的 Ollama（DATABASECRAFT_OLLAMA_URL、DATABASECRAFT_NLQ_MODEL）。绝不会自动选用云端模型。
+	thinking... {secs}s	思考中... {secs} 秒
+	Engine: local model {model} - SQL compiled by SQLite, not executed	引擎：本地模型 {model} - SQL 已由 SQLite 编译，未执行
+	Engine: keyword matcher (rough match strength {pct}%)	引擎：关键词匹配器（粗略匹配强度 {pct}%）
+	No model used: {reason}	未使用模型：{reason}
+	This statement changes data. Review it before running.	此语句会更改数据。请在运行前审阅。
+	No table selected for deduplication	未选择要去重的表
+	Duplicate scan complete (word-overlap similarity)	重复项扫描完成（词重叠相似度）
+	Schema and Index Advisor scan complete	架构与索引顾问扫描完成
+	No table selected for synthetic rows	未选择要生成合成行的表
+	Generated and inserted {count} synthetic rows into '{table}'	已向 '{table}' 生成并插入 {count} 条合成行
+	Generated preview of {count} synthetic rows for '{table}'	已为 '{table}' 生成 {count} 条合成行预览
+	Document chunked and ingested into relational, vector, and FTS tables	文档已分块并摄取到关系表、向量表和 FTS 表
+	No table selected for profiling	未选择要剖析的表
+	Table profiling metrics computed	表剖析指标已计算
+	Integrity check finished: [{status}]	完整性检查完成：[{status}]
+	Constructed turnkey domain database blueprint '{blueprint}'	已构建即用型领域数据库蓝图 '{blueprint}'
+	Cell updated successfully	单元格已成功更新
+	Cell update failed: {error}	单元格更新失败：{error}
+	Undid last cell edit	已撤销上次单元格编辑
+	Redid cell edit	已重做单元格编辑
+	Undid perspective change	已撤销视角更改
+	Redid perspective change	已重做视角更改
+	Saved perspective '{name}'	已保存视角 '{name}'
+	Loaded perspective '{name}'	已加载视角 '{name}'
+	Deleted perspective '{name}'	已删除视角 '{name}'
+	Provide both file path and target table name.	请同时提供文件路径和目标表名。
+	Failed to read file: {error}	读取文件失败：{error}
+	Imported {count} rows into '{table}'.	已向 '{table}' 导入 {count} 行。
+	Imported {count} rows into '{table}'	已向 '{table}' 导入 {count} 行
+	Import error: {error}	导入错误：{error}
+	No table selected for export	未选择要导出的表
+	Export generated for {target}	已为 {target} 生成导出
+	Watchdog scan complete in {ms} ms: {emitted} notifications emitted (Health: {health})	看门狗扫描完成，耗时 {ms} 毫秒：已发出 {emitted} 条通知（健康状态：{health}）
+	Acknowledged notification {id}	已确认通知 {id}
+	Perspective	视角
+	Delete saved perspective '{name}'	删除已保存的视角 '{name}'
+	Open SQL & NLQ Console	打开 SQL 与 NLQ 控制台
+	DATA SOURCES ({count})	数据源（{count}）
+	Refresh tables	刷新表
+	Filter tables...	筛选表...
+	Import CSV / JSON Dataset	导入 CSV / JSON 数据集
+	Import a local .csv or .json (array of objects) file into a new SQLite table:	将本地 .csv 或 .json（对象数组）文件导入新的 SQLite 表：
+	File Path:	文件路径：
+	Table Name:	表名：
+	Import	导入
+@plural	Perspective: {n} record|Perspective: {n} records	视角：{n} 条记录
+@plural	• {n} sprouted subquery|• {n} sprouted subqueries	• {n} 个展开的子查询
+@plural	• {n} rollup|• {n} rollups	• {n} 个汇总
+@plural	• {n} column|• {n} columns	• {n} 列
+@plural	Result: {n} row|Result: {n} rows	结果：{n} 行
+@plural	({n} col)|({n} cols)	（{n} 列）

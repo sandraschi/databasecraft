@@ -94,3 +94,410 @@
 	last query {ms} ms	直近のクエリ {ms} ms
 	none selected	未選択
 @plural	{n} table|{n} tables	{n} 個のテーブル
+# Views and chat dock (added 2026-12-20).
+	No model selected. Open Settings (Ctrl+,), refresh the model list and pick a local model.	モデルが選択されていません。設定 (Ctrl+,) を開き、モデル一覧を更新してローカルモデルを選んでください。
+	Chat failed: {cause}	チャットに失敗しました: {cause}
+	Chat worker stopped without an answer.	チャットのワーカーが回答なしで停止しました。
+	Cancelled.	キャンセルしました。
+	no model - open Settings	モデルなし - 設定を開く
+	LLM settings (also Ctrl+,)	LLM 設定 (Ctrl+, でも開けます)
+	Close	閉じる
+	View prompt	プロンプトを表示
+	Clear	クリア
+	What the model sees (last send):	モデルに見えている内容 (直近の送信):
+	Nothing sent yet.	まだ何も送信していません。
+	{part}: ~{size} bytes	{part}: 約 {size} バイト
+	Ask about this database. Answers come from a local Ollama model reading the skill and the live status. Nothing here changes data.	このデータベースについて質問できます。回答は、スキルと現在の状態を読み込んだローカルの Ollama モデルが生成します。ここではデータは一切変更されません。
+	{role}:	{role}:
+	user	ユーザー
+	assistant	アシスタント
+	error	エラー
+	Thinking on this machine...	このマシンで考え中...
+	Cancel	キャンセル
+	Send	送信
+	Ask about this database (Enter sends, Shift+Enter newline)	このデータベースについて質問 (Enter で送信、Shift+Enter で改行)
+	{db} on {engine}	{db} ({engine})
+	Tables	テーブル
+	Open the Table Grid	テーブルグリッドを開く
+	Open the Relational Canvas	リレーショナルキャンバスを開く
+	Watchdog alerts	ウォッチドッグのアラート
+	Open Alerts and Watchdog	アラートとウォッチドッグを開く
+	Local model	ローカルモデル
+	Open the NLQ console	NLQ コンソールを開く
+	no perspective open	開いているパースペクティブはありません
+	open	開いています
+	idle	待機中
+	nested views without row duplication	行を重複させないネストビュー
+	no check yet	未チェック
+	none	なし
+	NLQ and chat ready	NLQ とチャットの準備完了
+	pick one in Settings	設定で選択してください
+	Open database	データベースを開く
+	New in-memory	新規インメモリ
+	SQL console	SQL コンソール
+	Schema ERD	スキーマ ER 図
+	Recent databases	最近使ったデータベース
+	No recent databases yet. Open a file to pin it here.	最近使ったデータベースはまだありません。ファイルを開くとここに表示されます。
+	At a glance	概要
+	Database	データベース
+	Alerts waiting	未処理のアラート
+	Watchdog	ウォッチドッグ
+	Writes need confirmation. Passwords are never stored. Server targets skip SQLite-only tools and say so.	書き込みには確認が必要です。パスワードは保存されません。サーバー接続では SQLite 専用ツールをスキップし、その旨を表示します。
+	AI Copilot & Workflow Automation Engine	AI コパイロットとワークフロー自動化エンジン
+	💬 NL to SQL	💬 自然言語から SQL へ
+	🔍 Fuzzy Dedupe	🔍 あいまい重複排除
+	🧪 Synthetic Data	🧪 合成データ
+	🛡️ Schema Advisor	🛡️ スキーマアドバイザー
+	📄 Document Ingest	📄 ドキュメント取り込み
+	Ask a question about the open database in plain language:	開いているデータベースについて、普通の言葉で質問してください:
+	⚡ Synthesize SQL	⚡ SQL を生成
+	unknown	不明
+	Error: {error}	エラー: {error}
+	Generated SQL Statement:	生成された SQL 文:
+	Explanation: {explanation}	説明: {explanation}
+	Target Table: {table}	対象テーブル: {table}
+	I have reviewed this statement and want it to change the data	この文を確認しました。データの変更を許可します
+	▶ Execute Generated Query	▶ 生成されたクエリを実行
+	Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):	単語の重なりによる類似度 (ハッシュ化した単語ベクトル、言語モデル不使用) でほぼ重複するレコードを検出します:
+	None	なし
+	Column:	列:
+	Similarity Threshold:	類似度のしきい値:
+	sim	類似度
+	🔍 Find Duplicates	🔍 重複を検出
+	Evaluated {pairs} pairs • Found {clusters} duplicate clusters	{pairs} 組を評価 • 重複クラスター {clusters} 件を検出
+	{pct}% Match	{pct}% 一致
+	Record #{id_a} vs #{id_b}	レコード #{id_a} と #{id_b}
+	A: '{text}'	A: '{text}'
+	B: '{text}'	B: '{text}'
+	Generate realistic, context-aware synthetic rows with valid foreign keys:	有効な外部キーを持つ、文脈に沿った現実的な合成行を生成します:
+	Row Count:	行数:
+	Insert directly into database	データベースに直接挿入
+	🧪 Generate Rows	🧪 行を生成
+	Generated {count} records (inserted: {inserted})	{count} 件のレコードを生成しました (挿入: {inserted})
+	Scan schema for missing indexes, primary keys, and performance bottlenecks:	インデックスや主キーの不足、性能上のボトルネックがないかスキーマをスキャンします:
+	🛡️ Scan Schema	🛡️ スキーマをスキャン
+	Inspected {tables} tables • Found {issues} optimization recommendations	{tables} 個のテーブルを検査 • 最適化の推奨事項 {issues} 件を検出
+	Table '{table}': {issue}	テーブル '{table}': {issue}
+	Fix DDL: {ddl}	修正用 DDL: {ddl}
+	Ingest unstructured text or notes with automatic section chunking and vector indexing:	非構造化テキストやメモを、セクションの自動分割とベクトルインデックス付きで取り込みます:
+	Title:	タイトル:
+	Tags (comma separated):	タグ (カンマ区切り):
+	📄 Ingest & Chunk	📄 取り込みと分割
+	Document Content (Markdown):	ドキュメント内容 (Markdown):
+	Successfully indexed {chunks} chunks into tables: '{table}', '{vector}', '{fts}'	{chunks} 個のチャンクをテーブル '{table}'、'{vector}'、'{fts}' にインデックスしました
+	RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)	RAG とインプロセス検索ワークベンチ (BM25 + ハッシュ化した単語ベクトル)
+	Search Query:	検索クエリ:
+	⚡ Search	⚡ 検索
+	Retrieved {count} hits (retrieval mode: {mode}):	{count} 件ヒット (検索モード: {mode}):
+	#{rank}: ID {id}	#{rank}: ID {id}
+	Similarity Score: {score}	類似度スコア: {score}
+	Root:	ルート:
+	Filter:	フィルター:
+	Fields & Joins	フィールドと結合
+	Hide SQL	SQL を隠す
+	View SQL	SQL を表示
+	↻ Reload	↻ 再読み込み
+	↶ Undo ({n})	↶ 元に戻す ({n})
+	Undo perspective change	パースペクティブの変更を元に戻す
+	↷ Redo ({n})	↷ やり直し ({n})
+	Redo perspective change	パースペクティブの変更をやり直す
+	Save...	保存...
+	Density:	密度:
+	↩ Undo ({n})	↩ 元に戻す ({n})
+	↪ Redo ({n})	↪ やり直し ({n})
+	⇲ Reset Widths	⇲ 幅をリセット
+	Save Perspective:	パースペクティブを保存:
+	perspective name...	パースペクティブ名...
+	Save	保存
+	Relations:	リレーション:
+	+ Inline: {name}	+ インライン: {name}
+	Filters:	フィルター:
+	Clear all	すべてクリア
+	× Filter	× フィルター
+	+ Filter	+ フィルター
+	contains	を含む
+	is null	が NULL
+	is not null	が NULL でない
+	value...	値...
+	Apply	適用
+	Compiled SQLite JSON Aggregation Query:	コンパイル済み SQLite JSON 集計クエリ:
+	• Execution Latency: {lat}ms	• 実行レイテンシ: {lat}ms
+	Next ›	次へ ›
+	Page {page}	{page} ページ
+	‹ Prev	‹ 前へ
+	Rows:	行数:
+	Sprout {name} (1:N)	{name} を展開 (1:N)
+	Sprout {name} (N:1)	{name} を展開 (N:1)
+	Inline {name} (N:1)	{name} をインライン化 (N:1)
+	{n} INLINED	インライン {n}
+	∑ ROLLUPS	∑ 集計
+	fx FORMULAS	fx 数式
+	Toggle Sort	並べ替えを切り替え
+	Hide Column	列を隠す
+	Reset Width	幅をリセット
+	⇄ Reordering Column:	⇄ 列を並べ替え中:
+	Filter: {col} IS NULL	フィルター: {col} IS NULL
+	Filter: {col} IS NOT NULL	フィルター: {col} IS NOT NULL
+	Filter: {col} = {value}	フィルター: {col} = {value}
+	Filter: {col} != {value}	フィルター: {col} != {value}
+	Copy Value	値をコピー
+	Edit Cell	セルを編集
+	(empty)	(空)
+	Canvas Error: {error}	キャンバスエラー: {error}
+	Unknown	不明
+	Select a table from the left navigation rail to initialize the Relational Canvas.	左のナビゲーションレールからテーブルを選ぶと、リレーショナルキャンバスが初期化されます。
+	Root Table Columns	ルートテーブルの列
+	Show All	すべて表示
+	Hide All	すべて非表示
+	Nested Relation Columns	ネストしたリレーションの列
+	Add Inline Rollup Metric:	インライン集計指標を追加:
+	Target Col:	対象列:
+	Func:	関数:
+	Alias:	別名:
+	+ Add Rollup	+ 集計を追加
+	Add Calculated Formula Column (fx):	計算式列を追加 (fx):
+	Expr:	式:
+	e.g. freight * 1.15	例: freight * 1.15
+	+ Add Formula	+ 数式を追加
+	Close Palette	パレットを閉じる
+	{new_alerts} new, {total} waiting	新規 {new_alerts} 件、未処理 {total} 件
+	Table: {table}	テーブル: {table}
+	✨ Open in Relational Canvas	✨ リレーショナルキャンバスで開く
+	Search filter:	検索フィルター:
+	⟳ Reload	⟳ 再読み込み
+	Showing {shown} of {total} rows	{total} 行中 {shown} 行を表示
+	Select a table from the left navigation rail or click Seed above to populate data.	左のナビゲーションレールからテーブルを選ぶか、上の「シード」をクリックしてデータを投入してください。
+	SQL & Natural Language Query Console	SQL・自然言語クエリコンソール
+	🤖 Ask in plain language:	🤖 普通の言葉で質問:
+	⚡ Translate to SQL	⚡ SQL に変換
+	Target: {table}	対象: {table}
+	▶ Run Query (Ctrl+Enter)	▶ クエリを実行 (Ctrl+Enter)
+	Templates:	テンプレート:
+	Query Error: {error}	クエリエラー: {error}
+	Database Schema Inspector & Visual ERD	データベーススキーマインスペクターとビジュアル ER 図
+	🛡️ Run Index Advisor	🛡️ インデックスアドバイザーを実行
+	Data Profiler & Quality Metrics: {table}	データプロファイラーと品質指標: {table}
+	⟳ Re-profile	⟳ 再プロファイル
+	Total Records: {rows} • Table: {table}	総レコード数: {rows} • テーブル: {table}
+	Column	列
+	Type	型
+	Nulls	NULL 数
+	Distinct Values	異なる値の数
+	Min Bound	最小値
+	Max Bound	最大値
+	Database Health Inspector, Integrity Doctor & Repair Suite	データベースヘルスインスペクター、整合性ドクター、修復スイート
+	🩺 Run Full Diagnostic Scan	🩺 完全診断スキャンを実行
+	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	重大: B-Tree ページの破損または無効なセルポインターを検出しました。直ちに再インデックスまたは救出が必要です。
+	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	劣化: リレーショナルの不整合を検出しました。孤立した子行が外部キー制約に違反しています。
+	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	正常: すべての SQLite B-Tree ページ、インデックス、外部キー制約が 100% 整合していることを確認しました。
+	{icon} Database Status:	{icon} データベースの状態:
+	B-Tree Integrity: {result}	B-Tree の整合性: {result}
+	PASS (ok)	合格 (ok)
+	FAIL	不合格
+	Foreign Key Violations: {count} orphans	外部キー違反: 孤立行 {count} 件
+	Inspected Tables: {count}	検査したテーブル数: {count}
+	Detected Anomalies & Inconsistencies:	検出された異常と不整合:
+	• [B-Tree Corruption] {error}	• [B-Tree 破損] {error}
+	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [外部キー孤立違反] テーブル '{table}' の rowid {rowid} -> '{target}' に存在しない行 (制約 fkid {fkid})
+	Automated Repair & Salvage Center	自動修復・救出センター
+	⚡ Auto-Repair Sequence	⚡ 自動修復シーケンス
+	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	再インデックス、外部キー孤立行の削除、VACUUM によるデフラグを安全な順序で実行します。
+	🔧 Execute Auto-Repair	🔧 自動修復を実行
+	🔨 Rebuild B-Tree Indexes	🔨 B-Tree インデックスを再構築
+	Rebuilds all database indexes from table data without modifying rows.	行を変更せずに、テーブルのデータからすべてのインデックスを再構築します。
+	🔨 Execute REINDEX	🔨 REINDEX を実行
+	🧹 Purge Orphaned FK Rows	🧹 孤立した外部キー行を削除
+	Deletes orphaned child records that violate foreign key integrity.	外部キーの整合性に違反している孤立した子レコードを削除します。
+	🧹 Purge FK Orphans	🧹 外部キー孤立行を削除
+	🛡️ Salvage & Clean Clone	🛡️ 救出とクリーンなクローン
+	Recovers surviving schemas and rows row-by-row into a brand new clean file.	残っているスキーマと行を1行ずつ復元し、新しいクリーンなファイルに書き出します。
+	Path:	パス:
+	🛡️ Salvage to Clean Clone	🛡️ クリーンなクローンに救出
+	Last Repair Execution Log:	直近の修復実行ログ:
+	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	上の「完全診断スキャンを実行」をクリックすると、データベースの B-tree ページとリレーショナル整合性を検査します。
+	🏗️ Turnkey Domain Database Constructor	🏗️ ターンキー ドメインデータベースコンストラクター
+	⟳ Refresh Blueprints	⟳ ブループリントを更新
+	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	一般的な組織パターン向けの実績あるリレーショナルスキーマを、外部キー、複数列インデックス、全文検索 (FTS5)、ベクトル埋め込み、現実的な初期データ付きですぐに構築できます。
+	🏢 Small Business	🏢 小規模事業
+	Commerce & Trade	商取引
+	Customers, Products, Invoices, Items, Payments + FTS5	顧客、商品、請求書、明細、支払い + FTS5
+	🏆 Club & Society	🏆 クラブ・協会
+	Community & Sports	コミュニティとスポーツ
+	Tiers, Members, Teams, Dues, Events + FTS5	会員区分、会員、チーム、会費、イベント + FTS5
+	🩺 Medical Clinic	🩺 医療クリニック
+	Healthcare & Practice	医療と診療
+	Practitioners, Patients, Appointments, Notes, Vectors	医師、患者、予約、記録、ベクトル
+	🎨 Creative Studio	🎨 クリエイティブスタジオ
+	Production & Media	制作とメディア
+	Clients, Projects, Deliverables, Time Logs + FTS5	クライアント、プロジェクト、成果物、作業時間記録 + FTS5
+	🏡 Real Estate	🏡 不動産
+	Property & Leasing	物件と賃貸
+	Properties, Units, Tenants, Leases, Tickets + FTS5	物件、部屋、入居者、賃貸契約、チケット + FTS5
+	● ACTIVE: {name}	● 使用中: {name}
+	Selected	選択済み
+	Choose	選択
+	🔧 Field Service	🔧 フィールドサービス
+	Contractors & Trades	請負業者と職人
+	Accounts, Technicians, Work Orders, Parts, Invoices	アカウント、技術者、作業指示書、部品、請求書
+	🍽️ Restaurant Dining	🍽️ レストラン
+	Hospitality & Tables	接客とテーブル
+	Sections, Tables, Guests, Reservations, Allergies	エリア、テーブル、お客様、予約、アレルギー
+	⚖️ Legal Practice	⚖️ 法律事務所
+	Law & Case Docket	法務と事件記録
+	Clients, Matters, Filings, Deadlines, Time Logs	依頼者、案件、提出書類、期限、作業時間記録
+	🚗 Auto Garage	🚗 自動車整備工場
+	Workshop & Fleet	整備と車両管理
+	Owners, Vehicles, Job Cards, Parts, MOT Tests	所有者、車両、作業票、部品、車検
+	🎓 Academy & School	🎓 アカデミー・学校
+	Education & Tutoring	教育と個別指導
+	Instructors, Students, Courses, Cohorts, Roll Call	講師、生徒、コース、クラス、出欠
+	Configuration Options:	設定オプション:
+	Seed Realistic Starter Records	現実的な初期レコードを投入
+	Enable FTS5 Full-Text & Vector Search Tables	FTS5 全文検索とベクトル検索テーブルを有効化
+	🚀 Construct Blueprint Now	🚀 今すぐブループリントを構築
+	✔ SUCCESS:	✔ 成功:
+	Constructed Blueprint '{name}' ({id})	ブループリント '{name}' ({id}) を構築しました
+	• Tables Created: {count}	• 作成したテーブル: {count}
+	• Indexes Created: {count}	• 作成したインデックス: {count}
+	• Starter Records Seeded: {count}	• 投入した初期レコード: {count}
+	Tables: {names}	テーブル: {names}
+	✖ Construction Error: {error}	✖ 構築エラー: {error}
+	Select a domain archetype above and click 'Construct Blueprint Now' to create the schema and starter records.	上でドメインのひな形を選び、「今すぐブループリントを構築」をクリックすると、スキーマと初期レコードが作成されます。
+	Cross-Craft Multi-App Data Merge	クロスクラフト マルチアプリ データマージ
+	Target Application:	対象アプリケーション:
+	🚀 Generate Merge Payload	🚀 マージ用ペイロードを生成
+	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 CTO 運用ウォッチドッグと異常アラートバス
+	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	データベースのディスク枯渇、静止テーブルの更新、外部キー孤立行、構造破損を 24 時間 365 日先回りで監視します。
+	🔍 Run Watchdog Scan Now	🔍 今すぐウォッチドッグスキャンを実行
+	⟳ Refresh Feed	⟳ フィードを更新
+	Unacknowledged only	未確認のみ
+	Severity:	重大度:
+	All	すべて
+	Warning+	警告以上
+	Critical+	重大以上
+	💽 Storage & WAL Health	💽 ストレージと WAL の状態
+	DB Size: {size} MB	DB サイズ: {size} MB
+	WAL Size: {size} KB	WAL サイズ: {size} KB
+	In-Memory / Default	インメモリ / 既定
+	Click 'Run Watchdog Scan' to measure disk	「ウォッチドッグスキャンを実行」をクリックしてディスクを計測
+	⚡ Quiescent Table Churn	⚡ 静止テーブルの更新頻度
+	Monitored: employees, roles, config	監視対象: employees、roles、config
+	Threshold: ≤10 mut/min	しきい値: 10 mut/min 以下
+	All static tables quiescent (0 mut/min)	すべての静的テーブルが静止中 (0 mut/min)
+	{table}: {rate} mut/min	{table}: {rate} mut/min
+	No churn recorded	更新の記録なし
+	Sliding 60-second window active	60 秒スライディングウィンドウが有効
+	🛡️ System & Integrity Health	🛡️ システムと整合性の状態
+	✓ Zero Active Anomalies	✓ 有効な異常はありません
+	🚨 {count} Unacknowledged Alerts	🚨 未確認のアラート {count} 件
+	Watchdog Status: {status}	ウォッチドッグの状態: {status}
+	Awaiting initial manual scan	最初の手動スキャンを待機中
+	NOTIFICATION FEED & REMEDIATION PIPELINE	通知フィードと修復パイプライン
+	Nominal Operating State:	通常の稼働状態:
+	No active operational alerts or threshold violations detected.	有効な運用アラートやしきい値違反は検出されていません。
+	💥 DISASTER	💥 障害
+	🚨 CRITICAL	🚨 重大
+	⚠️ WARNING	⚠️ 警告
+	ℹ️ INFO	ℹ️ 情報
+	✓ Acknowledged	✓ 確認済み
+	✓ Acknowledge	✓ 確認
+	Source Entity:	発生元:
+	View Anomaly Metrics	異常指標を表示
+	Suggested Remediation:	推奨される対処:
+	🧹 Run VACUUM Now	🧹 今すぐ VACUUM を実行
+	🩺 Jump to Doctor & Auto-Repair	🩺 診断と自動修復へ移動
+	📋 Open Table Viewer	📋 テーブルビューアを開く
+	Vacuum executed successfully from notification remediation action	通知の修復アクションから VACUUM を正常に実行しました
+	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version} をポート {port} で初期化しました [準備完了]
+	Warning: control port still on previous database ({error})	警告: 制御ポートは前のデータベースのままです ({error})
+	Could not open {path}: {error}	{path} を開けませんでした: {error}
+	Opened {path} ({count} tables)	{path} を開きました (テーブル {count} 個)
+	Could not create {path}: {error}	{path} を作成できませんでした: {error}
+	Created database {path}	データベース {path} を作成しました
+	Could not create in-memory database: {error}	インメモリデータベースを作成できませんでした: {error}
+	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	新しい空のインメモリデータベース (ディスク上にはありません。保持するには「ファイル」>「コピーを保存...」を使用)
+	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	{label} (Dolt {version}) に接続しました: dolt_log / dolt_diff でバージョン履歴を確認できます。テーブル {count} 個
+	Connected to {label}. {count} tables	{label} に接続しました。テーブル {count} 個
+	Connect to PostgreSQL / Doltgres	PostgreSQL / Doltgres に接続
+	Host	ホスト
+	Port	ポート
+	User	ユーザー
+	Password	パスワード
+	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	プレーン TCP (TLS なし): localhost または信頼できるネットワークで使用してください。パスワードはどこにも保存されません。
+	Connect	接続
+	{path} already exists; VACUUM INTO will not overwrite a file	{path} は既に存在します。VACUUM INTO はファイルを上書きしません
+	Saved a copy to {path}	コピーを {path} に保存しました
+	Save copy failed: {error}	コピーの保存に失敗しました: {error}
+	unknown error	不明なエラー
+	Save Copy of Database As	データベースのコピーを保存
+	DatabaseCraft database	DatabaseCraft データベース
+	SQLite database	SQLite データベース
+	Open SQLite Database	SQLite データベースを開く
+	All files	すべてのファイル
+	New Database File	新規データベースファイル
+	Query executed in {ms} ms: {rows} rows returned	クエリを {ms} ms で実行しました: {rows} 行を返しました
+	SQL error: {error}	SQL エラー: {error}
+	Still translating the previous question...	前の質問をまだ変換中です...
+	Translating question to SQL...	質問を SQL に変換中...
+	Translation worker stopped without an answer	変換ワーカーが回答なしで停止しました
+	read-only	読み取り専用
+	WRITES DATA	データを書き込みます
+	SQL from local model {model} ({effect}, compiled by SQLite, not run yet). Review, then Run.	ローカルモデル {model} による SQL ({effect}、SQLite でコンパイル済み、未実行)。確認してから実行してください。
+	SQL from keyword matcher ({effect}); no model used: {reason}	キーワードマッチャーによる SQL ({effect})。モデル未使用: {reason}
+	SQL from keyword matcher ({effect})	キーワードマッチャーによる SQL ({effect})
+	NLQ error: {error}	NLQ エラー: {error}
+	Local model only	ローカルモデルのみ
+	Keyword matcher	キーワードマッチャー
+	Auto (model, else keywords)	自動 (モデル、なければキーワード)
+	Local model: Ollama on this machine (DATABASECRAFT_OLLAMA_URL, DATABASECRAFT_NLQ_MODEL). Cloud models are never auto-picked.	ローカルモデル: このマシン上の Ollama (DATABASECRAFT_OLLAMA_URL、DATABASECRAFT_NLQ_MODEL)。クラウドモデルが自動で選ばれることはありません。
+	thinking... {secs}s	考え中... {secs}秒
+	Engine: local model {model} - SQL compiled by SQLite, not executed	エンジン: ローカルモデル {model} - SQL は SQLite でコンパイル済み、未実行
+	Engine: keyword matcher (rough match strength {pct}%)	エンジン: キーワードマッチャー (おおよその一致度 {pct}%)
+	No model used: {reason}	モデル未使用: {reason}
+	This statement changes data. Review it before running.	この文はデータを変更します。実行前に確認してください。
+	No table selected for deduplication	重複排除するテーブルが選択されていません
+	Duplicate scan complete (word-overlap similarity)	重複スキャンが完了しました (単語の重なりによる類似度)
+	Schema and Index Advisor scan complete	スキーマとインデックスのアドバイザーのスキャンが完了しました
+	No table selected for synthetic rows	合成行を生成するテーブルが選択されていません
+	Generated and inserted {count} synthetic rows into '{table}'	'{table}' に合成行を {count} 行生成して挿入しました
+	Generated preview of {count} synthetic rows for '{table}'	'{table}' の合成行 {count} 行のプレビューを生成しました
+	Document chunked and ingested into relational, vector, and FTS tables	ドキュメントを分割し、リレーショナル、ベクトル、FTS の各テーブルに取り込みました
+	No table selected for profiling	プロファイルするテーブルが選択されていません
+	Table profiling metrics computed	テーブルのプロファイル指標を計算しました
+	Integrity check finished: [{status}]	整合性チェックが完了しました: [{status}]
+	Constructed turnkey domain database blueprint '{blueprint}'	ターンキー ドメインデータベースのブループリント '{blueprint}' を構築しました
+	Cell updated successfully	セルを更新しました
+	Cell update failed: {error}	セルの更新に失敗しました: {error}
+	Undid last cell edit	直前のセル編集を元に戻しました
+	Redid cell edit	セル編集をやり直しました
+	Undid perspective change	パースペクティブの変更を元に戻しました
+	Redid perspective change	パースペクティブの変更をやり直しました
+	Saved perspective '{name}'	パースペクティブ '{name}' を保存しました
+	Loaded perspective '{name}'	パースペクティブ '{name}' を読み込みました
+	Deleted perspective '{name}'	パースペクティブ '{name}' を削除しました
+	Provide both file path and target table name.	ファイルパスと対象テーブル名の両方を指定してください。
+	Failed to read file: {error}	ファイルを読み込めませんでした: {error}
+	Imported {count} rows into '{table}'.	'{table}' に {count} 行を取り込みました。
+	Imported {count} rows into '{table}'	'{table}' に {count} 行を取り込みました
+	Import error: {error}	取り込みエラー: {error}
+	No table selected for export	書き出すテーブルが選択されていません
+	Export generated for {target}	{target} 向けの書き出しを生成しました
+	Watchdog scan complete in {ms} ms: {emitted} notifications emitted (Health: {health})	ウォッチドッグスキャンが {ms} ms で完了しました: 通知 {emitted} 件を発行 (状態: {health})
+	Acknowledged notification {id}	通知 {id} を確認しました
+	Perspective	パースペクティブ
+	Delete saved perspective '{name}'	保存済みパースペクティブ '{name}' を削除
+	Open SQL & NLQ Console	SQL・NLQ コンソールを開く
+	DATA SOURCES ({count})	データソース ({count})
+	Refresh tables	テーブルを更新
+	Filter tables...	テーブルを絞り込み...
+	Import CSV / JSON Dataset	CSV / JSON データセットを取り込む
+	Import a local .csv or .json (array of objects) file into a new SQLite table:	ローカルの .csv または .json (オブジェクトの配列) ファイルを新しい SQLite テーブルに取り込みます:
+	File Path:	ファイルパス:
+	Table Name:	テーブル名:
+	Import	取り込み
+@plural	Perspective: {n} record|Perspective: {n} records	パースペクティブ: {n} 件のレコード
+@plural	• {n} sprouted subquery|• {n} sprouted subqueries	• 展開したサブクエリ {n} 件
+@plural	• {n} rollup|• {n} rollups	• 集計 {n} 件
+@plural	• {n} column|• {n} columns	• {n} 列
+@plural	Result: {n} row|Result: {n} rows	結果: {n} 行
+@plural	({n} col)|({n} cols)	({n} 列)

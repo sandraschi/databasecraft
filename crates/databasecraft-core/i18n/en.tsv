@@ -94,3 +94,410 @@
 	last query {ms} ms	last query {ms} ms
 	none selected	none selected
 @plural	{n} table|{n} tables	{n} table|{n} tables
+# Views and chat dock (added 2026-12-20).
+	No model selected. Open Settings (Ctrl+,), refresh the model list and pick a local model.	No model selected. Open Settings (Ctrl+,), refresh the model list and pick a local model.
+	Chat failed: {cause}	Chat failed: {cause}
+	Chat worker stopped without an answer.	Chat worker stopped without an answer.
+	Cancelled.	Cancelled.
+	no model - open Settings	no model - open Settings
+	LLM settings (also Ctrl+,)	LLM settings (also Ctrl+,)
+	Close	Close
+	View prompt	View prompt
+	Clear	Clear
+	What the model sees (last send):	What the model sees (last send):
+	Nothing sent yet.	Nothing sent yet.
+	{part}: ~{size} bytes	{part}: ~{size} bytes
+	Ask about this database. Answers come from a local Ollama model reading the skill and the live status. Nothing here changes data.	Ask about this database. Answers come from a local Ollama model reading the skill and the live status. Nothing here changes data.
+	{role}:	{role}:
+	user	user
+	assistant	assistant
+	error	error
+	Thinking on this machine...	Thinking on this machine...
+	Cancel	Cancel
+	Send	Send
+	Ask about this database (Enter sends, Shift+Enter newline)	Ask about this database (Enter sends, Shift+Enter newline)
+	{db} on {engine}	{db} on {engine}
+	Tables	Tables
+	Open the Table Grid	Open the Table Grid
+	Open the Relational Canvas	Open the Relational Canvas
+	Watchdog alerts	Watchdog alerts
+	Open Alerts and Watchdog	Open Alerts and Watchdog
+	Local model	Local model
+	Open the NLQ console	Open the NLQ console
+	no perspective open	no perspective open
+	open	open
+	idle	idle
+	nested views without row duplication	nested views without row duplication
+	no check yet	no check yet
+	none	none
+	NLQ and chat ready	NLQ and chat ready
+	pick one in Settings	pick one in Settings
+	Open database	Open database
+	New in-memory	New in-memory
+	SQL console	SQL console
+	Schema ERD	Schema ERD
+	Recent databases	Recent databases
+	No recent databases yet. Open a file to pin it here.	No recent databases yet. Open a file to pin it here.
+	At a glance	At a glance
+	Database	Database
+	Alerts waiting	Alerts waiting
+	Watchdog	Watchdog
+	Writes need confirmation. Passwords are never stored. Server targets skip SQLite-only tools and say so.	Writes need confirmation. Passwords are never stored. Server targets skip SQLite-only tools and say so.
+	AI Copilot & Workflow Automation Engine	AI Copilot & Workflow Automation Engine
+	💬 NL to SQL	💬 NL to SQL
+	🔍 Fuzzy Dedupe	🔍 Fuzzy Dedupe
+	🧪 Synthetic Data	🧪 Synthetic Data
+	🛡️ Schema Advisor	🛡️ Schema Advisor
+	📄 Document Ingest	📄 Document Ingest
+	Ask a question about the open database in plain language:	Ask a question about the open database in plain language:
+	⚡ Synthesize SQL	⚡ Synthesize SQL
+	unknown	unknown
+	Error: {error}	Error: {error}
+	Generated SQL Statement:	Generated SQL Statement:
+	Explanation: {explanation}	Explanation: {explanation}
+	Target Table: {table}	Target Table: {table}
+	I have reviewed this statement and want it to change the data	I have reviewed this statement and want it to change the data
+	▶ Execute Generated Query	▶ Execute Generated Query
+	Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):	Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):
+	None	None
+	Column:	Column:
+	Similarity Threshold:	Similarity Threshold:
+	sim	sim
+	🔍 Find Duplicates	🔍 Find Duplicates
+	Evaluated {pairs} pairs • Found {clusters} duplicate clusters	Evaluated {pairs} pairs • Found {clusters} duplicate clusters
+	{pct}% Match	{pct}% Match
+	Record #{id_a} vs #{id_b}	Record #{id_a} vs #{id_b}
+	A: '{text}'	A: '{text}'
+	B: '{text}'	B: '{text}'
+	Generate realistic, context-aware synthetic rows with valid foreign keys:	Generate realistic, context-aware synthetic rows with valid foreign keys:
+	Row Count:	Row Count:
+	Insert directly into database	Insert directly into database
+	🧪 Generate Rows	🧪 Generate Rows
+	Generated {count} records (inserted: {inserted})	Generated {count} records (inserted: {inserted})
+	Scan schema for missing indexes, primary keys, and performance bottlenecks:	Scan schema for missing indexes, primary keys, and performance bottlenecks:
+	🛡️ Scan Schema	🛡️ Scan Schema
+	Inspected {tables} tables • Found {issues} optimization recommendations	Inspected {tables} tables • Found {issues} optimization recommendations
+	Table '{table}': {issue}	Table '{table}': {issue}
+	Fix DDL: {ddl}	Fix DDL: {ddl}
+	Ingest unstructured text or notes with automatic section chunking and vector indexing:	Ingest unstructured text or notes with automatic section chunking and vector indexing:
+	Title:	Title:
+	Tags (comma separated):	Tags (comma separated):
+	📄 Ingest & Chunk	📄 Ingest & Chunk
+	Document Content (Markdown):	Document Content (Markdown):
+	Successfully indexed {chunks} chunks into tables: '{table}', '{vector}', '{fts}'	Successfully indexed {chunks} chunks into tables: '{table}', '{vector}', '{fts}'
+	RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)	RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)
+	Search Query:	Search Query:
+	⚡ Search	⚡ Search
+	Retrieved {count} hits (retrieval mode: {mode}):	Retrieved {count} hits (retrieval mode: {mode}):
+	#{rank}: ID {id}	#{rank}: ID {id}
+	Similarity Score: {score}	Similarity Score: {score}
+	Root:	Root:
+	Filter:	Filter:
+	Fields & Joins	Fields & Joins
+	Hide SQL	Hide SQL
+	View SQL	View SQL
+	↻ Reload	↻ Reload
+	↶ Undo ({n})	↶ Undo ({n})
+	Undo perspective change	Undo perspective change
+	↷ Redo ({n})	↷ Redo ({n})
+	Redo perspective change	Redo perspective change
+	Save...	Save...
+	Density:	Density:
+	↩ Undo ({n})	↩ Undo ({n})
+	↪ Redo ({n})	↪ Redo ({n})
+	⇲ Reset Widths	⇲ Reset Widths
+	Save Perspective:	Save Perspective:
+	perspective name...	perspective name...
+	Save	Save
+	Relations:	Relations:
+	+ Inline: {name}	+ Inline: {name}
+	Filters:	Filters:
+	Clear all	Clear all
+	× Filter	× Filter
+	+ Filter	+ Filter
+	contains	contains
+	is null	is null
+	is not null	is not null
+	value...	value...
+	Apply	Apply
+	Compiled SQLite JSON Aggregation Query:	Compiled SQLite JSON Aggregation Query:
+	• Execution Latency: {lat}ms	• Execution Latency: {lat}ms
+	Next ›	Next ›
+	Page {page}	Page {page}
+	‹ Prev	‹ Prev
+	Rows:	Rows:
+	Sprout {name} (1:N)	Sprout {name} (1:N)
+	Sprout {name} (N:1)	Sprout {name} (N:1)
+	Inline {name} (N:1)	Inline {name} (N:1)
+	{n} INLINED	{n} INLINED
+	∑ ROLLUPS	∑ ROLLUPS
+	fx FORMULAS	fx FORMULAS
+	Toggle Sort	Toggle Sort
+	Hide Column	Hide Column
+	Reset Width	Reset Width
+	⇄ Reordering Column:	⇄ Reordering Column:
+	Filter: {col} IS NULL	Filter: {col} IS NULL
+	Filter: {col} IS NOT NULL	Filter: {col} IS NOT NULL
+	Filter: {col} = {value}	Filter: {col} = {value}
+	Filter: {col} != {value}	Filter: {col} != {value}
+	Copy Value	Copy Value
+	Edit Cell	Edit Cell
+	(empty)	(empty)
+	Canvas Error: {error}	Canvas Error: {error}
+	Unknown	Unknown
+	Select a table from the left navigation rail to initialize the Relational Canvas.	Select a table from the left navigation rail to initialize the Relational Canvas.
+	Root Table Columns	Root Table Columns
+	Show All	Show All
+	Hide All	Hide All
+	Nested Relation Columns	Nested Relation Columns
+	Add Inline Rollup Metric:	Add Inline Rollup Metric:
+	Target Col:	Target Col:
+	Func:	Func:
+	Alias:	Alias:
+	+ Add Rollup	+ Add Rollup
+	Add Calculated Formula Column (fx):	Add Calculated Formula Column (fx):
+	Expr:	Expr:
+	e.g. freight * 1.15	e.g. freight * 1.15
+	+ Add Formula	+ Add Formula
+	Close Palette	Close Palette
+	{new_alerts} new, {total} waiting	{new_alerts} new, {total} waiting
+	Table: {table}	Table: {table}
+	✨ Open in Relational Canvas	✨ Open in Relational Canvas
+	Search filter:	Search filter:
+	⟳ Reload	⟳ Reload
+	Showing {shown} of {total} rows	Showing {shown} of {total} rows
+	Select a table from the left navigation rail or click Seed above to populate data.	Select a table from the left navigation rail or click Seed above to populate data.
+	SQL & Natural Language Query Console	SQL & Natural Language Query Console
+	🤖 Ask in plain language:	🤖 Ask in plain language:
+	⚡ Translate to SQL	⚡ Translate to SQL
+	Target: {table}	Target: {table}
+	▶ Run Query (Ctrl+Enter)	▶ Run Query (Ctrl+Enter)
+	Templates:	Templates:
+	Query Error: {error}	Query Error: {error}
+	Database Schema Inspector & Visual ERD	Database Schema Inspector & Visual ERD
+	🛡️ Run Index Advisor	🛡️ Run Index Advisor
+	Data Profiler & Quality Metrics: {table}	Data Profiler & Quality Metrics: {table}
+	⟳ Re-profile	⟳ Re-profile
+	Total Records: {rows} • Table: {table}	Total Records: {rows} • Table: {table}
+	Column	Column
+	Type	Type
+	Nulls	Nulls
+	Distinct Values	Distinct Values
+	Min Bound	Min Bound
+	Max Bound	Max Bound
+	Database Health Inspector, Integrity Doctor & Repair Suite	Database Health Inspector, Integrity Doctor & Repair Suite
+	🩺 Run Full Diagnostic Scan	🩺 Run Full Diagnostic Scan
+	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.
+	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.
+	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.
+	{icon} Database Status:	{icon} Database Status:
+	B-Tree Integrity: {result}	B-Tree Integrity: {result}
+	PASS (ok)	PASS (ok)
+	FAIL	FAIL
+	Foreign Key Violations: {count} orphans	Foreign Key Violations: {count} orphans
+	Inspected Tables: {count}	Inspected Tables: {count}
+	Detected Anomalies & Inconsistencies:	Detected Anomalies & Inconsistencies:
+	• [B-Tree Corruption] {error}	• [B-Tree Corruption] {error}
+	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})
+	Automated Repair & Salvage Center	Automated Repair & Salvage Center
+	⚡ Auto-Repair Sequence	⚡ Auto-Repair Sequence
+	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.
+	🔧 Execute Auto-Repair	🔧 Execute Auto-Repair
+	🔨 Rebuild B-Tree Indexes	🔨 Rebuild B-Tree Indexes
+	Rebuilds all database indexes from table data without modifying rows.	Rebuilds all database indexes from table data without modifying rows.
+	🔨 Execute REINDEX	🔨 Execute REINDEX
+	🧹 Purge Orphaned FK Rows	🧹 Purge Orphaned FK Rows
+	Deletes orphaned child records that violate foreign key integrity.	Deletes orphaned child records that violate foreign key integrity.
+	🧹 Purge FK Orphans	🧹 Purge FK Orphans
+	🛡️ Salvage & Clean Clone	🛡️ Salvage & Clean Clone
+	Recovers surviving schemas and rows row-by-row into a brand new clean file.	Recovers surviving schemas and rows row-by-row into a brand new clean file.
+	Path:	Path:
+	🛡️ Salvage to Clean Clone	🛡️ Salvage to Clean Clone
+	Last Repair Execution Log:	Last Repair Execution Log:
+	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.
+	🏗️ Turnkey Domain Database Constructor	🏗️ Turnkey Domain Database Constructor
+	⟳ Refresh Blueprints	⟳ Refresh Blueprints
+	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.
+	🏢 Small Business	🏢 Small Business
+	Commerce & Trade	Commerce & Trade
+	Customers, Products, Invoices, Items, Payments + FTS5	Customers, Products, Invoices, Items, Payments + FTS5
+	🏆 Club & Society	🏆 Club & Society
+	Community & Sports	Community & Sports
+	Tiers, Members, Teams, Dues, Events + FTS5	Tiers, Members, Teams, Dues, Events + FTS5
+	🩺 Medical Clinic	🩺 Medical Clinic
+	Healthcare & Practice	Healthcare & Practice
+	Practitioners, Patients, Appointments, Notes, Vectors	Practitioners, Patients, Appointments, Notes, Vectors
+	🎨 Creative Studio	🎨 Creative Studio
+	Production & Media	Production & Media
+	Clients, Projects, Deliverables, Time Logs + FTS5	Clients, Projects, Deliverables, Time Logs + FTS5
+	🏡 Real Estate	🏡 Real Estate
+	Property & Leasing	Property & Leasing
+	Properties, Units, Tenants, Leases, Tickets + FTS5	Properties, Units, Tenants, Leases, Tickets + FTS5
+	● ACTIVE: {name}	● ACTIVE: {name}
+	Selected	Selected
+	Choose	Choose
+	🔧 Field Service	🔧 Field Service
+	Contractors & Trades	Contractors & Trades
+	Accounts, Technicians, Work Orders, Parts, Invoices	Accounts, Technicians, Work Orders, Parts, Invoices
+	🍽️ Restaurant Dining	🍽️ Restaurant Dining
+	Hospitality & Tables	Hospitality & Tables
+	Sections, Tables, Guests, Reservations, Allergies	Sections, Tables, Guests, Reservations, Allergies
+	⚖️ Legal Practice	⚖️ Legal Practice
+	Law & Case Docket	Law & Case Docket
+	Clients, Matters, Filings, Deadlines, Time Logs	Clients, Matters, Filings, Deadlines, Time Logs
+	🚗 Auto Garage	🚗 Auto Garage
+	Workshop & Fleet	Workshop & Fleet
+	Owners, Vehicles, Job Cards, Parts, MOT Tests	Owners, Vehicles, Job Cards, Parts, MOT Tests
+	🎓 Academy & School	🎓 Academy & School
+	Education & Tutoring	Education & Tutoring
+	Instructors, Students, Courses, Cohorts, Roll Call	Instructors, Students, Courses, Cohorts, Roll Call
+	Configuration Options:	Configuration Options:
+	Seed Realistic Starter Records	Seed Realistic Starter Records
+	Enable FTS5 Full-Text & Vector Search Tables	Enable FTS5 Full-Text & Vector Search Tables
+	🚀 Construct Blueprint Now	🚀 Construct Blueprint Now
+	✔ SUCCESS:	✔ SUCCESS:
+	Constructed Blueprint '{name}' ({id})	Constructed Blueprint '{name}' ({id})
+	• Tables Created: {count}	• Tables Created: {count}
+	• Indexes Created: {count}	• Indexes Created: {count}
+	• Starter Records Seeded: {count}	• Starter Records Seeded: {count}
+	Tables: {names}	Tables: {names}
+	✖ Construction Error: {error}	✖ Construction Error: {error}
+	Select a domain archetype above and click 'Construct Blueprint Now' to create the schema and starter records.	Select a domain archetype above and click 'Construct Blueprint Now' to create the schema and starter records.
+	Cross-Craft Multi-App Data Merge	Cross-Craft Multi-App Data Merge
+	Target Application:	Target Application:
+	🚀 Generate Merge Payload	🚀 Generate Merge Payload
+	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 CTO Operations Watchdog & Anomaly Alert Bus
+	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.
+	🔍 Run Watchdog Scan Now	🔍 Run Watchdog Scan Now
+	⟳ Refresh Feed	⟳ Refresh Feed
+	Unacknowledged only	Unacknowledged only
+	Severity:	Severity:
+	All	All
+	Warning+	Warning+
+	Critical+	Critical+
+	💽 Storage & WAL Health	💽 Storage & WAL Health
+	DB Size: {size} MB	DB Size: {size} MB
+	WAL Size: {size} KB	WAL Size: {size} KB
+	In-Memory / Default	In-Memory / Default
+	Click 'Run Watchdog Scan' to measure disk	Click 'Run Watchdog Scan' to measure disk
+	⚡ Quiescent Table Churn	⚡ Quiescent Table Churn
+	Monitored: employees, roles, config	Monitored: employees, roles, config
+	Threshold: ≤10 mut/min	Threshold: ≤10 mut/min
+	All static tables quiescent (0 mut/min)	All static tables quiescent (0 mut/min)
+	{table}: {rate} mut/min	{table}: {rate} mut/min
+	No churn recorded	No churn recorded
+	Sliding 60-second window active	Sliding 60-second window active
+	🛡️ System & Integrity Health	🛡️ System & Integrity Health
+	✓ Zero Active Anomalies	✓ Zero Active Anomalies
+	🚨 {count} Unacknowledged Alerts	🚨 {count} Unacknowledged Alerts
+	Watchdog Status: {status}	Watchdog Status: {status}
+	Awaiting initial manual scan	Awaiting initial manual scan
+	NOTIFICATION FEED & REMEDIATION PIPELINE	NOTIFICATION FEED & REMEDIATION PIPELINE
+	Nominal Operating State:	Nominal Operating State:
+	No active operational alerts or threshold violations detected.	No active operational alerts or threshold violations detected.
+	💥 DISASTER	💥 DISASTER
+	🚨 CRITICAL	🚨 CRITICAL
+	⚠️ WARNING	⚠️ WARNING
+	ℹ️ INFO	ℹ️ INFO
+	✓ Acknowledged	✓ Acknowledged
+	✓ Acknowledge	✓ Acknowledge
+	Source Entity:	Source Entity:
+	View Anomaly Metrics	View Anomaly Metrics
+	Suggested Remediation:	Suggested Remediation:
+	🧹 Run VACUUM Now	🧹 Run VACUUM Now
+	🩺 Jump to Doctor & Auto-Repair	🩺 Jump to Doctor & Auto-Repair
+	📋 Open Table Viewer	📋 Open Table Viewer
+	Vacuum executed successfully from notification remediation action	Vacuum executed successfully from notification remediation action
+	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version} initialized on Port {port} [Ready]
+	Warning: control port still on previous database ({error})	Warning: control port still on previous database ({error})
+	Could not open {path}: {error}	Could not open {path}: {error}
+	Opened {path} ({count} tables)	Opened {path} ({count} tables)
+	Could not create {path}: {error}	Could not create {path}: {error}
+	Created database {path}	Created database {path}
+	Could not create in-memory database: {error}	Could not create in-memory database: {error}
+	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)
+	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables
+	Connected to {label}. {count} tables	Connected to {label}. {count} tables
+	Connect to PostgreSQL / Doltgres	Connect to PostgreSQL / Doltgres
+	Host	Host
+	Port	Port
+	User	User
+	Password	Password
+	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.
+	Connect	Connect
+	{path} already exists; VACUUM INTO will not overwrite a file	{path} already exists; VACUUM INTO will not overwrite a file
+	Saved a copy to {path}	Saved a copy to {path}
+	Save copy failed: {error}	Save copy failed: {error}
+	unknown error	unknown error
+	Save Copy of Database As	Save Copy of Database As
+	DatabaseCraft database	DatabaseCraft database
+	SQLite database	SQLite database
+	Open SQLite Database	Open SQLite Database
+	All files	All files
+	New Database File	New Database File
+	Query executed in {ms} ms: {rows} rows returned	Query executed in {ms} ms: {rows} rows returned
+	SQL error: {error}	SQL error: {error}
+	Still translating the previous question...	Still translating the previous question...
+	Translating question to SQL...	Translating question to SQL...
+	Translation worker stopped without an answer	Translation worker stopped without an answer
+	read-only	read-only
+	WRITES DATA	WRITES DATA
+	SQL from local model {model} ({effect}, compiled by SQLite, not run yet). Review, then Run.	SQL from local model {model} ({effect}, compiled by SQLite, not run yet). Review, then Run.
+	SQL from keyword matcher ({effect}); no model used: {reason}	SQL from keyword matcher ({effect}); no model used: {reason}
+	SQL from keyword matcher ({effect})	SQL from keyword matcher ({effect})
+	NLQ error: {error}	NLQ error: {error}
+	Local model only	Local model only
+	Keyword matcher	Keyword matcher
+	Auto (model, else keywords)	Auto (model, else keywords)
+	Local model: Ollama on this machine (DATABASECRAFT_OLLAMA_URL, DATABASECRAFT_NLQ_MODEL). Cloud models are never auto-picked.	Local model: Ollama on this machine (DATABASECRAFT_OLLAMA_URL, DATABASECRAFT_NLQ_MODEL). Cloud models are never auto-picked.
+	thinking... {secs}s	thinking... {secs}s
+	Engine: local model {model} - SQL compiled by SQLite, not executed	Engine: local model {model} - SQL compiled by SQLite, not executed
+	Engine: keyword matcher (rough match strength {pct}%)	Engine: keyword matcher (rough match strength {pct}%)
+	No model used: {reason}	No model used: {reason}
+	This statement changes data. Review it before running.	This statement changes data. Review it before running.
+	No table selected for deduplication	No table selected for deduplication
+	Duplicate scan complete (word-overlap similarity)	Duplicate scan complete (word-overlap similarity)
+	Schema and Index Advisor scan complete	Schema and Index Advisor scan complete
+	No table selected for synthetic rows	No table selected for synthetic rows
+	Generated and inserted {count} synthetic rows into '{table}'	Generated and inserted {count} synthetic rows into '{table}'
+	Generated preview of {count} synthetic rows for '{table}'	Generated preview of {count} synthetic rows for '{table}'
+	Document chunked and ingested into relational, vector, and FTS tables	Document chunked and ingested into relational, vector, and FTS tables
+	No table selected for profiling	No table selected for profiling
+	Table profiling metrics computed	Table profiling metrics computed
+	Integrity check finished: [{status}]	Integrity check finished: [{status}]
+	Constructed turnkey domain database blueprint '{blueprint}'	Constructed turnkey domain database blueprint '{blueprint}'
+	Cell updated successfully	Cell updated successfully
+	Cell update failed: {error}	Cell update failed: {error}
+	Undid last cell edit	Undid last cell edit
+	Redid cell edit	Redid cell edit
+	Undid perspective change	Undid perspective change
+	Redid perspective change	Redid perspective change
+	Saved perspective '{name}'	Saved perspective '{name}'
+	Loaded perspective '{name}'	Loaded perspective '{name}'
+	Deleted perspective '{name}'	Deleted perspective '{name}'
+	Provide both file path and target table name.	Provide both file path and target table name.
+	Failed to read file: {error}	Failed to read file: {error}
+	Imported {count} rows into '{table}'.	Imported {count} rows into '{table}'.
+	Imported {count} rows into '{table}'	Imported {count} rows into '{table}'
+	Import error: {error}	Import error: {error}
+	No table selected for export	No table selected for export
+	Export generated for {target}	Export generated for {target}
+	Watchdog scan complete in {ms} ms: {emitted} notifications emitted (Health: {health})	Watchdog scan complete in {ms} ms: {emitted} notifications emitted (Health: {health})
+	Acknowledged notification {id}	Acknowledged notification {id}
+	Perspective	Perspective
+	Delete saved perspective '{name}'	Delete saved perspective '{name}'
+	Open SQL & NLQ Console	Open SQL & NLQ Console
+	DATA SOURCES ({count})	DATA SOURCES ({count})
+	Refresh tables	Refresh tables
+	Filter tables...	Filter tables...
+	Import CSV / JSON Dataset	Import CSV / JSON Dataset
+	Import a local .csv or .json (array of objects) file into a new SQLite table:	Import a local .csv or .json (array of objects) file into a new SQLite table:
+	File Path:	File Path:
+	Table Name:	Table Name:
+	Import	Import
+@plural	Perspective: {n} record|Perspective: {n} records	Perspective: {n} record|Perspective: {n} records
+@plural	• {n} sprouted subquery|• {n} sprouted subqueries	• {n} sprouted subquery|• {n} sprouted subqueries
+@plural	• {n} rollup|• {n} rollups	• {n} rollup|• {n} rollups
+@plural	• {n} column|• {n} columns	• {n} column|• {n} columns
+@plural	Result: {n} row|Result: {n} rows	Result: {n} row|Result: {n} rows
+@plural	({n} col)|({n} cols)	({n} col)|({n} cols)
