@@ -584,3 +584,27 @@
 	CSV file	CSV ファイル
 	Export CSV...	CSV 書き出し...
 	Export Query Result as CSV...	クエリ結果を CSV で書き出し...
+# Schema compare (added 2026-12-20).
+	Schema comparison finished	スキーマの比較が完了しました
+	Schema comparison failed: {error}	スキーマの比較に失敗しました: {error}
+	Compare with database file	データベースファイルと比較
+	Compare with another database	別のデータベースと比較
+	Shows which tables, columns, foreign keys and indexes differ between this database and another one. The other database is only read.	このデータベースと別のデータベースで、どのテーブル、列、外部キー、インデックスが異なるかを表示します。もう一方のデータベースは読み取るだけです。
+	Choose file...	ファイルを選択...
+	Saved connection...	保存済みの接続...
+	or server URL:	またはサーバー URL:
+	Compare	比較
+	Could not compare: {error}	比較できませんでした: {error}
+	Compared with {other}	{other} と比較
+	Tables only here: {tables}	こちらにのみあるテーブル: {tables}
+	Tables only there: {tables}	相手側にのみあるテーブル: {tables}
+	Table '{table}' differs	テーブル '{table}' に違いがあります
+	Columns only here:	こちらにのみある列:
+	Columns only there:	相手側にのみある列:
+	Column {column}: here {left}, there {right}	列 {column}: こちら {left}、相手側 {right}
+	Foreign keys only here:	こちらにのみある外部キー:
+	Foreign keys only there:	相手側にのみある外部キー:
+	Indexes only here:	こちらにのみあるインデックス:
+	Indexes only there:	相手側にのみあるインデックス:
+@plural	✅ Same schema: {n} table matches.|✅ Same schema: all {n} tables match.	✅ スキーマは同じです: {n} 個のテーブルがすべて一致します。
+@plural	{n} table is the same.|{n} tables are the same.	{n} 個のテーブルが同じです。

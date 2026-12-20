@@ -584,3 +584,27 @@
 	CSV file	Fichier CSV
 	Export CSV...	Exporter en CSV...
 	Export Query Result as CSV...	Exporter le résultat de la requête en CSV...
+# Schema compare (added 2026-12-20).
+	Schema comparison finished	Comparaison des schémas terminée
+	Schema comparison failed: {error}	Échec de la comparaison des schémas : {error}
+	Compare with database file	Comparer avec un fichier de base de données
+	Compare with another database	Comparer avec une autre base de données
+	Shows which tables, columns, foreign keys and indexes differ between this database and another one. The other database is only read.	Indique quelles tables, colonnes, clés étrangères et index diffèrent entre cette base de données et une autre. L'autre base est uniquement lue.
+	Choose file...	Choisir un fichier...
+	Saved connection...	Connexion enregistrée...
+	or server URL:	ou URL du serveur :
+	Compare	Comparer
+	Could not compare: {error}	Comparaison impossible : {error}
+	Compared with {other}	Comparé avec {other}
+	Tables only here: {tables}	Tables uniquement ici : {tables}
+	Tables only there: {tables}	Tables uniquement là-bas : {tables}
+	Table '{table}' differs	La table '{table}' diffère
+	Columns only here:	Colonnes uniquement ici :
+	Columns only there:	Colonnes uniquement là-bas :
+	Column {column}: here {left}, there {right}	Colonne {column} : ici {left}, là-bas {right}
+	Foreign keys only here:	Clés étrangères uniquement ici :
+	Foreign keys only there:	Clés étrangères uniquement là-bas :
+	Indexes only here:	Index uniquement ici :
+	Indexes only there:	Index uniquement là-bas :
+@plural	✅ Same schema: {n} table matches.|✅ Same schema: all {n} tables match.	✅ Même schéma : {n} table correspond.|✅ Même schéma : les {n} tables correspondent.
+@plural	{n} table is the same.|{n} tables are the same.	{n} table est identique.|{n} tables sont identiques.

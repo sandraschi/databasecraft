@@ -584,3 +584,27 @@
 	CSV file	CSV 文件
 	Export CSV...	导出 CSV...
 	Export Query Result as CSV...	将查询结果导出为 CSV...
+# Schema compare (added 2026-12-20).
+	Schema comparison finished	架构比较已完成
+	Schema comparison failed: {error}	架构比较失败：{error}
+	Compare with database file	与数据库文件比较
+	Compare with another database	与另一个数据库比较
+	Shows which tables, columns, foreign keys and indexes differ between this database and another one. The other database is only read.	显示此数据库与另一个数据库之间哪些表、列、外键和索引不同。另一个数据库只会被读取。
+	Choose file...	选择文件...
+	Saved connection...	已保存的连接...
+	or server URL:	或服务器 URL：
+	Compare	比较
+	Could not compare: {error}	无法比较：{error}
+	Compared with {other}	已与 {other} 比较
+	Tables only here: {tables}	仅此处有的表：{tables}
+	Tables only there: {tables}	仅对方有的表：{tables}
+	Table '{table}' differs	表 '{table}' 不同
+	Columns only here:	仅此处有的列：
+	Columns only there:	仅对方有的列：
+	Column {column}: here {left}, there {right}	列 {column}：此处 {left}，对方 {right}
+	Foreign keys only here:	仅此处有的外键：
+	Foreign keys only there:	仅对方有的外键：
+	Indexes only here:	仅此处有的索引：
+	Indexes only there:	仅对方有的索引：
+@plural	✅ Same schema: {n} table matches.|✅ Same schema: all {n} tables match.	✅ 架构相同：全部 {n} 个表一致。
+@plural	{n} table is the same.|{n} tables are the same.	{n} 个表相同。

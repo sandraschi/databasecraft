@@ -584,3 +584,27 @@
 	CSV file	CSV 파일
 	Export CSV...	CSV 내보내기...
 	Export Query Result as CSV...	쿼리 결과를 CSV로 내보내기...
+# Schema compare (added 2026-12-20).
+	Schema comparison finished	스키마 비교 완료
+	Schema comparison failed: {error}	스키마 비교 실패: {error}
+	Compare with database file	데이터베이스 파일과 비교
+	Compare with another database	다른 데이터베이스와 비교
+	Shows which tables, columns, foreign keys and indexes differ between this database and another one. The other database is only read.	이 데이터베이스와 다른 데이터베이스 사이에서 어떤 테이블, 열, 외래 키, 인덱스가 다른지 보여 줍니다. 다른 데이터베이스는 읽기만 합니다.
+	Choose file...	파일 선택...
+	Saved connection...	저장된 연결...
+	or server URL:	또는 서버 URL:
+	Compare	비교
+	Could not compare: {error}	비교할 수 없습니다: {error}
+	Compared with {other}	{other}와(과) 비교함
+	Tables only here: {tables}	여기에만 있는 테이블: {tables}
+	Tables only there: {tables}	저쪽에만 있는 테이블: {tables}
+	Table '{table}' differs	테이블 '{table}'이(가) 다릅니다
+	Columns only here:	여기에만 있는 열:
+	Columns only there:	저쪽에만 있는 열:
+	Column {column}: here {left}, there {right}	열 {column}: 여기 {left}, 저쪽 {right}
+	Foreign keys only here:	여기에만 있는 외래 키:
+	Foreign keys only there:	저쪽에만 있는 외래 키:
+	Indexes only here:	여기에만 있는 인덱스:
+	Indexes only there:	저쪽에만 있는 인덱스:
+@plural	✅ Same schema: {n} table matches.|✅ Same schema: all {n} tables match.	✅ 스키마가 같습니다: 테이블 {n}개가 모두 일치합니다.
+@plural	{n} table is the same.|{n} tables are the same.	테이블 {n}개가 같습니다.
