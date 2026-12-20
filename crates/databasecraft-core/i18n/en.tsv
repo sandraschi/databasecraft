@@ -608,3 +608,20 @@
 	Indexes only there:	Indexes only there:
 @plural	✅ Same schema: {n} table matches.|✅ Same schema: all {n} tables match.	✅ Same schema: {n} table matches.|✅ Same schema: all {n} tables match.
 @plural	{n} table is the same.|{n} tables are the same.	{n} table is the same.|{n} tables are the same.
+# Table search (added 2026-12-20).
+	Search: {hits} hits in {tables} tables	Search: {hits} hits in {tables} tables
+	Search failed: {error}	Search failed: {error}
+	Indexed {table} for search ({rows} rows)	Indexed {table} for search ({rows} rows)
+	Removed the search index of {table}	Removed the search index of {table}
+	Could not change the search index: {error}	Could not change the search index: {error}
+	Search Tables	Search Tables
+	Finds rows in the open database that contain every word you type, in any text column. A word ending in * matches its start (inv* finds invoice). Tables with a search index answer faster, ranked, and ignore accents.	Finds rows in the open database that contain every word you type, in any text column. A word ending in * matches its start (inv* finds invoice). Tables with a search index answer faster, ranked, and ignore accents.
+	Words to find	Words to find
+	All tables	All tables
+	Search	Search
+	Nothing found for "{query}" in {n} tables.	Nothing found for "{query}" in {n} tables.
+	(search index)	(search index)
+	Remove index	Remove index
+	(scanned)	(scanned)
+	Index for faster search	Index for faster search
+@plural	{n} hit|{n} hits	{n} hit|{n} hits

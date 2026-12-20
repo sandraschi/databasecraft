@@ -608,3 +608,20 @@
 	Indexes only there:	仅对方有的索引：
 @plural	✅ Same schema: {n} table matches.|✅ Same schema: all {n} tables match.	✅ 架构相同：全部 {n} 个表一致。
 @plural	{n} table is the same.|{n} tables are the same.	{n} 个表相同。
+# Table search (added 2026-12-20).
+	Search: {hits} hits in {tables} tables	搜索：在 {tables} 个表中找到 {hits} 条
+	Search failed: {error}	搜索失败：{error}
+	Indexed {table} for search ({rows} rows)	已为搜索索引 {table}（{rows} 行）
+	Removed the search index of {table}	已删除 {table} 的搜索索引
+	Could not change the search index: {error}	无法更改搜索索引：{error}
+	Search Tables	搜索表
+	Finds rows in the open database that contain every word you type, in any text column. A word ending in * matches its start (inv* finds invoice). Tables with a search index answer faster, ranked, and ignore accents.	在打开的数据库中查找在任一文本列中包含您输入的每个词的行。以 * 结尾的词匹配其开头（inv* 可找到 invoice）。有搜索索引的表响应更快、按相关度排序，并忽略重音符号。
+	Words to find	要查找的词
+	All tables	所有表
+	Search	搜索
+	Nothing found for "{query}" in {n} tables.	在 {n} 个表中未找到“{query}”。
+	(search index)	（搜索索引）
+	Remove index	删除索引
+	(scanned)	（逐行扫描）
+	Index for faster search	建立索引以加快搜索
+@plural	{n} hit|{n} hits	{n} 条

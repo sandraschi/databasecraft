@@ -608,3 +608,20 @@
 	Indexes only there:	Indizes nur dort:
 @plural	✅ Same schema: {n} table matches.|✅ Same schema: all {n} tables match.	✅ Gleiches Schema: {n} Tabelle stimmt überein.|✅ Gleiches Schema: alle {n} Tabellen stimmen überein.
 @plural	{n} table is the same.|{n} tables are the same.	{n} Tabelle ist gleich.|{n} Tabellen sind gleich.
+# Table search (added 2026-12-20).
+	Search: {hits} hits in {tables} tables	Suche: {hits} Treffer in {tables} Tabellen
+	Search failed: {error}	Suche fehlgeschlagen: {error}
+	Indexed {table} for search ({rows} rows)	{table} für die Suche indiziert ({rows} Zeilen)
+	Removed the search index of {table}	Suchindex von {table} entfernt
+	Could not change the search index: {error}	Suchindex konnte nicht geändert werden: {error}
+	Search Tables	Tabellen durchsuchen
+	Finds rows in the open database that contain every word you type, in any text column. A word ending in * matches its start (inv* finds invoice). Tables with a search index answer faster, ranked, and ignore accents.	Findet Zeilen der geöffneten Datenbank, die jedes eingegebene Wort in einer beliebigen Textspalte enthalten. Ein Wort mit * am Ende passt auf seinen Anfang (rech* findet Rechnung). Tabellen mit Suchindex antworten schneller, sortiert nach Relevanz, und ignorieren Akzente.
+	Words to find	Gesuchte Wörter
+	All tables	Alle Tabellen
+	Search	Suchen
+	Nothing found for "{query}" in {n} tables.	Nichts gefunden für „{query}“ in {n} Tabellen.
+	(search index)	(Suchindex)
+	Remove index	Index entfernen
+	(scanned)	(durchsucht)
+	Index for faster search	Für schnellere Suche indizieren
+@plural	{n} hit|{n} hits	{n} Treffer|{n} Treffer

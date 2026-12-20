@@ -608,3 +608,20 @@
 	Indexes only there:	相手側にのみあるインデックス:
 @plural	✅ Same schema: {n} table matches.|✅ Same schema: all {n} tables match.	✅ スキーマは同じです: {n} 個のテーブルがすべて一致します。
 @plural	{n} table is the same.|{n} tables are the same.	{n} 個のテーブルが同じです。
+# Table search (added 2026-12-20).
+	Search: {hits} hits in {tables} tables	検索: {tables} 個のテーブルで {hits} 件
+	Search failed: {error}	検索に失敗しました: {error}
+	Indexed {table} for search ({rows} rows)	{table} を検索用にインデックス化しました ({rows} 行)
+	Removed the search index of {table}	{table} の検索インデックスを削除しました
+	Could not change the search index: {error}	検索インデックスを変更できませんでした: {error}
+	Search Tables	テーブルを検索
+	Finds rows in the open database that contain every word you type, in any text column. A word ending in * matches its start (inv* finds invoice). Tables with a search index answer faster, ranked, and ignore accents.	開いているデータベースから、入力したすべての語をいずれかのテキスト列に含む行を探します。* で終わる語は前方一致になります (inv* は invoice に一致)。検索インデックスのあるテーブルは、より速く関連度順に答え、アクセントを無視します。
+	Words to find	検索する語
+	All tables	すべてのテーブル
+	Search	検索
+	Nothing found for "{query}" in {n} tables.	{n} 個のテーブルで「{query}」は見つかりませんでした。
+	(search index)	(検索インデックス)
+	Remove index	インデックスを削除
+	(scanned)	(全件走査)
+	Index for faster search	高速検索用にインデックス化
+@plural	{n} hit|{n} hits	{n} 件
