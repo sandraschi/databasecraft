@@ -484,6 +484,97 @@ fn test_shell_menu_bar_help_and_nav() -> Result<(), Box<dyn std::error::Error>> 
     Ok(())
 }
 
+/// Where the text `label` was painted in `out`, if anywhere.
+fn text_rect(out: &egui::FullOutput, label: &str) -> Option<egui::Rect> {
+    out.shapes.iter().find_map(|c| match &c.shape {
+        egui::epaint::Shape::Text(t) if t.galley.text() == label => {
+            Some(t.galley.rect.translate(t.pos.to_vec2()))
+        }
+        _ => None,
+    })
+}
+
+/// Real pointer events into the real window: a click on a menu title opens
+/// the menu, and a click on a sidebar entry switches the view.
+#[test]
+fn test_mouse_clicks_reach_menus_and_sidebar() -> Result<(), Box<dyn std::error::Error>> {
+    let store = Arc::new(DatabaseStore::open_in_memory()?);
+    let rt = Arc::new(tokio::runtime::Runtime::new()?);
+    let app = gui::DatabaseCraftGui::new(store, rt);
+    let mut shell = craft_biz_ui::app::Shell::new(app, None);
+    shell.set_lang_de(false);
+    let ctx = egui::Context::default();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0));
+    let frame = |events: Vec<egui::Event>,
+                 shell: &mut craft_biz_ui::app::Shell<gui::DatabaseCraftGui>| {
+        let raw = egui::RawInput {
+            screen_rect: Some(screen),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(raw, |ui| shell.show(ui));
+        out.textures_delta.clear();
+        out
+    };
+    let click = |p: egui::Pos2| {
+        vec![
+            egui::Event::PointerMoved(p),
+            egui::Event::PointerButton {
+                pos: p,
+                button: egui::PointerButton::Primary,
+                pressed: true,
+                modifiers: egui::Modifiers::NONE,
+            },
+            egui::Event::PointerButton {
+                pos: p,
+                button: egui::PointerButton::Primary,
+                pressed: false,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ]
+    };
+    // Settle layout (fonts, panels) before clicking.
+    let mut out = frame(vec![], &mut shell);
+    for _ in 0..3 {
+        out = frame(vec![], &mut shell);
+    }
+
+    let view = text_rect(&out, "View").ok_or("View title not painted")?;
+    assert!(text_rect(&out, "Sidebar").is_none());
+    frame(vec![egui::Event::PointerMoved(view.center())], &mut shell);
+    frame(click(view.center()), &mut shell);
+    let out = frame(vec![], &mut shell);
+    assert!(
+        text_rect(&out, "Sidebar").is_some(),
+        "clicking View did not open the View menu"
+    );
+
+    // Close the menu, then click a sidebar entry.
+    frame(
+        vec![egui::Event::Key {
+            key: egui::Key::Escape,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        }],
+        &mut shell,
+    );
+    frame(vec![], &mut shell);
+    let out = frame(vec![], &mut shell);
+    let entry = text_rect(&out, "Table Data").ok_or("sidebar entry not painted")?;
+    frame(vec![egui::Event::PointerMoved(entry.center())], &mut shell);
+    frame(click(entry.center()), &mut shell);
+    frame(vec![], &mut shell);
+    frame(vec![], &mut shell);
+    assert_eq!(
+        shell.app.active_tab,
+        gui::ActiveTab::Tables,
+        "clicking the sidebar did not switch the view"
+    );
+    Ok(())
+}
+
 #[test]
 fn test_canvas_phase_b_filters_and_visibility() -> Result<(), Box<dyn std::error::Error>> {
     use databasecraft_core::canvas::FilterOp;

@@ -13,7 +13,7 @@ impl DatabaseCraftGui {
         let watchdog_line = self.watchdog_last_check.as_ref().and_then(|r| {
             let new_alerts = r.get("new_alerts_emitted").and_then(|v| v.as_u64())?;
             let total = r.get("total_unacknowledged").and_then(|v| v.as_u64())?;
-            Some(format!("{new_alerts} new, {total} waiting"))
+            Some(tlf!("{new_alerts} new, {total} waiting", "new_alerts" => new_alerts, "total" => total))
         });
         let data = dashboard::DashboardData {
             engine_label: self.engine_label.clone(),
@@ -80,14 +80,14 @@ impl DatabaseCraftGui {
         let sky_blue = Color32::from_rgb(56, 189, 248);
         let muted_gray = Color32::from_rgb(203, 213, 225);
         ui.horizontal(|ui| {
-            ui.heading(format!(
-                "Table: {}",
-                self.selected_table.as_deref().unwrap_or("None")
+            ui.heading(tlf!(
+                "Table: {table}",
+                "table" => self.selected_table.clone().unwrap_or_else(|| tl!("None"))
             ));
             ui.add_space(8.0);
             if ui
                 .button(
-                    egui::RichText::new("✨ Open in Relational Canvas")
+                    egui::RichText::new(tl!("✨ Open in Relational Canvas"))
                         .color(emerald_bright)
                         .strong(),
                 )
@@ -99,9 +99,9 @@ impl DatabaseCraftGui {
                 }
             }
             ui.add_space(16.0);
-            ui.label("Search filter:");
+            ui.label(tl!("Search filter:"));
             ui.text_edit_singleline(&mut self.filter_text);
-            if ui.button("⟳ Reload").clicked() {
+            if ui.button(tl!("⟳ Reload")).clicked() {
                 if let Some(ref t) = self.selected_table.clone() {
                     self.load_table_data(t);
                 }
@@ -129,9 +129,16 @@ impl DatabaseCraftGui {
                 ui.horizontal(|ui| {
                     ui.colored_label(
                         emerald_bright,
-                        format!("Showing {} of {} rows", filtered_rows.len(), rows.len()),
+                        tlf!(
+                            "Showing {shown} of {total} rows",
+                            "shown" => filtered_rows.len(),
+                            "total" => rows.len()
+                        ),
                     );
-                    ui.colored_label(muted_gray, format!("• {} columns", cols.len()));
+                    ui.colored_label(
+                        muted_gray,
+                        tln!("• {n} column", "• {n} columns", cols.len()),
+                    );
                 });
 
                 egui::ScrollArea::both().show(ui, |ui| {
@@ -166,24 +173,24 @@ impl DatabaseCraftGui {
                 });
             }
         } else {
-            ui.label("Select a table from the left navigation rail or click Seed above to populate data.");
+            ui.label(tl!("Select a table from the left navigation rail or click Seed above to populate data."));
         }
     }
 
     pub(crate) fn view_query(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let muted_gray = Color32::from_rgb(203, 213, 225);
-        ui.heading("SQL & Natural Language Query Console");
+        ui.heading(tl!("SQL & Natural Language Query Console"));
         ui.separator();
 
         // NLQ Assist Bar
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.strong("🤖 Ask in plain language:");
+                ui.strong(tl!("🤖 Ask in plain language:"));
                 ui.add(egui::TextEdit::singleline(&mut self.nlq_prompt).desired_width(450.0));
                 let busy = self.nlq_pending.is_some();
                 if ui
-                    .add_enabled(!busy, egui::Button::new("⚡ Translate to SQL"))
+                    .add_enabled(!busy, egui::Button::new(tl!("⚡ Translate to SQL")))
                     .clicked()
                 {
                     self.run_nlq();
@@ -195,7 +202,10 @@ impl DatabaseCraftGui {
                     ui.horizontal(|ui| {
                         ui.colored_label(
                             emerald_bright,
-                            format!("Target: {}", res["target_table"].as_str().unwrap_or("")),
+                            tlf!(
+                                "Target: {table}",
+                                "table" => res["target_table"].as_str().unwrap_or("")
+                            ),
                         );
                         ui.colored_label(
                             muted_gray,
@@ -204,9 +214,13 @@ impl DatabaseCraftGui {
                     });
                     Self::nlq_engine_line(ui, &res);
                 } else {
+                    let err = res["error"]
+                        .as_str()
+                        .map(str::to_string)
+                        .unwrap_or_else(|| tl!("unknown"));
                     ui.colored_label(
                         Color32::from_rgb(185, 28, 28),
-                        format!("Error: {}", res["error"].as_str().unwrap_or("unknown")),
+                        tlf!("Error: {error}", "error" => err),
                     );
                 }
             }
@@ -214,11 +228,11 @@ impl DatabaseCraftGui {
 
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            if ui.button("▶ Run Query (Ctrl+Enter)").clicked() {
+            if ui.button(tl!("▶ Run Query (Ctrl+Enter)")).clicked() {
                 self.execute_sql();
             }
             ui.separator();
-            ui.weak("Templates:");
+            ui.weak(tl!("Templates:"));
             if ui.small_button("SELECT *").clicked() {
                 if let Some(ref t) = self.selected_table {
                     self.sql_query = format!("SELECT * FROM \"{t}\" LIMIT 50;");
@@ -250,8 +264,14 @@ impl DatabaseCraftGui {
                     (res["columns"].as_array(), res["rows"].as_array())
                 {
                     ui.horizontal(|ui| {
-                        ui.colored_label(emerald_bright, format!("Result: {} rows", rows.len()));
-                        ui.colored_label(muted_gray, format!("• {} columns", cols.len()));
+                        ui.colored_label(
+                            emerald_bright,
+                            tln!("Result: {n} row", "Result: {n} rows", rows.len()),
+                        );
+                        ui.colored_label(
+                            muted_gray,
+                            tln!("• {n} column", "• {n} columns", cols.len()),
+                        );
                     });
 
                     egui::ScrollArea::both().show(ui, |ui| {
@@ -278,7 +298,7 @@ impl DatabaseCraftGui {
             } else {
                 ui.colored_label(
                     Color32::from_rgb(239, 68, 68),
-                    format!("Query Error: {}", res["error"]),
+                    tlf!("Query Error: {error}", "error" => res["error"]),
                 );
             }
         }
@@ -290,9 +310,9 @@ impl DatabaseCraftGui {
         let amber = Color32::from_rgb(245, 158, 11);
         let muted_gray = Color32::from_rgb(203, 213, 225);
         ui.horizontal(|ui| {
-            ui.heading("Database Schema Inspector & Visual ERD");
+            ui.heading(tl!("Database Schema Inspector & Visual ERD"));
             ui.separator();
-            if ui.button("🛡️ Run Index Advisor").clicked() {
+            if ui.button(tl!("🛡️ Run Index Advisor")).clicked() {
                 self.active_tab = ActiveTab::AiWorkflows;
                 self.ai_subtab = AiSubTab::Advisor;
                 self.run_advisor();
@@ -316,7 +336,7 @@ impl DatabaseCraftGui {
                                 ui.colored_label(emerald_bright, "📋");
                                 ui.strong(table_name);
                                 if let Some(cols) = table["columns"].as_array() {
-                                    ui.weak(format!("({} cols)", cols.len()));
+                                    ui.weak(tln!("({n} col)", "({n} cols)", cols.len()));
                                 }
                             });
                             ui.separator();

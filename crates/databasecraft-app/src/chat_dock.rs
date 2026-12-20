@@ -193,7 +193,7 @@ impl ChatState {
         let Some(model) = self.cfg.model.clone() else {
             self.messages.push(ChatMessage {
                 role: "error",
-                text: "No model selected. Open Settings (Ctrl+,), refresh the model list and pick a local model.".to_string(),
+                text: tl!("No model selected. Open Settings (Ctrl+,), refresh the model list and pick a local model."),
             });
             return true;
         };
@@ -258,7 +258,7 @@ impl ChatState {
                     Err(cause) => {
                         self.messages.push(ChatMessage {
                             role: "error",
-                            text: format!("Chat failed: {cause}"),
+                            text: tlf!("Chat failed: {cause}", "cause" => cause),
                         });
                     }
                 }
@@ -269,7 +269,7 @@ impl ChatState {
                 self.sending = false;
                 self.messages.push(ChatMessage {
                     role: "error",
-                    text: "Chat worker stopped without an answer.".to_string(),
+                    text: tl!("Chat worker stopped without an answer."),
                 });
             }
         }
@@ -282,7 +282,7 @@ impl ChatState {
         self.sending = false;
         self.messages.push(ChatMessage {
             role: "error",
-            text: "Cancelled.".to_string(),
+            text: tl!("Cancelled."),
         });
     }
 
@@ -338,7 +338,7 @@ impl ChatState {
                         },
                     );
                     ui.label(
-                        RichText::new("Chat")
+                        RichText::new(tl!("Chat"))
                             .size(16.0)
                             .strong()
                             .color(palette.text_primary),
@@ -346,11 +346,11 @@ impl ChatState {
                     let pill = self
                         .cfg
                         .model
-                        .as_deref()
-                        .unwrap_or("no model - open Settings");
+                        .clone()
+                        .unwrap_or_else(|| tl!("no model - open Settings"));
                     if ui
                         .link(RichText::new(pill).small().color(palette.accent_a))
-                        .on_hover_text("LLM settings (also Ctrl+,)")
+                        .on_hover_text(tl!("LLM settings (also Ctrl+,)"))
                         .clicked()
                     {
                         action = DockAction::OpenSettings;
@@ -358,40 +358,40 @@ impl ChatState {
                     ui.with_layout(
                         egui::Layout::right_to_left(egui::Align::Center),
                         |ui| {
-                            if ui.small_button("Close").clicked() {
+                            if ui.small_button(tl!("Close")).clicked() {
                                 self.open = false;
                             }
                         },
                     );
                 });
                 ui.horizontal_wrapped(|ui| {
-                    if ui.small_button("View prompt").clicked() {
+                    if ui.small_button(tl!("View prompt")).clicked() {
                         self.show_prompt = !self.show_prompt;
                     }
-                    if ui.small_button("Clear").clicked() {
+                    if ui.small_button(tl!("Clear")).clicked() {
                         self.clear();
                     }
-                    if ui.small_button("Settings").clicked() {
+                    if ui.small_button(tl!("Settings")).clicked() {
                         action = DockAction::OpenSettings;
                     }
                 });
                 if self.show_prompt {
                     skin_card(ui, palette, |ui| {
                         ui.label(
-                            RichText::new("What the model sees (last send):")
+                            RichText::new(tl!("What the model sees (last send):"))
                                 .strong()
                                 .color(palette.text_primary),
                         );
                         if self.last_parts.is_empty() {
                             ui.label(
-                                RichText::new("Nothing sent yet.")
+                                RichText::new(tl!("Nothing sent yet."))
                                     .small()
                                     .color(palette.text_secondary),
                             );
                         }
                         for (part, size) in &self.last_parts {
                             ui.label(
-                                RichText::new(format!("{part}: ~{size} bytes"))
+                                RichText::new(tlf!("{part}: ~{size} bytes", "part" => part, "size" => size))
                                     .small()
                                     .color(palette.text_secondary),
                             );
@@ -403,9 +403,9 @@ impl ChatState {
                     .show(ui, |ui| {
                         if self.messages.is_empty() {
                             ui.label(
-                                RichText::new(
-                                    "Ask about this database. Answers come from a local Ollama model reading the skill and the live status. Nothing here changes data.",
-                                )
+                                RichText::new(tl!(
+                                    "Ask about this database. Answers come from a local Ollama model reading the skill and the live status. Nothing here changes data."
+                                ))
                                 .color(palette.text_secondary),
                             );
                         }
@@ -416,7 +416,15 @@ impl ChatState {
                                 _ => palette.accent_b,
                             };
                             ui.label(
-                                RichText::new(format!("{}:", msg.role))
+                                RichText::new(tlf!(
+                                    "{role}:",
+                                    "role" => match msg.role {
+                                        "user" => tl!("user"),
+                                        "assistant" => tl!("assistant"),
+                                        "error" => tl!("error"),
+                                        other => other.to_string(),
+                                    }
+                                ))
                                     .strong()
                                     .small()
                                     .color(color),
@@ -428,11 +436,11 @@ impl ChatState {
                             ui.horizontal(|ui| {
                                 ui.spinner();
                                 ui.label(
-                                    RichText::new("Thinking on this machine...")
+                                    RichText::new(tl!("Thinking on this machine..."))
                                         .small()
                                         .color(palette.text_secondary),
                                 );
-                                if ui.small_button("Cancel").clicked() {
+                                if ui.small_button(tl!("Cancel")).clicked() {
                                     self.cancel();
                                 }
                             });
@@ -445,13 +453,13 @@ impl ChatState {
                     egui::Layout::right_to_left(egui::Align::Center),
                     |ui| {
                         let can_send = !self.sending && !self.input.trim().is_empty();
-                        if ui.add_enabled(can_send, egui::Button::new("Send")).clicked() {
+                        if ui.add_enabled(can_send, egui::Button::new(tl!("Send"))).clicked() {
                             send_now = true;
                         }
                         let response = ui.add(
                             egui::TextEdit::multiline(&mut self.input)
                                 .desired_rows(2)
-                                .hint_text("Ask about this database (Enter sends, Shift+Enter newline)"),
+                                .hint_text(tl!("Ask about this database (Enter sends, Shift+Enter newline)")),
                         );
                         if response.has_focus() {
                             let enter = ui.input(|i| {

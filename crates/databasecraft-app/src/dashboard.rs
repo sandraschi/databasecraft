@@ -74,15 +74,17 @@ pub fn show_dashboard(
     ui.horizontal(|ui| {
         status_led(ui, palette.accent_ok);
         ui.label(
-            RichText::new("Dashboard")
+            RichText::new(tl!("Dashboard"))
                 .size(22.0)
                 .strong()
                 .color(palette.text_primary),
         );
         ui.label(
-            RichText::new(format!("{} on {}", data.db_label, data.engine_label))
-                .size(13.0)
-                .color(palette.text_secondary),
+            RichText::new(
+                tlf!("{db} on {engine}", "db" => data.db_label, "engine" => data.engine_label),
+            )
+            .size(13.0)
+            .color(palette.text_secondary),
         );
     });
     ui.add_space(8.0);
@@ -91,63 +93,68 @@ pub fn show_dashboard(
         .table_count
         .map(|n| n.to_string())
         .unwrap_or_else(|| "-".to_string());
+    let label_tables = tl!("Tables");
+    let hint_tables = tl!("Open the Table Grid");
+    let label_canvas = tl!("Relational Canvas");
+    let hint_canvas = tl!("Open the Relational Canvas");
+    let label_alerts = tl!("Watchdog alerts");
+    let hint_alerts = tl!("Open Alerts and Watchdog");
+    let label_model = tl!("Local model");
+    let hint_model = tl!("Open the NLQ console");
     let kpis = [
         HeroKpi {
-            label: "Tables",
+            label: &label_tables,
             value: tables_value,
             sub: data
                 .perspective
-                .as_deref()
-                .unwrap_or("no perspective open")
-                .to_string(),
+                .clone()
+                .unwrap_or_else(|| tl!("no perspective open")),
             accent: palette.accent_a,
             target_view: Some(KPI_TABLES),
-            hint: "Open the Table Grid",
+            hint: &hint_tables,
         },
         HeroKpi {
-            label: "Relational Canvas",
+            label: &label_canvas,
             value: if data.perspective.is_some() {
-                "open".to_string()
+                tl!("open")
             } else {
-                "idle".to_string()
+                tl!("idle")
             },
-            sub: "nested views without row duplication".to_string(),
+            sub: tl!("nested views without row duplication"),
             accent: palette.accent_ok,
             target_view: Some(KPI_CANVAS),
-            hint: "Open the Relational Canvas",
+            hint: &hint_canvas,
         },
         HeroKpi {
-            label: "Watchdog alerts",
+            label: &label_alerts,
             value: data.unacked_alerts.to_string(),
             sub: data
                 .watchdog_line
-                .as_deref()
-                .unwrap_or("no check yet")
-                .to_string(),
+                .clone()
+                .unwrap_or_else(|| tl!("no check yet")),
             accent: if data.unacked_alerts > 0 {
                 palette.accent_warn
             } else {
                 palette.accent_ok
             },
             target_view: Some(KPI_ALERTS),
-            hint: "Open Alerts and Watchdog",
+            hint: &hint_alerts,
         },
         HeroKpi {
-            label: "Local model",
-            value: data.llm_model.as_deref().unwrap_or("none").to_string(),
+            label: &label_model,
+            value: data.llm_model.clone().unwrap_or_else(|| tl!("none")),
             sub: if data.llm_model.is_some() {
-                "NLQ and chat ready"
+                tl!("NLQ and chat ready")
             } else {
-                "pick one in Settings"
-            }
-            .to_string(),
+                tl!("pick one in Settings")
+            },
             accent: if data.llm_model.is_some() {
                 palette.accent_ok
             } else {
                 palette.accent_b
             },
             target_view: Some(KPI_MODEL),
-            hint: "Open the NLQ console",
+            hint: &hint_model,
         },
     ];
     if let Some(target) = luminous_kpi_grid(ui, palette, &kpis) {
@@ -156,22 +163,22 @@ pub fn show_dashboard(
 
     ui.add_space(4.0);
     ui.horizontal_wrapped(|ui| {
-        if ui.button("Open database").clicked() {
+        if ui.button(tl!("Open database")).clicked() {
             action = DashboardAction::OpenDatabase;
         }
-        if ui.button("New in-memory").clicked() {
+        if ui.button(tl!("New in-memory")).clicked() {
             action = DashboardAction::NewDatabase;
         }
-        if ui.button("SQL console").clicked() {
+        if ui.button(tl!("SQL console")).clicked() {
             action = DashboardAction::OpenQuery;
         }
-        if ui.button("Chat").clicked() {
+        if ui.button(tl!("Chat")).clicked() {
             action = DashboardAction::OpenChat;
         }
-        if ui.button("Schema ERD").clicked() {
+        if ui.button(tl!("Schema ERD")).clicked() {
             action = DashboardAction::OpenSchema;
         }
-        if ui.button("Settings").clicked() {
+        if ui.button(tl!("Settings")).clicked() {
             action = DashboardAction::OpenPreferences;
         }
     });
@@ -181,7 +188,7 @@ pub fn show_dashboard(
         row[0].vertical(|ui| {
             skin_card(ui, palette, |ui| {
                 ui.label(
-                    RichText::new("Recent databases")
+                    RichText::new(tl!("Recent databases"))
                         .strong()
                         .size(14.0)
                         .color(palette.text_primary),
@@ -189,7 +196,7 @@ pub fn show_dashboard(
                 ui.add_space(4.0);
                 if data.recent.is_empty() {
                     ui.label(
-                        RichText::new("No recent databases yet. Open a file to pin it here.")
+                        RichText::new(tl!("No recent databases yet. Open a file to pin it here."))
                             .color(palette.text_secondary),
                     );
                 }
@@ -211,28 +218,28 @@ pub fn show_dashboard(
         row[1].vertical(|ui| {
             skin_card(ui, palette, |ui| {
                 ui.label(
-                    RichText::new("At a glance")
+                    RichText::new(tl!("At a glance"))
                         .strong()
                         .size(14.0)
                         .color(palette.text_primary),
                 );
                 ui.add_space(4.0);
-                glance_row(ui, palette, "Engine", &data.engine_label);
-                glance_row(ui, palette, "Database", &data.db_label);
+                glance_row(ui, palette, &tl!("Engine"), &data.engine_label);
+                glance_row(ui, palette, &tl!("Database"), &data.db_label);
                 glance_row(
                     ui,
                     palette,
-                    "Alerts waiting",
+                    &tl!("Alerts waiting"),
                     &data.unacked_alerts.to_string(),
                 );
                 if let Some(line) = &data.watchdog_line {
-                    glance_row(ui, palette, "Watchdog", line);
+                    glance_row(ui, palette, &tl!("Watchdog"), line);
                 }
                 ui.add_space(2.0);
                 ui.label(
-                    RichText::new(
-                        "Writes need confirmation. Passwords are never stored. Server targets skip SQLite-only tools and say so.",
-                    )
+                    RichText::new(tl!(
+                        "Writes need confirmation. Passwords are never stored. Server targets skip SQLite-only tools and say so."
+                    ))
                     .small()
                     .color(palette.text_secondary),
                 );

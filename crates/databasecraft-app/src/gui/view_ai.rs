@@ -7,36 +7,45 @@ impl DatabaseCraftGui {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let sky_blue = Color32::from_rgb(56, 189, 248);
         let amber = Color32::from_rgb(245, 158, 11);
-        ui.heading("AI Copilot & Workflow Automation Engine");
+        ui.heading(tl!("AI Copilot & Workflow Automation Engine"));
         ui.separator();
 
         ui.horizontal(|ui| {
             if ui
-                .selectable_label(self.ai_subtab == AiSubTab::Nlq, "💬 NL to SQL")
+                .selectable_label(self.ai_subtab == AiSubTab::Nlq, tl!("💬 NL to SQL"))
                 .clicked()
             {
                 self.ai_subtab = AiSubTab::Nlq;
             }
             if ui
-                .selectable_label(self.ai_subtab == AiSubTab::Dedupe, "🔍 Fuzzy Dedupe")
+                .selectable_label(self.ai_subtab == AiSubTab::Dedupe, tl!("🔍 Fuzzy Dedupe"))
                 .clicked()
             {
                 self.ai_subtab = AiSubTab::Dedupe;
             }
             if ui
-                .selectable_label(self.ai_subtab == AiSubTab::Synthetic, "🧪 Synthetic Data")
+                .selectable_label(
+                    self.ai_subtab == AiSubTab::Synthetic,
+                    tl!("🧪 Synthetic Data"),
+                )
                 .clicked()
             {
                 self.ai_subtab = AiSubTab::Synthetic;
             }
             if ui
-                .selectable_label(self.ai_subtab == AiSubTab::Advisor, "🛡️ Schema Advisor")
+                .selectable_label(
+                    self.ai_subtab == AiSubTab::Advisor,
+                    tl!("🛡️ Schema Advisor"),
+                )
                 .clicked()
             {
                 self.ai_subtab = AiSubTab::Advisor;
             }
             if ui
-                .selectable_label(self.ai_subtab == AiSubTab::Ingest, "📄 Document Ingest")
+                .selectable_label(
+                    self.ai_subtab == AiSubTab::Ingest,
+                    tl!("📄 Document Ingest"),
+                )
                 .clicked()
             {
                 self.ai_subtab = AiSubTab::Ingest;
@@ -46,12 +55,14 @@ impl DatabaseCraftGui {
 
         match self.ai_subtab {
             AiSubTab::Nlq => {
-                ui.label("Ask a question about the open database in plain language:");
+                ui.label(tl!(
+                    "Ask a question about the open database in plain language:"
+                ));
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut self.nlq_prompt).desired_width(500.0));
                     let busy = self.nlq_pending.is_some();
                     if ui
-                        .add_enabled(!busy, egui::Button::new("⚡ Synthesize SQL"))
+                        .add_enabled(!busy, egui::Button::new(tl!("⚡ Synthesize SQL")))
                         .clicked()
                     {
                         self.run_nlq();
@@ -64,34 +75,43 @@ impl DatabaseCraftGui {
                 if let Some(res) = self.nlq_result.clone() {
                     egui::Frame::group(ui.style()).show(ui, |ui| {
                         if res["success"] != true {
+                            let err = res["error"]
+                                .as_str()
+                                .map(str::to_string)
+                                .unwrap_or_else(|| tl!("unknown"));
                             ui.colored_label(
                                 Color32::from_rgb(185, 28, 28),
-                                format!("Error: {}", res["error"].as_str().unwrap_or("unknown")),
+                                tlf!("Error: {error}", "error" => err),
                             );
                             return;
                         }
-                        ui.strong("Generated SQL Statement:");
+                        ui.strong(tl!("Generated SQL Statement:"));
                         ui.monospace(res["sql"].as_str().unwrap_or(""));
                         ui.separator();
-                        ui.label(format!(
-                            "Explanation: {}",
-                            res["explanation"].as_str().unwrap_or("")
+                        ui.label(tlf!(
+                            "Explanation: {explanation}",
+                            "explanation" => res["explanation"].as_str().unwrap_or("")
                         ));
-                        ui.label(format!(
-                            "Target Table: {}",
-                            res["target_table"].as_str().unwrap_or("")
+                        ui.label(tlf!(
+                            "Target Table: {table}",
+                            "table" => res["target_table"].as_str().unwrap_or("")
                         ));
                         Self::nlq_engine_line(ui, &res);
                         let writes = res["read_only"] == false;
                         if writes {
                             ui.checkbox(
                                 &mut self.nlq_write_confirmed,
-                                "I have reviewed this statement and want it to change the data",
+                                tl!(
+                                    "I have reviewed this statement and want it to change the data"
+                                ),
                             );
                         }
                         let can_run = !writes || self.nlq_write_confirmed;
                         if ui
-                            .add_enabled(can_run, egui::Button::new("▶ Execute Generated Query"))
+                            .add_enabled(
+                                can_run,
+                                egui::Button::new(tl!("▶ Execute Generated Query")),
+                            )
                             .clicked()
                         {
                             run_exec = true;
@@ -104,19 +124,21 @@ impl DatabaseCraftGui {
                 }
             }
             AiSubTab::Dedupe => {
-                ui.label("Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):");
+                ui.label(tl!("Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):"));
                 ui.horizontal(|ui| {
-                    ui.label(format!(
-                        "Target Table: {}",
-                        self.selected_table.as_deref().unwrap_or("None")
+                    ui.label(tlf!(
+                        "Target Table: {table}",
+                        "table" => self.selected_table.clone().unwrap_or_else(|| tl!("None"))
                     ));
                     ui.separator();
-                    ui.label("Column:");
+                    ui.label(tl!("Column:"));
                     ui.text_edit_singleline(&mut self.dedupe_column);
                     ui.separator();
-                    ui.label("Similarity Threshold:");
-                    ui.add(egui::Slider::new(&mut self.dedupe_threshold, 0.5..=0.99).text("sim"));
-                    if ui.button("🔍 Find Duplicates").clicked() {
+                    ui.label(tl!("Similarity Threshold:"));
+                    ui.add(
+                        egui::Slider::new(&mut self.dedupe_threshold, 0.5..=0.99).text(tl!("sim")),
+                    );
+                    if ui.button(tl!("🔍 Find Duplicates")).clicked() {
                         self.run_dedupe();
                     }
                 });
@@ -126,9 +148,10 @@ impl DatabaseCraftGui {
                     if res["success"] == true {
                         ui.colored_label(
                             emerald_bright,
-                            format!(
-                                "Evaluated {} pairs • Found {} duplicate clusters",
-                                res["pairs_evaluated"], res["duplicates_found"]
+                            tlf!(
+                                "Evaluated {pairs} pairs • Found {clusters} duplicate clusters",
+                                "pairs" => res["pairs_evaluated"],
+                                "clusters" => res["duplicates_found"]
                             ),
                         );
                         egui::ScrollArea::both().show(ui, |ui| {
@@ -139,20 +162,24 @@ impl DatabaseCraftGui {
                                         ui.horizontal(|ui| {
                                             ui.colored_label(
                                                 amber,
-                                                format!("{:.1}% Match", sim * 100.0),
+                                                tlf!(
+                                                    "{pct}% Match",
+                                                    "pct" => format!("{:.1}", sim * 100.0)
+                                                ),
                                             );
-                                            ui.strong(format!(
-                                                "Record #{} vs #{}",
-                                                c["id_a"], c["id_b"]
+                                            ui.strong(tlf!(
+                                                "Record #{id_a} vs #{id_b}",
+                                                "id_a" => c["id_a"],
+                                                "id_b" => c["id_b"]
                                             ));
                                         });
-                                        ui.label(format!(
-                                            "A: '{}'",
-                                            c["text_a"].as_str().unwrap_or("")
+                                        ui.label(tlf!(
+                                            "A: '{text}'",
+                                            "text" => c["text_a"].as_str().unwrap_or("")
                                         ));
-                                        ui.label(format!(
-                                            "B: '{}'",
-                                            c["text_b"].as_str().unwrap_or("")
+                                        ui.label(tlf!(
+                                            "B: '{text}'",
+                                            "text" => c["text_b"].as_str().unwrap_or("")
                                         ));
                                         ui.colored_label(
                                             sky_blue,
@@ -167,19 +194,22 @@ impl DatabaseCraftGui {
                 }
             }
             AiSubTab::Synthetic => {
-                ui.label(
-                    "Generate realistic, context-aware synthetic rows with valid foreign keys:",
-                );
+                ui.label(tl!(
+                    "Generate realistic, context-aware synthetic rows with valid foreign keys:"
+                ));
                 ui.horizontal(|ui| {
-                    ui.label(format!(
-                        "Target Table: {}",
-                        self.selected_table.as_deref().unwrap_or("None")
+                    ui.label(tlf!(
+                        "Target Table: {table}",
+                        "table" => self.selected_table.clone().unwrap_or_else(|| tl!("None"))
                     ));
                     ui.separator();
-                    ui.label("Row Count:");
+                    ui.label(tl!("Row Count:"));
                     ui.add(egui::Slider::new(&mut self.synthetic_count, 1..=50));
-                    ui.checkbox(&mut self.synthetic_insert, "Insert directly into database");
-                    if ui.button("🧪 Generate Rows").clicked() {
+                    ui.checkbox(
+                        &mut self.synthetic_insert,
+                        tl!("Insert directly into database"),
+                    );
+                    if ui.button(tl!("🧪 Generate Rows")).clicked() {
                         self.run_synthetic();
                     }
                 });
@@ -189,9 +219,10 @@ impl DatabaseCraftGui {
                     if res["success"] == true {
                         ui.colored_label(
                             emerald_bright,
-                            format!(
-                                "Generated {} records (inserted: {})",
-                                res["requested_count"], res["inserted"]
+                            tlf!(
+                                "Generated {count} records (inserted: {inserted})",
+                                "count" => res["requested_count"],
+                                "inserted" => res["inserted"]
                             ),
                         );
                         egui::ScrollArea::both().show(ui, |ui| {
@@ -204,20 +235,21 @@ impl DatabaseCraftGui {
             }
             AiSubTab::Advisor => {
                 ui.horizontal(|ui| {
-                            ui.label("Scan schema for missing indexes, primary keys, and performance bottlenecks:");
-                            if ui.button("🛡️ Scan Schema").clicked() {
-                                self.run_advisor();
-                            }
-                        });
+                    ui.label(tl!("Scan schema for missing indexes, primary keys, and performance bottlenecks:"));
+                    if ui.button(tl!("🛡️ Scan Schema")).clicked() {
+                        self.run_advisor();
+                    }
+                });
                 ui.separator();
 
                 if let Some(ref res) = self.advisor_result {
                     if res["success"] == true {
                         ui.colored_label(
                             emerald_bright,
-                            format!(
-                                "Inspected {} tables • Found {} optimization recommendations",
-                                res["total_tables"], res["issues_found"]
+                            tlf!(
+                                "Inspected {tables} tables • Found {issues} optimization recommendations",
+                                "tables" => res["total_tables"],
+                                "issues" => res["issues_found"]
                             ),
                         );
                         egui::ScrollArea::both().show(ui, |ui| {
@@ -232,15 +264,15 @@ impl DatabaseCraftGui {
                                         };
                                         ui.horizontal(|ui| {
                                             ui.colored_label(color, format!("[{priority}]"));
-                                            ui.strong(format!(
-                                                "Table '{}': {}",
-                                                r["table"].as_str().unwrap_or(""),
-                                                r["issue"].as_str().unwrap_or("")
+                                            ui.strong(tlf!(
+                                                "Table '{table}': {issue}",
+                                                "table" => r["table"].as_str().unwrap_or(""),
+                                                "issue" => r["issue"].as_str().unwrap_or("")
                                             ));
                                         });
                                         ui.label(r["recommendation"].as_str().unwrap_or(""));
                                         if let Some(ddl) = r["ddl_fix"].as_str() {
-                                            ui.monospace(format!("Fix DDL: {ddl}"));
+                                            ui.monospace(tlf!("Fix DDL: {ddl}", "ddl" => ddl));
                                         }
                                     });
                                     ui.add_space(4.0);
@@ -251,17 +283,17 @@ impl DatabaseCraftGui {
                 }
             }
             AiSubTab::Ingest => {
-                ui.label("Ingest unstructured text or notes with automatic section chunking and vector indexing:");
+                ui.label(tl!("Ingest unstructured text or notes with automatic section chunking and vector indexing:"));
                 ui.horizontal(|ui| {
-                    ui.label("Title:");
+                    ui.label(tl!("Title:"));
                     ui.text_edit_singleline(&mut self.ingest_title);
-                    ui.label("Tags (comma separated):");
+                    ui.label(tl!("Tags (comma separated):"));
                     ui.text_edit_singleline(&mut self.ingest_tags);
-                    if ui.button("📄 Ingest & Chunk").clicked() {
+                    if ui.button(tl!("📄 Ingest & Chunk")).clicked() {
                         self.run_ingest();
                     }
                 });
-                ui.label("Document Content (Markdown):");
+                ui.label(tl!("Document Content (Markdown):"));
                 ui.add(
                     egui::TextEdit::multiline(&mut self.ingest_content)
                         .desired_rows(6)
@@ -272,12 +304,12 @@ impl DatabaseCraftGui {
                     if res["success"] == true {
                         ui.colored_label(
                             emerald_bright,
-                            format!(
-                                "Successfully indexed {} chunks into tables: '{}', '{}', '{}'",
-                                res["chunks_indexed"],
-                                res["target_table"],
-                                res["vector_table"],
-                                res["fts_table"]
+                            tlf!(
+                                "Successfully indexed {chunks} chunks into tables: '{table}', '{vector}', '{fts}'",
+                                "chunks" => res["chunks_indexed"],
+                                "table" => res["target_table"],
+                                "vector" => res["vector_table"],
+                                "fts" => res["fts_table"]
                             ),
                         );
                     }
@@ -288,13 +320,15 @@ impl DatabaseCraftGui {
 
     pub(crate) fn view_rag(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
-        ui.heading("RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)");
+        ui.heading(tl!(
+            "RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)"
+        ));
         ui.separator();
 
         ui.horizontal(|ui| {
-            ui.label("Search Query:");
+            ui.label(tl!("Search Query:"));
             ui.add(egui::TextEdit::singleline(&mut self.rag_text).desired_width(400.0));
-            if ui.button("⚡ Search").clicked() {
+            if ui.button(tl!("⚡ Search")).clicked() {
                 self.run_rag_search();
             }
         });
@@ -305,10 +339,10 @@ impl DatabaseCraftGui {
                 if let Some(hits) = res["hits"].as_array() {
                     ui.colored_label(
                         emerald_bright,
-                        format!(
-                            "Retrieved {} hits (retrieval mode: {}):",
-                            hits.len(),
-                            res["mode"].as_str().unwrap_or("hybrid")
+                        tlf!(
+                            "Retrieved {count} hits (retrieval mode: {mode}):",
+                            "count" => hits.len(),
+                            "mode" => res["mode"].as_str().unwrap_or("hybrid")
                         ),
                     );
                     for (i, hit) in hits.iter().enumerate() {
@@ -319,10 +353,17 @@ impl DatabaseCraftGui {
                                 .and_then(|v| v.as_f64())
                                 .unwrap_or(0.0);
                             ui.horizontal(|ui| {
-                                ui.strong(format!("#{}: ID {}", i + 1, hit["id"]));
+                                ui.strong(tlf!(
+                                    "#{rank}: ID {id}",
+                                    "rank" => i + 1,
+                                    "id" => hit["id"]
+                                ));
                                 ui.colored_label(
                                     emerald_bright,
-                                    format!("Similarity Score: {:.4}", score),
+                                    tlf!(
+                                        "Similarity Score: {score}",
+                                        "score" => format!("{:.4}", score)
+                                    ),
                                 );
                             });
                             if !hit["metadata"].is_null() {

@@ -120,8 +120,8 @@ impl eframe::App for Window {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let lang = self.shell.app.loc();
         databasecraft_core::i18n::set_active(lang);
-        self.shell
-            .set_lang_de(lang == databasecraft_core::i18n::Lang::De);
+        // The shell's own menus follow in de or en (all locales from craft-biz 0.3.8).
+        self.shell.set_lang_de(lang == databasecraft_core::i18n::Lang::De);
         self.shell.show(ui);
     }
 }
