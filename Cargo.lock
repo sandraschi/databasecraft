@@ -1005,7 +1005,7 @@ name = "databasecraft-app"
 version = "0.8.0"
 dependencies = [
  "chrono",
- "clap",
+ "craft-biz",
  "craft-biz-ui",
  "databasecraft-core",
  "databasecraft-store",
@@ -1021,6 +1021,7 @@ name = "databasecraft-core"
 version = "0.8.0"
 dependencies = [
  "chrono",
+ "craft-i18n",
  "databasecraft-store",
  "rusqlite",
  "serde",
@@ -1047,7 +1048,6 @@ dependencies = [
 name = "databasecraft-store"
 version = "0.8.0"
 dependencies = [
- "chrono",
  "postgres",
  "rusqlite",
  "serde",
