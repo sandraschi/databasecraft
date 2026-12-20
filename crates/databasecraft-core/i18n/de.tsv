@@ -542,3 +542,37 @@
 @plural	... and {n} more|... and {n} more	... und {n} weitere|... und {n} weitere
 @plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	Dadurch wird {n} Zeile aus der Datenbank gelöscht. Das lässt sich nicht rückgängig machen.|Dadurch werden {n} Zeilen aus der Datenbank gelöscht. Das lässt sich nicht rückgängig machen.
 @plural	• {n} broken row deleted|• {n} broken rows deleted	• {n} defekte Zeile gelöscht|• {n} defekte Zeilen gelöscht
+# Saved connections (added 2026-12-20).
+	Could not save the connections list: {error}	Die Verbindungsliste konnte nicht gespeichert werden: {error}
+	Give the connection a name first.	Gib der Verbindung zuerst einen Namen.
+	This database cannot be saved: it is in memory. Use File > Save Copy As... first.	Diese Datenbank kann nicht gespeichert werden: Sie liegt im Arbeitsspeicher. Nutze zuerst Datei > Kopie speichern unter...
+	Saved connection '{name}'	Verbindung '{name}' gespeichert
+	Add database file	Datenbankdatei hinzufügen
+	Checked {count} connections, {bad} with problems	{count} Verbindungen geprüft, {bad} mit Problemen
+	Connections	Verbindungen
+	Databases you use often, saved by name. Open one with a click, or check them all at once. Passwords are never saved: opening a server asks for it.	Datenbanken, die du oft nutzt, mit Namen gespeichert. Öffne eine per Klick oder prüfe alle auf einmal. Passwörter werden nie gespeichert: Beim Öffnen eines Servers wirst du danach gefragt.
+	Save the open database as:	Die geöffnete Datenbank speichern als:
+	The open database is in memory. Use File > Save Copy As... first.	Die geöffnete Datenbank liegt im Arbeitsspeicher. Nutze zuerst Datei > Kopie speichern unter...
+	Add database file...	Datenbankdatei hinzufügen...
+	Check all	Alle prüfen
+	No saved connections yet. Open a database and save it above, or add a database file.	Noch keine gespeicherten Verbindungen. Öffne eine Datenbank und speichere sie oben, oder füge eine Datenbankdatei hinzu.
+	Name	Name
+	Kind	Art
+	Where	Ort
+	Last check	Letzte Prüfung
+	(open)	(offen)
+	SQLite file	SQLite-Datei
+	Server	Server
+	not checked	nicht geprüft
+	Open	Öffnen
+	Check	Prüfen
+	Remove	Entfernen
+	Removes the entry from this list. The database itself is not touched.	Entfernt den Eintrag aus dieser Liste. Die Datenbank selbst bleibt unverändert.
+	file not found	Datei nicht gefunden
+	cannot open: {error}	Öffnen nicht möglich: {error}
+	the file is damaged (see Doctor)	Die Datei ist beschädigt (siehe Doktor)
+	no problems	keine Probleme
+	check failed: {error}	Prüfung fehlgeschlagen: {error}
+	reachable, {tables}	erreichbar, {tables}
+	could not connect without a password: {error}	Verbindung ohne Passwort nicht möglich: {error}
+	Saved Connections...	Gespeicherte Verbindungen...

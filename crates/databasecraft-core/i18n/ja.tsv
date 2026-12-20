@@ -542,3 +542,37 @@
 @plural	... and {n} more|... and {n} more	... ほか {n} 件
 @plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	データベースから {n} 行を削除します。元に戻せません。
 @plural	• {n} broken row deleted|• {n} broken rows deleted	• 壊れた行を {n} 行削除しました
+# Saved connections (added 2026-12-20).
+	Could not save the connections list: {error}	接続リストを保存できませんでした: {error}
+	Give the connection a name first.	先に接続に名前を付けてください。
+	This database cannot be saved: it is in memory. Use File > Save Copy As... first.	このデータベースは保存できません。メモリ上にあります。先に「ファイル」>「コピーを保存...」を使ってください。
+	Saved connection '{name}'	接続 '{name}' を保存しました
+	Add database file	データベースファイルを追加
+	Checked {count} connections, {bad} with problems	{count} 件の接続を確認、{bad} 件に問題あり
+	Connections	接続
+	Databases you use often, saved by name. Open one with a click, or check them all at once. Passwords are never saved: opening a server asks for it.	よく使うデータベースを名前を付けて保存します。クリックで開くか、まとめて確認できます。パスワードは保存されません。サーバーを開くときに入力を求められます。
+	Save the open database as:	開いているデータベースの保存名:
+	The open database is in memory. Use File > Save Copy As... first.	開いているデータベースはメモリ上にあります。先に「ファイル」>「コピーを保存...」を使ってください。
+	Add database file...	データベースファイルを追加...
+	Check all	すべて確認
+	No saved connections yet. Open a database and save it above, or add a database file.	保存された接続はまだありません。データベースを開いて上で保存するか、データベースファイルを追加してください。
+	Name	名前
+	Kind	種類
+	Where	場所
+	Last check	最終確認
+	(open)	(開いています)
+	SQLite file	SQLite ファイル
+	Server	サーバー
+	not checked	未確認
+	Open	開く
+	Check	確認
+	Remove	削除
+	Removes the entry from this list. The database itself is not touched.	この一覧から項目を削除します。データベース自体は変更されません。
+	file not found	ファイルが見つかりません
+	cannot open: {error}	開けません: {error}
+	the file is damaged (see Doctor)	ファイルが破損しています (ドクターを参照)
+	no problems	問題なし
+	check failed: {error}	確認に失敗しました: {error}
+	reachable, {tables}	接続可能、{tables}
+	could not connect without a password: {error}	パスワードなしでは接続できませんでした: {error}
+	Saved Connections...	保存した接続...

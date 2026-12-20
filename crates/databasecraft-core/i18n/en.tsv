@@ -542,3 +542,37 @@
 @plural	... and {n} more|... and {n} more	... and {n} more|... and {n} more
 @plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.
 @plural	• {n} broken row deleted|• {n} broken rows deleted	• {n} broken row deleted|• {n} broken rows deleted
+# Saved connections (added 2026-12-20).
+	Could not save the connections list: {error}	Could not save the connections list: {error}
+	Give the connection a name first.	Give the connection a name first.
+	This database cannot be saved: it is in memory. Use File > Save Copy As... first.	This database cannot be saved: it is in memory. Use File > Save Copy As... first.
+	Saved connection '{name}'	Saved connection '{name}'
+	Add database file	Add database file
+	Checked {count} connections, {bad} with problems	Checked {count} connections, {bad} with problems
+	Connections	Connections
+	Databases you use often, saved by name. Open one with a click, or check them all at once. Passwords are never saved: opening a server asks for it.	Databases you use often, saved by name. Open one with a click, or check them all at once. Passwords are never saved: opening a server asks for it.
+	Save the open database as:	Save the open database as:
+	The open database is in memory. Use File > Save Copy As... first.	The open database is in memory. Use File > Save Copy As... first.
+	Add database file...	Add database file...
+	Check all	Check all
+	No saved connections yet. Open a database and save it above, or add a database file.	No saved connections yet. Open a database and save it above, or add a database file.
+	Name	Name
+	Kind	Kind
+	Where	Where
+	Last check	Last check
+	(open)	(open)
+	SQLite file	SQLite file
+	Server	Server
+	not checked	not checked
+	Open	Open
+	Check	Check
+	Remove	Remove
+	Removes the entry from this list. The database itself is not touched.	Removes the entry from this list. The database itself is not touched.
+	file not found	file not found
+	cannot open: {error}	cannot open: {error}
+	the file is damaged (see Doctor)	the file is damaged (see Doctor)
+	no problems	no problems
+	check failed: {error}	check failed: {error}
+	reachable, {tables}	reachable, {tables}
+	could not connect without a password: {error}	could not connect without a password: {error}
+	Saved Connections...	Saved Connections...

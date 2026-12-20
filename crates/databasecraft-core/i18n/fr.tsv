@@ -542,3 +542,37 @@
 @plural	... and {n} more|... and {n} more	... et {n} de plus|... et {n} de plus
 @plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	Cela supprime {n} ligne de la base. Cette action est irréversible.|Cela supprime {n} lignes de la base. Cette action est irréversible.
 @plural	• {n} broken row deleted|• {n} broken rows deleted	• {n} ligne cassée supprimée|• {n} lignes cassées supprimées
+# Saved connections (added 2026-12-20).
+	Could not save the connections list: {error}	Impossible d'enregistrer la liste des connexions : {error}
+	Give the connection a name first.	Donnez d'abord un nom à la connexion.
+	This database cannot be saved: it is in memory. Use File > Save Copy As... first.	Cette base ne peut pas être enregistrée : elle est en mémoire. Utilisez d'abord Fichier > Enregistrer une copie sous...
+	Saved connection '{name}'	Connexion '{name}' enregistrée
+	Add database file	Ajouter un fichier de base
+	Checked {count} connections, {bad} with problems	{count} connexions vérifiées, {bad} avec des problèmes
+	Connections	Connexions
+	Databases you use often, saved by name. Open one with a click, or check them all at once. Passwords are never saved: opening a server asks for it.	Les bases que vous utilisez souvent, enregistrées sous un nom. Ouvrez-en une d'un clic, ou vérifiez-les toutes d'un coup. Les mots de passe ne sont jamais enregistrés : l'ouverture d'un serveur le demande.
+	Save the open database as:	Enregistrer la base ouverte sous :
+	The open database is in memory. Use File > Save Copy As... first.	La base ouverte est en mémoire. Utilisez d'abord Fichier > Enregistrer une copie sous...
+	Add database file...	Ajouter un fichier de base...
+	Check all	Tout vérifier
+	No saved connections yet. Open a database and save it above, or add a database file.	Aucune connexion enregistrée. Ouvrez une base et enregistrez-la ci-dessus, ou ajoutez un fichier de base.
+	Name	Nom
+	Kind	Type
+	Where	Emplacement
+	Last check	Dernière vérification
+	(open)	(ouverte)
+	SQLite file	Fichier SQLite
+	Server	Serveur
+	not checked	non vérifiée
+	Open	Ouvrir
+	Check	Vérifier
+	Remove	Retirer
+	Removes the entry from this list. The database itself is not touched.	Retire l'entrée de cette liste. La base elle-même n'est pas modifiée.
+	file not found	fichier introuvable
+	cannot open: {error}	ouverture impossible : {error}
+	the file is damaged (see Doctor)	le fichier est endommagé (voir Docteur)
+	no problems	aucun problème
+	check failed: {error}	échec de la vérification : {error}
+	reachable, {tables}	accessible, {tables}
+	could not connect without a password: {error}	connexion impossible sans mot de passe : {error}
+	Saved Connections...	Connexions enregistrées...

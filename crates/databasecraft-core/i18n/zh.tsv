@@ -542,3 +542,37 @@
 @plural	... and {n} more|... and {n} more	... 另有 {n} 个
 @plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	这将从数据库中删除 {n} 行，且无法撤销。
 @plural	• {n} broken row deleted|• {n} broken rows deleted	• 已删除 {n} 行损坏的行
+# Saved connections (added 2026-12-20).
+	Could not save the connections list: {error}	无法保存连接列表：{error}
+	Give the connection a name first.	请先给连接起个名字。
+	This database cannot be saved: it is in memory. Use File > Save Copy As... first.	无法保存此数据库：它在内存中。请先使用“文件 > 另存副本...”。
+	Saved connection '{name}'	已保存连接 '{name}'
+	Add database file	添加数据库文件
+	Checked {count} connections, {bad} with problems	已检查 {count} 个连接，{bad} 个有问题
+	Connections	连接
+	Databases you use often, saved by name. Open one with a click, or check them all at once. Passwords are never saved: opening a server asks for it.	按名称保存常用的数据库。点击即可打开，也可一次全部检查。密码不会被保存：打开服务器时会询问。
+	Save the open database as:	将打开的数据库保存为：
+	The open database is in memory. Use File > Save Copy As... first.	打开的数据库在内存中。请先使用“文件 > 另存副本...”。
+	Add database file...	添加数据库文件...
+	Check all	全部检查
+	No saved connections yet. Open a database and save it above, or add a database file.	还没有已保存的连接。请打开一个数据库并在上方保存，或添加数据库文件。
+	Name	名称
+	Kind	类型
+	Where	位置
+	Last check	上次检查
+	(open)	(已打开)
+	SQLite file	SQLite 文件
+	Server	服务器
+	not checked	未检查
+	Open	打开
+	Check	检查
+	Remove	移除
+	Removes the entry from this list. The database itself is not touched.	从此列表中移除该条目。数据库本身不会被改动。
+	file not found	找不到文件
+	cannot open: {error}	无法打开：{error}
+	the file is damaged (see Doctor)	文件已损坏（请见医生）
+	no problems	没有问题
+	check failed: {error}	检查失败：{error}
+	reachable, {tables}	可连接，{tables}
+	could not connect without a password: {error}	没有密码无法连接：{error}
+	Saved Connections...	已保存的连接...
