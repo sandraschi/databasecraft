@@ -29,6 +29,7 @@ mod view_connections;
 mod view_data;
 mod view_doctor;
 mod view_ops;
+mod view_search;
 mod view_settings;
 
 use databasecraft_core::canvas::{
@@ -93,6 +94,7 @@ pub enum ActiveTab {
     Tables,
     Canvas,
     Query,
+    Search,
     Schema,
     AiWorkflows,
     Rag,
@@ -194,6 +196,10 @@ pub struct DatabaseCraftGui {
     /// Last schema comparison (Schema view) and the server URL typed for it.
     pub schema_diff_result: Option<Value>,
     pub schema_diff_url: String,
+    /// Search view: words, table filter (None = all), last result.
+    pub search_text: String,
+    pub search_table: Option<String>,
+    pub search_result: Option<Value>,
     pub constructor_blueprint: String,
     pub constructor_seed: bool,
     pub constructor_search: bool,
@@ -336,6 +342,9 @@ impl DatabaseCraftGui {
             conn_new_name: String::new(),
             schema_diff_result: None,
             schema_diff_url: String::new(),
+            search_text: String::new(),
+            search_table: None,
+            search_result: None,
             constructor_blueprint: "small_business".to_string(),
             constructor_seed: true,
             constructor_search: true,

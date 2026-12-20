@@ -20,12 +20,13 @@ use serde_json::Value;
 use std::path::PathBuf;
 
 /// Shell view index of every tab, in rail order.
-pub const TABS: [ActiveTab; 14] = [
+pub const TABS: [ActiveTab; 15] = [
     ActiveTab::Dashboard,
     ActiveTab::Connections,
     ActiveTab::Canvas,
     ActiveTab::Tables,
     ActiveTab::Query,
+    ActiveTab::Search,
     ActiveTab::Schema,
     ActiveTab::AiWorkflows,
     ActiveTab::Rag,
@@ -69,6 +70,7 @@ fn tab_label(tab: ActiveTab) -> String {
         ActiveTab::Canvas => tl!("Relational Canvas"),
         ActiveTab::Tables => tl!("Table Data"),
         ActiveTab::Query => tl!("SQL & NLQ Console"),
+        ActiveTab::Search => tl!("Search Tables"),
         ActiveTab::Schema => tl!("Schema & ERD"),
         ActiveTab::AiWorkflows => tl!("AI Workflows"),
         ActiveTab::Rag => tl!("RAG & Vectors"),
@@ -88,6 +90,7 @@ fn tab_icon(tab: ActiveTab) -> &'static str {
         ActiveTab::Canvas => "\u{25A6}",
         ActiveTab::Tables => "\u{25A4}",
         ActiveTab::Query => "\u{2261}",
+        ActiveTab::Search => "\u{2315}",
         ActiveTab::Schema => "\u{25C8}",
         ActiveTab::AiWorkflows => "\u{2726}",
         ActiveTab::Rag => "\u{25C9}",
@@ -319,6 +322,7 @@ impl SuiteApp for DatabaseCraftGui {
             }
             ActiveTab::Dashboard => self.view_dashboard(ui),
             ActiveTab::Connections => self.view_connections(ui),
+            ActiveTab::Search => self.view_search(ui),
             ActiveTab::Query => self.view_query(ui),
             ActiveTab::Schema => self.view_schema(ui),
             ActiveTab::AiWorkflows => self.view_ai(ui),

@@ -53,6 +53,8 @@ mod tests_doctor;
 mod tests_export;
 #[cfg(test)]
 mod tests_schema;
+#[cfg(test)]
+mod tests_search;
 
 use craft_biz_ui::app::{Args as ShellArgs, Shell};
 use databasecraft_core::{dispatch, Command, CONTROL_PORT};
