@@ -3,7 +3,7 @@
 use super::*;
 
 impl DatabaseCraftGui {
-    pub(super) fn view_profiler(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_profiler(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let sky_blue = Color32::from_rgb(56, 189, 248);
         let amber = Color32::from_rgb(245, 158, 11);
@@ -75,7 +75,7 @@ impl DatabaseCraftGui {
         }
     }
 
-    pub(super) fn view_doctor(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_doctor(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let sky_blue = Color32::from_rgb(56, 189, 248);
         let amber = Color32::from_rgb(245, 158, 11);
@@ -235,7 +235,7 @@ impl DatabaseCraftGui {
         }
     }
 
-    pub(super) fn view_constructor(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_constructor(&mut self, ui: &mut egui::Ui) {
         let mut do_construct = false;
         ui.horizontal(|ui| {
             ui.heading("🏗️ Turnkey Domain Database Constructor");
@@ -455,7 +455,7 @@ impl DatabaseCraftGui {
         }
     }
 
-    pub(super) fn view_export(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_export(&mut self, ui: &mut egui::Ui) {
         ui.heading("Cross-Craft Multi-App Data Merge");
         ui.separator();
 
@@ -496,7 +496,7 @@ impl DatabaseCraftGui {
         }
     }
 
-    pub(super) fn view_alerts(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_alerts(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let sky_blue = Color32::from_rgb(56, 189, 248);
         let amber = Color32::from_rgb(245, 158, 11);

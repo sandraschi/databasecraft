@@ -3,7 +3,7 @@
 use super::*;
 
 impl DatabaseCraftGui {
-    pub(super) fn view_ai(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_ai(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let sky_blue = Color32::from_rgb(56, 189, 248);
         let amber = Color32::from_rgb(245, 158, 11);
@@ -286,7 +286,7 @@ impl DatabaseCraftGui {
         }
     }
 
-    pub(super) fn view_rag(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_rag(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         ui.heading("RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)");
         ui.separator();

@@ -3,7 +3,7 @@
 use super::*;
 
 impl DatabaseCraftGui {
-    pub(super) fn view_canvas(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_canvas(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let sky_blue = Color32::from_rgb(56, 189, 248);
         let amber = Color32::from_rgb(245, 158, 11);

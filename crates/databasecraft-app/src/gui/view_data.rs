@@ -3,7 +3,7 @@
 use super::*;
 
 impl DatabaseCraftGui {
-    pub(super) fn view_dashboard(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_dashboard(&mut self, ui: &mut egui::Ui) {
         let palette = self.skin.palette();
         let now = ui.ctx().input(|i| i.time);
         if now >= self.llm_label_refresh_at {
@@ -59,7 +59,7 @@ impl DatabaseCraftGui {
                 self.chat.open = true;
             }
             dashboard::DashboardAction::OpenPreferences => {
-                self.active_dialog = Some(ActiveDialog::Preferences);
+                self.active_tab = ActiveTab::Settings;
             }
             dashboard::DashboardAction::OpenDatabase => {
                 self.dialog_open_database();
@@ -75,7 +75,7 @@ impl DatabaseCraftGui {
         }
     }
 
-    pub(super) fn view_tables(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_tables(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let sky_blue = Color32::from_rgb(56, 189, 248);
         let muted_gray = Color32::from_rgb(203, 213, 225);
@@ -170,7 +170,7 @@ impl DatabaseCraftGui {
         }
     }
 
-    pub(super) fn view_query(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_query(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let muted_gray = Color32::from_rgb(203, 213, 225);
         ui.heading("SQL & Natural Language Query Console");
@@ -284,7 +284,7 @@ impl DatabaseCraftGui {
         }
     }
 
-    pub(super) fn view_schema(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn view_schema(&mut self, ui: &mut egui::Ui) {
         let emerald_bright = Color32::from_rgb(52, 211, 153);
         let sky_blue = Color32::from_rgb(56, 189, 248);
         let amber = Color32::from_rgb(245, 158, 11);

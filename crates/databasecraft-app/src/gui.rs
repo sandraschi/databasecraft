@@ -13,11 +13,11 @@ mod view_ai;
 mod view_canvas;
 mod view_data;
 mod view_ops;
+mod view_settings;
 
 use databasecraft_core::canvas::{
-    suggest_display_column, AggFunc, CanvasAggregation, CanvasColumn, CanvasCompiler, CanvasFilter,
-    CanvasFormula, CanvasInlinedLookup, CanvasNestedRelation, CanvasSort, CanvasSpec, FilterOp,
-    TableRelations,
+    suggest_display_column, AggFunc, CanvasAggregation, CanvasColumn, CanvasFilter, CanvasFormula,
+    CanvasInlinedLookup, CanvasNestedRelation, CanvasSort, CanvasSpec, FilterOp, TableRelations,
 };
 use databasecraft_core::notifications::{CraftNotification, NotificationSeverity};
 use databasecraft_core::{dispatch, models::ExportTarget, Command, APP_VERSION, CONTROL_PORT};
@@ -32,11 +32,10 @@ use tokio::runtime::Runtime;
 use crate::chat_dock;
 use crate::dashboard;
 use crate::recent;
-use craft_biz_ui::help::{self, AppInfo, Doc, HelpState, HelpTab};
 use craft_biz_ui::skins::{self, SkinState};
 
 /// Embedded operator guide: the Help Center's tabbed content when installed.
-const HELP_TEXT: &str = include_str!("../../../HELP.md");
+pub(crate) const HELP_TEXT: &str = include_str!("../../../HELP.md");
 
 /// Handle to the currently open database, shared between the GUI and the
 /// control-port listener so both always talk to the same database.
@@ -85,15 +84,7 @@ pub enum ActiveTab {
     Constructor,
     Export,
     Alerts,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ActiveDialog {
-    CommandPalette,
-    KeyboardShortcuts,
-    LicensesNotices,
-    About,
-    Preferences,
+    Settings,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -549,15 +540,8 @@ pub struct DatabaseCraftGui {
     pub canvas_column_widths: std::collections::HashMap<String, f32>,
     pub canvas_dragged_col: Option<String>,
     pub canvas_drop_target: Option<(String, bool)>,
-    // Craft Menu Bar & Help Suite Standard
-    pub active_dialog: Option<ActiveDialog>,
-    pub command_palette_query: String,
-    pub show_nav_rail: bool,
-    pub show_top_command_bar: bool,
-    pub show_status_footer: bool,
     pub recent_databases: Vec<String>,
     pub selected_cell: Option<(String, usize, String)>,
-    pub show_tools_section: bool,
     // Phase B: Inline filter chips & builder
     pub filter_draft_col: String,
     pub filter_draft_op: FilterOp,
@@ -581,8 +565,6 @@ pub struct DatabaseCraftGui {
     pub chat: chat_dock::ChatState,
     // Local model settings (Ollama URL, model, engine) persisted per user
     pub llm_status: Option<String>,
-    // Tabbed Help Center (kit): Get Started, Usage, Tips, Pitfalls, Planned, Skills, Docs
-    pub help: HelpState,
     // Real database files: which one is open, shared handle, recent list persistence
     pub current_db_label: String,
     pub shared_store: Option<SharedStore>,
@@ -600,6 +582,10 @@ pub struct DatabaseCraftGui {
     pub pg_user: String,
     pub pg_password: String,
     pub pg_error: Option<String>,
+    // Shared craft shell: event bus, interface locale ("auto" or a code), last view the shell drew
+    pub bus: craft_biz::bus::Bus,
+    pub locale: String,
+    pub last_shell_view: Option<usize>,
 }
 
 impl DatabaseCraftGui {
@@ -686,15 +672,9 @@ impl DatabaseCraftGui {
             canvas_column_widths: std::collections::HashMap::new(),
             canvas_dragged_col: None,
             canvas_drop_target: None,
-            active_dialog: None,
-            command_palette_query: String::new(),
-            show_nav_rail: true,
-            show_top_command_bar: true,
-            show_status_footer: true,
             // Filled from the per-user recent list by `with_persisted_recents` (real files only).
             recent_databases: Vec::new(),
             selected_cell: None,
-            show_tools_section: false,
             filter_draft_col: String::new(),
             filter_draft_op: FilterOp::Like,
             filter_draft_val: String::new(),
@@ -713,7 +693,6 @@ impl DatabaseCraftGui {
             import_status: None,
             chat: chat_dock::ChatState::default(),
             llm_status: None,
-            help: HelpState::default(),
             current_db_label: "in-memory database".to_string(),
             shared_store: None,
             persist_recents: false,
@@ -728,6 +707,9 @@ impl DatabaseCraftGui {
             pg_user: "postgres".to_string(),
             pg_password: String::new(),
             pg_error: None,
+            bus: craft_biz::bus::Bus::new(craft_biz::bus::Bus::default_root()),
+            locale: crate::suite::load_locale(),
+            last_shell_view: None,
         };
 
         app.refresh_notifications();
@@ -900,7 +882,7 @@ impl DatabaseCraftGui {
         s
     }
 
-    fn show_pg_connect_dialog(&mut self, ctx: &egui::Context) {
+    pub(crate) fn show_pg_connect_dialog(&mut self, ctx: &egui::Context) {
         if !self.pg_dialog_open {
             return;
         }
@@ -2164,2148 +2146,191 @@ impl DatabaseCraftGui {
         self.status_message = format!("Acknowledged notification {id}");
     }
 
-    pub fn handle_global_shortcuts(&mut self, ui: &egui::Ui) {
-        if self.active_cell_edit.is_some() {
-            // When editing cell in-place, let the text input handle keystrokes
-            return;
-        }
-
-        let mut toggle_palette = false;
-        let mut toggle_shortcuts = false;
-        let mut toggle_prefs = false;
-        let mut toggle_chat = false;
-        let mut do_undo = false;
-        let mut do_redo = false;
-        let mut switch_tab: Option<ActiveTab> = None;
-        let mut do_open = false;
-        let mut do_new_memory = false;
-        let mut do_new_file = false;
-        let mut do_save_persp = false;
-        let mut do_save_persp_as = false;
-
-        ui.input(|i| {
-            // File shortcuts
-            if i.modifiers.command && !i.modifiers.shift && i.key_pressed(egui::Key::O) {
-                do_open = true;
-            }
-            if i.modifiers.command && i.key_pressed(egui::Key::N) {
-                if i.modifiers.shift {
-                    do_new_file = true;
-                } else {
-                    do_new_memory = true;
-                }
-            }
-            if i.modifiers.command && i.key_pressed(egui::Key::S) {
-                if i.modifiers.shift {
-                    do_save_persp_as = true;
-                } else {
-                    do_save_persp = true;
-                }
-            }
-
-            // Command Palette (Ctrl+Shift+P or Ctrl+K when not editing text)
-            if (i.modifiers.command && i.modifiers.shift && i.key_pressed(egui::Key::P))
-                || (i.modifiers.command && i.key_pressed(egui::Key::K))
-            {
-                toggle_palette = true;
-            }
-
-            // Keyboard Shortcuts (F1 or Ctrl+/)
-            if i.key_pressed(egui::Key::F1)
-                || (i.modifiers.command && i.key_pressed(egui::Key::Slash))
-            {
-                toggle_shortcuts = true;
-            }
-
-            // Chat dock (Window > Chat, Ctrl+J)
-            if i.modifiers.command && i.key_pressed(egui::Key::J) {
-                toggle_chat = true;
-            }
-
-            // Preferences (Ctrl+,)
-            if i.modifiers.command && i.key_pressed(egui::Key::Comma) {
-                toggle_prefs = true;
-            }
-
-            // Undo / Redo
-            if i.modifiers.command && !i.modifiers.shift && i.key_pressed(egui::Key::Z) {
-                do_undo = true;
-            }
-            if (i.modifiers.command && i.key_pressed(egui::Key::Y))
-                || (i.modifiers.command && i.modifiers.shift && i.key_pressed(egui::Key::Z))
-            {
-                do_redo = true;
-            }
-
-            // Workspace F-Keys
-            if i.key_pressed(egui::Key::F2) {
-                switch_tab = Some(ActiveTab::Canvas);
-            }
-            if i.key_pressed(egui::Key::F3) {
-                switch_tab = Some(ActiveTab::Tables);
-            }
-            if i.key_pressed(egui::Key::F4) {
-                switch_tab = Some(ActiveTab::Query);
-            }
-            if i.key_pressed(egui::Key::F5) {
-                switch_tab = Some(ActiveTab::Schema);
-            }
-            if i.key_pressed(egui::Key::F6) {
-                switch_tab = Some(ActiveTab::Rag);
-            }
-            if i.key_pressed(egui::Key::F7) {
-                switch_tab = Some(ActiveTab::Profiler);
-            }
-            if i.key_pressed(egui::Key::F8) {
-                switch_tab = Some(ActiveTab::Doctor);
-            }
-            if i.key_pressed(egui::Key::F9) {
-                switch_tab = Some(ActiveTab::Constructor);
-            }
-            if i.key_pressed(egui::Key::F10) {
-                switch_tab = Some(ActiveTab::Export);
-            }
-            if i.key_pressed(egui::Key::F11) {
-                switch_tab = Some(ActiveTab::Alerts);
-            }
-        });
-
-        if toggle_palette {
-            if self.active_dialog == Some(ActiveDialog::CommandPalette) {
-                self.active_dialog = None;
-            } else {
-                self.active_dialog = Some(ActiveDialog::CommandPalette);
-                self.command_palette_query.clear();
-            }
-        }
-        if toggle_shortcuts {
-            if self.active_dialog == Some(ActiveDialog::KeyboardShortcuts) {
-                self.active_dialog = None;
-            } else {
-                self.active_dialog = Some(ActiveDialog::KeyboardShortcuts);
-            }
-        }
-        if toggle_prefs {
-            if self.active_dialog == Some(ActiveDialog::Preferences) {
-                self.active_dialog = None;
-            } else {
-                self.active_dialog = Some(ActiveDialog::Preferences);
-            }
-        }
-        if toggle_chat {
-            self.chat.open = !self.chat.open;
-        }
-        if do_undo {
-            self.undo_cell_mutation();
-        }
-        if do_redo {
-            self.redo_cell_mutation();
-        }
-        if do_open {
-            self.dialog_open_database();
-        }
-        if do_new_memory {
-            if let Err(msg) = self.new_in_memory_database() {
-                self.status_message = msg;
-            }
-        }
-        if do_new_file {
-            self.dialog_new_database_file();
-        }
-        if do_save_persp {
-            self.save_perspective_snapshot();
-        }
-        if do_save_persp_as && self.canvas_spec.is_some() {
+    /// Fill the database with one of the bundled demo datasets and open it.
+    pub fn seed_preset(&mut self, name: &str) {
+        let _ = self.runtime.block_on(dispatch(
+            Command::SeedDemo {
+                name: name.to_string(),
+            },
+            &self.store,
+        ));
+        self.refresh_tables();
+        if name == "northwind" && self.tables.iter().any(|t| t == "customers") {
+            self.selected_table = Some("customers".to_string());
+            self.load_table_data("customers");
+            self.init_canvas_for_table("customers");
+            self.sprout_relation("orders", true);
             self.active_tab = ActiveTab::Canvas;
-            self.save_perspective_open = true;
+        } else if let Some(t) = self.tables.first().cloned() {
+            self.selected_table = Some(t.clone());
+            self.load_table_data(&t);
+            self.init_canvas_for_table(&t);
         }
-        if let Some(tab) = switch_tab {
-            self.active_tab = tab;
-            if tab == ActiveTab::Alerts {
-                self.refresh_notifications();
-            }
-        }
+        self.status_message = tlf!("Seeded demo dataset {name}", "name" => name);
     }
 
-    /// Tabbed Help Center (shared kit): Get Started, Functions, Usage, Tips,
-    /// Pitfalls, Planned, Skills, Other Crafts, Docs. The kit renders when open.
-    pub fn render_help_center(&mut self, ctx: &egui::Context) {
-        if !self.help.is_open() {
-            return;
-        }
-        let info = AppInfo {
-            name: "DatabaseCraft".to_string(),
-            version: APP_VERSION.to_string(),
-            description: "Pure-Rust relational database, schema engine and data-merge keystone."
-                .to_string(),
-            license: "MIT OR Apache-2.0".to_string(),
-            repository: "https://github.com/sandraschi/databasecraft".to_string(),
-            commit: "unknown".to_string(),
-            built: "unknown".to_string(),
-            safety: "#![forbid(unsafe_code)] across the workspace; errors are typed, never panics."
-                .to_string(),
-            third_party: Vec::new(),
-        };
-        let shortcuts: Vec<help::ShortcutRow> = vec![
-            (
-                "Global".to_string(),
-                "Ctrl+K".to_string(),
-                "Command Palette".to_string(),
-            ),
-            (
-                "Global".to_string(),
-                "F1".to_string(),
-                "Keyboard Shortcuts".to_string(),
-            ),
-            (
-                "Global".to_string(),
-                "Ctrl+J".to_string(),
-                "Chat dock".to_string(),
-            ),
-            (
-                "Global".to_string(),
-                "Ctrl+, ".to_string(),
-                "Preferences (theme, model)".to_string(),
-            ),
-            (
-                "Workspace".to_string(),
-                "F2-F11".to_string(),
-                "Switch workspace tabs".to_string(),
-            ),
-            (
-                "File".to_string(),
-                "Ctrl+O".to_string(),
-                "Open database".to_string(),
-            ),
-        ];
-        let docs = vec![
-            Doc::file("docs/PRD.md", std::path::PathBuf::from("docs/PRD.md")),
-            Doc::file(
-                "docs/CFO_RELATIONAL_CANVAS.md",
-                std::path::PathBuf::from("docs/CFO_RELATIONAL_CANVAS.md"),
-            ),
-            Doc::file(
-                "docs/CTO_RESIDENT_WATCHDOG.md",
-                std::path::PathBuf::from("docs/CTO_RESIDENT_WATCHDOG.md"),
-            ),
-            Doc::file(
-                "docs/TIERED_PLAN.md",
-                std::path::PathBuf::from("docs/TIERED_PLAN.md"),
-            ),
-            Doc::file("docs/TOOLS.md", std::path::PathBuf::from("docs/TOOLS.md")),
-            Doc::file("docs/gaps.md", std::path::PathBuf::from("docs/gaps.md")),
-        ];
-        let skills: Vec<Doc> = databasecraft_core::skills::SKILLS
-            .iter()
-            .map(|s| {
-                Doc::embedded(
-                    s.name,
-                    std::path::PathBuf::from(format!("skills/{}", s.name)),
-                    s.body,
-                )
-            })
-            .collect();
-        let dark = !self.skin.palette().is_light;
-        let change = help::show_center(
-            ctx,
-            &mut self.help,
-            &info,
-            &shortcuts,
-            &docs,
-            &skills,
-            Some(HELP_TEXT),
-            false,
-            dark,
-            ctx.zoom_factor(),
-        );
-        if let Some(zoom) = change.zoom {
-            ctx.set_zoom_factor(zoom.clamp(0.75, 2.0));
-        }
-        // change.dark / change.lang_en stay with the skin picker and English-only
-        // UI: the skin owns light/dark, and this app ships no German catalog.
-    }
-
-    pub fn render_dialogs(&mut self, ctx: &egui::Context) {
-        self.render_help_center(ctx);
-        let Some(dialog) = self.active_dialog else {
-            return;
-        };
-
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
-        let gold = Color32::from_rgb(251, 191, 36);
-        let sky_blue = Color32::from_rgb(56, 189, 248);
-        let muted_gray = Color32::from_rgb(203, 213, 225);
-        let light_text = Color32::from_rgb(241, 245, 249);
-
-        match dialog {
-            ActiveDialog::CommandPalette => {
-                let mut open = true;
-                let mut clicked_action: Option<PaletteActionKind> = None;
-
-                #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-                enum PaletteActionKind {
-                    NavDashboard,
-                    NavCanvas,
-                    NavTables,
-                    NavQuery,
-                    NavSchema,
-                    NavRag,
-                    NavProfiler,
-                    NavDoctor,
-                    NavConstructor,
-                    NavExport,
-                    NavAlerts,
-                    SeedNorthwind,
-                    SeedEcommerce,
-                    SeedFilm,
-                    SeedKpi,
-                    UndoCell,
-                    RedoCell,
-                    FieldsPalette,
-                    ResetWidths,
-                    VacuumDb,
-                    RunDiagnostics,
-                    ShortcutsHelp,
-                    DocsHelp,
-                    LicensesHelp,
-                    AboutHelp,
-                    PrefsHelp,
-                }
-
-                struct PaletteItem {
-                    label: &'static str,
-                    desc: &'static str,
-                    cat: &'static str,
-                    action: PaletteActionKind,
-                }
-
-                let items = [
-                    PaletteItem {
-                        label: "View: Dashboard",
-                        desc: "KPIs, recent databases, watchdog glance and quick actions",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavDashboard,
-                    },
-                    PaletteItem {
-                        label: "View: Relational Canvas (F2)",
-                        desc: "Switch to Non-1NF Continuous Relational Matrix perspective",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavCanvas,
-                    },
-                    PaletteItem {
-                        label: "View: Table Data Grid (F3)",
-                        desc: "Switch to Raw 1NF Table data browser",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavTables,
-                    },
-                    PaletteItem {
-                        label: "View: SQL & NLQ Console (F4)",
-                        desc: "Execute direct SQL queries and natural language inquiries",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavQuery,
-                    },
-                    PaletteItem {
-                        label: "View: Schema & ERD (F5)",
-                        desc: "Inspect foreign key topology, table schemas, and indexes",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavSchema,
-                    },
-                    PaletteItem {
-                        label: "View: RAG & Lexical Vectors (F6)",
-                        desc: "Perform dense cosine similarity and hybrid BM25 text retrieval",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavRag,
-                    },
-                    PaletteItem {
-                        label: "View: Query Profiler & EXPLAIN (F7)",
-                        desc: "Analyze SQLite bytecode execution plans and table scans",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavProfiler,
-                    },
-                    PaletteItem {
-                        label: "View: Database Doctor & Diagnostics (F8)",
-                        desc: "Run integrity checks, detect corruption, and salvage corrupted tables",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavDoctor,
-                    },
-                    PaletteItem {
-                        label: "View: Blueprint Constructor (F9)",
-                        desc: "Instantiate production schema blueprints (e.g. Stripe, SaaS)",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavConstructor,
-                    },
-                    PaletteItem {
-                        label: "View: Cross-Craft Plane 2 Exporter (F10)",
-                        desc: "Export data slices to DesignCraft, DeckCraft, WordCraft, GridCraft",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavExport,
-                    },
-                    PaletteItem {
-                        label: "View: CTO Alerts & Watchdog (F11)",
-                        desc: "Inspect quiescence churn monitoring and disk starvation alerts",
-                        cat: "Navigation",
-                        action: PaletteActionKind::NavAlerts,
-                    },
-                    PaletteItem {
-                        label: "Seed: Northwind Traders (3-Tier Hierarchical)",
-                        desc: "Seed Customers -> Orders (1:N) relational commercial dataset",
-                        cat: "Seed",
-                        action: PaletteActionKind::SeedNorthwind,
-                    },
-                    PaletteItem {
-                        label: "Seed: Ecommerce Catalog",
-                        desc: "Seed multi-table retail inventory with orders and items",
-                        cat: "Seed",
-                        action: PaletteActionKind::SeedEcommerce,
-                    },
-                    PaletteItem {
-                        label: "Seed: Film Production Takes",
-                        desc: "Seed cinema media production scenes, takes, and camera setups",
-                        cat: "Seed",
-                        action: PaletteActionKind::SeedFilm,
-                    },
-                    PaletteItem {
-                        label: "Seed: Executive KPI Metrics",
-                        desc: "Seed ARR, MRR, churn rate, and financial runway metrics",
-                        cat: "Seed",
-                        action: PaletteActionKind::SeedKpi,
-                    },
-                    PaletteItem {
-                        label: "Edit: Undo Cell Mutation (Ctrl+Z)",
-                        desc: "Revert the last in-place cell edit transaction",
-                        cat: "Edit",
-                        action: PaletteActionKind::UndoCell,
-                    },
-                    PaletteItem {
-                        label: "Edit: Redo Cell Mutation (Ctrl+Y)",
-                        desc: "Re-apply the previously undone cell edit",
-                        cat: "Edit",
-                        action: PaletteActionKind::RedoCell,
-                    },
-                    PaletteItem {
-                        label: "Canvas: Fields & Joins Palette (Ctrl+K)",
-                        desc: "Open column visibility, reordering, and relation sprouting modal",
-                        cat: "Canvas",
-                        action: PaletteActionKind::FieldsPalette,
-                    },
-                    PaletteItem {
-                        label: "Canvas: Reset Column Widths",
-                        desc: "Restore all root, inlined lookup, and subquery columns to default width",
-                        cat: "Canvas",
-                        action: PaletteActionKind::ResetWidths,
-                    },
-                    PaletteItem {
-                        label: "Database: Vacuum & Defragment",
-                        desc: "Execute SQLite VACUUM to reclaim space and rebuild indexes",
-                        cat: "Maintenance",
-                        action: PaletteActionKind::VacuumDb,
-                    },
-                    PaletteItem {
-                        label: "Database: Run Doctor Diagnostics",
-                        desc: "Scan for structural inconsistencies, unindexed foreign keys, and corruption",
-                        cat: "Maintenance",
-                        action: PaletteActionKind::RunDiagnostics,
-                    },
-                    PaletteItem {
-                        label: "Help: Keyboard Shortcuts Cheat Sheet (F1 / Ctrl+/)",
-                        desc: "Display full table of workstation hotkeys and navigation shortcuts",
-                        cat: "Help",
-                        action: PaletteActionKind::ShortcutsHelp,
-                    },
-                    PaletteItem {
-                        label: "Help: Project Documentation Viewer",
-                        desc: "Open PRD, CFO Guide, CTO Watchdog, and Tiered Plan documents",
-                        cat: "Help",
-                        action: PaletteActionKind::DocsHelp,
-                    },
-                    PaletteItem {
-                        label: "Help: Licenses & Open Source Notices",
-                        desc: "Inspect pure Rust safety guarantee (#![forbid(unsafe_code)]) and licenses",
-                        cat: "Help",
-                        action: PaletteActionKind::LicensesHelp,
-                    },
-                    PaletteItem {
-                        label: "Help: About DatabaseCraft",
-                        desc: "Version, architecture, port 14113, and craft ecosystem details",
-                        cat: "Help",
-                        action: PaletteActionKind::AboutHelp,
-                    },
-                    PaletteItem {
-                        label: "Preferences: Workstation Settings (Ctrl+,)",
-                        desc: "Adjust theme, canvas density, and operational fences",
-                        cat: "Preferences",
-                        action: PaletteActionKind::PrefsHelp,
-                    },
-                ];
-
-                egui::Window::new("🔍 Command Palette (Ctrl+K / Ctrl+Shift+P)")
-                    .open(&mut open)
-                    .collapsible(false)
-                    .resizable(false)
-                    .default_width(560.0)
-                    .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, -80.0))
-                    .show(ctx, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.label(
-                                egui::RichText::new("Search:")
-                                    .strong()
-                                    .color(emerald_bright),
-                            );
-                            ui.text_edit_singleline(&mut self.command_palette_query);
-                        });
-                        ui.separator();
-
-                        let q = self.command_palette_query.to_lowercase();
-
-                        egui::ScrollArea::vertical()
-                            .max_height(340.0)
-                            .show(ui, |ui| {
-                                let mut matches = 0;
-                                for item in &items {
-                                    if q.is_empty()
-                                        || item.label.to_lowercase().contains(&q)
-                                        || item.desc.to_lowercase().contains(&q)
-                                        || item.cat.to_lowercase().contains(&q)
-                                    {
-                                        matches += 1;
-                                        ui.group(|ui| {
-                                            ui.horizontal(|ui| {
-                                                if ui
-                                                    .button(
-                                                        egui::RichText::new(item.label)
-                                                            .strong()
-                                                            .color(emerald_bright),
-                                                    )
-                                                    .clicked()
-                                                {
-                                                    clicked_action = Some(item.action);
-                                                }
-                                                ui.with_layout(
-                                                    egui::Layout::right_to_left(
-                                                        egui::Align::Center,
-                                                    ),
-                                                    |ui| {
-                                                        ui.label(
-                                                            egui::RichText::new(item.cat)
-                                                                .small()
-                                                                .color(muted_gray),
-                                                        );
-                                                    },
-                                                );
-                                            });
-                                            ui.label(
-                                                egui::RichText::new(item.desc)
-                                                    .small()
-                                                    .color(light_text),
-                                            );
-                                        });
-                                    }
-                                }
-                                if matches == 0 {
-                                    ui.colored_label(muted_gray, "No matching commands found.");
-                                }
-                            });
-                    });
-
-                if let Some(act) = clicked_action {
-                    self.active_dialog = None;
-                    match act {
-                        PaletteActionKind::NavCanvas => {
-                            self.active_tab = ActiveTab::Canvas;
-                            self.status_message = "Switched to Relational Canvas".to_string();
-                        }
-                        PaletteActionKind::NavTables => {
-                            self.active_tab = ActiveTab::Tables;
-                            self.status_message = "Switched to Table Data Grid".to_string();
-                        }
-                        PaletteActionKind::NavQuery => {
-                            self.active_tab = ActiveTab::Query;
-                            self.status_message = "Switched to SQL & NLQ Console".to_string();
-                        }
-                        PaletteActionKind::NavSchema => {
-                            self.active_tab = ActiveTab::Schema;
-                            self.status_message = "Switched to Schema & ERD".to_string();
-                        }
-                        PaletteActionKind::NavRag => {
-                            self.active_tab = ActiveTab::Rag;
-                            self.status_message = "Switched to RAG & Vectors".to_string();
-                        }
-                        PaletteActionKind::NavProfiler => {
-                            self.active_tab = ActiveTab::Profiler;
-                            self.status_message = "Switched to Query Profiler".to_string();
-                        }
-                        PaletteActionKind::NavDoctor => {
-                            self.active_tab = ActiveTab::Doctor;
-                            self.status_message = "Switched to Database Doctor".to_string();
-                        }
-                        PaletteActionKind::NavConstructor => {
-                            self.active_tab = ActiveTab::Constructor;
-                            self.status_message = "Switched to Blueprint Constructor".to_string();
-                        }
-                        PaletteActionKind::NavExport => {
-                            self.active_tab = ActiveTab::Export;
-                            self.status_message = "Switched to Cross-Craft Exporter".to_string();
-                        }
-                        PaletteActionKind::NavAlerts => {
-                            self.active_tab = ActiveTab::Alerts;
-                            self.refresh_notifications();
-                            self.status_message = "Switched to Alerts & Watchdog".to_string();
-                        }
-                        PaletteActionKind::NavDashboard => {
-                            self.active_tab = ActiveTab::Dashboard;
-                            self.status_message = "Switched to Dashboard".to_string();
-                        }
-                        PaletteActionKind::SeedNorthwind => {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "northwind".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            self.selected_table = Some("customers".to_string());
-                            self.load_table_data("customers");
-                            self.init_canvas_for_table("customers");
-                            self.sprout_relation("orders", true);
-                            self.active_tab = ActiveTab::Canvas;
-                            self.status_message = "Seeded Northwind Traders Commercial Dataset: Customers -> Orders (1:N)".to_string();
-                        }
-                        PaletteActionKind::SeedEcommerce => {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "ecommerce".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            if let Some(t) = self.tables.first().cloned() {
-                                self.selected_table = Some(t.clone());
-                                self.load_table_data(&t);
-                                self.init_canvas_for_table(&t);
-                            }
-                            self.status_message = "Seeded Ecommerce Catalog".to_string();
-                        }
-                        PaletteActionKind::SeedFilm => {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "film".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            if let Some(t) = self.tables.first().cloned() {
-                                self.selected_table = Some(t.clone());
-                                self.load_table_data(&t);
-                                self.init_canvas_for_table(&t);
-                            }
-                            self.status_message = "Seeded Film Production Takes".to_string();
-                        }
-                        PaletteActionKind::SeedKpi => {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "kpi".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            if let Some(t) = self.tables.first().cloned() {
-                                self.selected_table = Some(t.clone());
-                                self.load_table_data(&t);
-                                self.init_canvas_for_table(&t);
-                            }
-                            self.status_message = "Seeded Executive KPI Metrics".to_string();
-                        }
-                        PaletteActionKind::UndoCell => {
-                            self.undo_cell_mutation();
-                        }
-                        PaletteActionKind::RedoCell => {
-                            self.redo_cell_mutation();
-                        }
-                        PaletteActionKind::FieldsPalette => {
-                            self.canvas_field_selector_open = true;
-                        }
-                        PaletteActionKind::ResetWidths => {
-                            self.canvas_column_widths.clear();
-                            if let Some(ref mut spec) = self.canvas_spec {
-                                for col in &mut spec.columns {
-                                    col.width_px = None;
-                                }
-                                for inlined in &mut spec.inlined_lookups {
-                                    inlined.width_px = None;
-                                }
-                            }
-                            self.status_message = "Reset column widths to default".to_string();
-                        }
-                        PaletteActionKind::VacuumDb => {
-                            let _ = self
-                                .runtime
-                                .block_on(dispatch(Command::Vacuum, &self.store));
-                            self.status_message = "Database vacuumed and defragmented".to_string();
-                        }
-                        PaletteActionKind::RunDiagnostics => {
-                            self.active_tab = ActiveTab::Doctor;
-                            self.run_diagnostics();
-                        }
-                        PaletteActionKind::ShortcutsHelp => {
-                            self.active_dialog = Some(ActiveDialog::KeyboardShortcuts);
-                        }
-                        PaletteActionKind::DocsHelp => {
-                            self.help.open_tab(HelpTab::Docs);
-                        }
-                        PaletteActionKind::LicensesHelp => {
-                            self.active_dialog = Some(ActiveDialog::LicensesNotices);
-                        }
-                        PaletteActionKind::AboutHelp => {
-                            self.active_dialog = Some(ActiveDialog::About);
-                        }
-                        PaletteActionKind::PrefsHelp => {
-                            self.active_dialog = Some(ActiveDialog::Preferences);
-                        }
-                    }
-                }
-
-                if !open {
-                    self.active_dialog = None;
-                }
-            }
-            ActiveDialog::KeyboardShortcuts => {
-                let mut open = true;
-                egui::Window::new("⌨ Keyboard Shortcuts Cheat Sheet (F1 / Ctrl+/)")
-                    .open(&mut open)
-                    .collapsible(false)
-                    .resizable(false)
-                    .default_width(580.0)
-                    .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
-                    .show(ctx, |ui| {
-                        egui::ScrollArea::vertical()
-                            .max_height(460.0)
-                            .show(ui, |ui| {
-                                egui::Grid::new("shortcuts_grid")
-                                    .striped(true)
-                                    .min_col_width(140.0)
-                                    .show(ui, |ui| {
-                                        ui.label(
-                                            egui::RichText::new("Shortcut")
-                                                .strong()
-                                                .color(emerald_bright),
-                                        );
-                                        ui.label(
-                                            egui::RichText::new("Action").strong().color(gold),
-                                        );
-                                        ui.label(
-                                            egui::RichText::new("Category")
-                                                .strong()
-                                                .color(muted_gray),
-                                        );
-                                        ui.end_row();
-
-                                        let shortcuts = [
-                                            (
-                                                "Ctrl/Cmd + K",
-                                                "Open Command Palette / Fields Palette",
-                                                "Global / Canvas",
-                                            ),
-                                            (
-                                                "Ctrl/Cmd + Shift + P",
-                                                "Open Command Palette",
-                                                "Global",
-                                            ),
-                                            (
-                                                "F1 / Ctrl + /",
-                                                "Open Keyboard Shortcuts Cheat Sheet",
-                                                "Global",
-                                            ),
-                                            (
-                                                "Ctrl/Cmd + ,",
-                                                "Workstation Preferences & Fences",
-                                                "Global",
-                                            ),
-                                            (
-                                                "Ctrl/Cmd + J",
-                                                "Open Chat Dock (local model Q&A)",
-                                                "Global",
-                                            ),
-                                            ("Ctrl/Cmd + Q", "Quit Application Cleanly", "Global"),
-                                            ("Ctrl/Cmd + O", "Open SQLite Database File", "File"),
-                                            (
-                                                "Ctrl/Cmd + N",
-                                                "New Empty In-Memory Database",
-                                                "File",
-                                            ),
-                                            ("Ctrl/Cmd + Shift + N", "New Database File", "File"),
-                                            ("Ctrl/Cmd + S", "Save Current Perspective", "File"),
-                                            (
-                                                "Ctrl/Cmd + Shift + S",
-                                                "Save Perspective As (new name)",
-                                                "File",
-                                            ),
-                                            (
-                                                "F2",
-                                                "Switch to Relational Canvas (Non-1NF)",
-                                                "Workspace",
-                                            ),
-                                            ("F3", "Switch to Table Data Grid", "Workspace"),
-                                            ("F4", "Switch to SQL & NLQ Console", "Workspace"),
-                                            ("F5", "Switch to Schema ERD Topology", "Workspace"),
-                                            ("F6", "Switch to RAG & Lexical Vectors", "Workspace"),
-                                            (
-                                                "F7",
-                                                "Switch to Query Profiler & EXPLAIN",
-                                                "Workspace",
-                                            ),
-                                            (
-                                                "F8",
-                                                "Switch to Database Doctor & Diagnostics",
-                                                "Workspace",
-                                            ),
-                                            ("F9", "Switch to Blueprint Constructor", "Workspace"),
-                                            ("F10", "Switch to Cross-Craft Exporter", "Workspace"),
-                                            ("F11", "Switch to CTO Alerts & Watchdog", "Workspace"),
-                                            (
-                                                "Double-Click Cell",
-                                                "Edit Cell In-Place (Atomic Write-Back)",
-                                                "Canvas / Grid",
-                                            ),
-                                            (
-                                                "Enter / [✓ Commit]",
-                                                "Commit Cell Edit to SQLite Primary Key",
-                                                "Canvas / Grid",
-                                            ),
-                                            (
-                                                "Esc / [✖ Cancel]",
-                                                "Cancel In-Place Cell Edit",
-                                                "Canvas / Grid",
-                                            ),
-                                            (
-                                                "Ctrl/Cmd + Z",
-                                                "Undo Last Cell Edit Mutation",
-                                                "Canvas",
-                                            ),
-                                            (
-                                                "Ctrl/Cmd + Y",
-                                                "Redo Reverted Cell Edit Mutation",
-                                                "Canvas",
-                                            ),
-                                            (
-                                                "Click Column Header",
-                                                "Tri-State Sort (ASC -> DESC -> None)",
-                                                "Canvas",
-                                            ),
-                                            (
-                                                "Drag Column Header",
-                                                "Interactive Column Reordering",
-                                                "Canvas",
-                                            ),
-                                            (
-                                                "Drag Column Divider",
-                                                "Interactive Column Resizing",
-                                                "Canvas",
-                                            ),
-                                            (
-                                                "Double-Click Divider",
-                                                "Reset Column to Default Density Width",
-                                                "Canvas",
-                                            ),
-                                        ];
-
-                                        for (sc, action, cat) in &shortcuts {
-                                            ui.label(
-                                                egui::RichText::new(*sc).strong().color(sky_blue),
-                                            );
-                                            ui.label(
-                                                egui::RichText::new(*action).color(light_text),
-                                            );
-                                            ui.label(
-                                                egui::RichText::new(*cat).weak().color(muted_gray),
-                                            );
-                                            ui.end_row();
-                                        }
-                                    });
-                            });
-                    });
-
-                if !open {
-                    self.active_dialog = None;
-                }
-            }
-            ActiveDialog::LicensesNotices => {
-                let mut open = true;
-                egui::Window::new("📜 Licenses & Open Source Notices")
-                    .open(&mut open)
-                    .collapsible(false)
-                    .resizable(false)
-                    .default_width(540.0)
-                    .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
-                    .show(ctx, |ui| {
-                        ui.label(
-                            egui::RichText::new("DatabaseCraft Open Source Notices")
-                                .strong()
-                                .color(emerald_bright),
-                        );
-                        ui.separator();
-                        ui.label("License: Dual MIT OR Apache-2.0");
-                        ui.label("Purity Guarantee: #![forbid(unsafe_code)] enforced across all workspace crates.");
-                        ui.label("Offline Sovereignty: 100% local operation. Zero telemetry, zero analytics, zero external cloud dependencies.");
-                        ui.separator();
-                        ui.strong("Core Safe Rust Dependencies & Standards:");
-                        ui.label("• eframe / egui 0.37 (Emilk / egui contributors) - Immediate-mode GPU UI");
-                        ui.label("• rusqlite 0.43 (rusqlite contributors) - Bundled SQLite with WAL mode");
-                        ui.label("• tokio 1.54 (Tokio contributors) - Async event execution runtime");
-                        ui.label("• serde 1.0 & serde_json 1.0 (Serde contributors) - Type-safe serialization");
-                        ui.label("• clap 4.6 (Clap contributors) - Type-safe command-line argument parsing");
-                        ui.label("• chrono 0.4 (Chrono contributors) - RFC 3339 timestamps and duration mathematics");
-                        ui.label("• rfd 0.18 (rfd contributors) - Native open/save file dialogs (MIT)");
-                        ui.separator();
-                        ui.label(
-                            egui::RichText::new("Crafted with pair programming on the fleet workspace.")
-                                .weak()
-                                .color(muted_gray),
-                        );
-                    });
-
-                if !open {
-                    self.active_dialog = None;
-                }
-            }
-            ActiveDialog::About => {
-                let mut open = true;
-                egui::Window::new("ℹ About DatabaseCraft")
-                    .open(&mut open)
-                    .collapsible(false)
-                    .resizable(false)
-                    .default_width(480.0)
-                    .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
-                    .show(ctx, |ui| {
-                        ui.label(
-                            egui::RichText::new(format!("DatabaseCraft v{APP_VERSION}"))
-                                .size(20.0)
-                                .strong()
-                                .color(emerald_bright),
-                        );
-                        ui.label(
-                            egui::RichText::new("Sovereign Relational Canvas & CTO Database Studio")
-                                .color(gold),
-                        );
-                        ui.separator();
-                        ui.label("Architecture: Pure-Rust ArtCraft pattern (1 Engine, 3 Front Ends: CLI, FastMCP, egui)");
-                        ui.label("Control Channel: Localhost Plane 2 TCP on registered port 14113");
-                        ui.label("Safety: 0 unsafe blocks (#![forbid(unsafe_code)]) • 0 panics • 0 tofus");
-                        ui.label("Relational Model: MIT CSAIL SIEUFERD Non-1NF Relational Perspectives");
-                        ui.label("Durable State: SQLite WAL (Local persistence)");
-                        ui.separator();
-                        ui.label(
-                            egui::RichText::new("Craft ecosystem component for high-performance sovereign data management.")
-                                .weak()
-                                .color(muted_gray),
-                        );
-                    });
-
-                if !open {
-                    self.active_dialog = None;
-                }
-            }
-            ActiveDialog::Preferences => {
-                let mut open = true;
-                egui::Window::new("⚙ Workstation Preferences (Ctrl+,)")
-                    .open(&mut open)
-                    .collapsible(false)
-                    .resizable(false)
-                    .default_width(480.0)
-                    .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
-                    .show(ctx, |ui| {
-                        ui.label(
-                            egui::RichText::new("Workstation Settings & Operating Fences")
-                                .strong()
-                                .color(emerald_bright),
-                        );
-                        ui.separator();
-
-                        skins::skin_settings_card(ui, &mut self.skin);
-
-                        ui.separator();
-                        ui.strong("Local model (Ollama, this machine):");
-                        ui.horizontal(|ui| {
-                            ui.label("Base URL:");
-                            if ui
-                                .text_edit_singleline(&mut self.chat.cfg.base_url)
-                                .changed()
-                            {
-                                self.llm_status = None;
-                            }
-                        });
-                        ui.horizontal(|ui| {
-                            ui.label("Model:");
-                            ui.label(
-                                self.chat
-                                    .cfg
-                                    .model
-                                    .as_deref()
-                                    .unwrap_or("none selected"),
-                            );
-                            if ui.button("Refresh").clicked() {
-                                self.chat.refresh_models();
-                                self.llm_status = None;
-                            }
-                        });
-                        if let Some(ref err) = self.chat.discover_error {
-                            ui.label(
-                                egui::RichText::new(err)
-                                    .small()
-                                    .color(Color32::from_rgb(239, 68, 68)),
-                            );
-                        }
-                        if !self.chat.models.is_empty() {
-                            egui::ScrollArea::vertical()
-                                .max_height(96.0)
-                                .show(ui, |ui| {
-                                    let mut picked: Option<String> = None;
-                                    for model in self.chat.models.clone() {
-                                        let selected =
-                                            self.chat.cfg.model.as_deref() == Some(model.as_str());
-                                        if ui.selectable_label(selected, &model).clicked() {
-                                            picked = Some(model);
-                                        }
-                                    }
-                                    if let Some(model) = picked {
-                                        self.chat.cfg.model = Some(model);
-                                        self.llm_status = None;
-                                    }
-                                });
-                        }
-                        ui.horizontal(|ui| {
-                            ui.label("Engine:");
-                            for (label, engine) in [
-                                ("auto", databasecraft_core::llm::NlqEngine::Auto),
-                                ("llm", databasecraft_core::llm::NlqEngine::Llm),
-                                ("keyword", databasecraft_core::llm::NlqEngine::Keyword),
-                            ] {
-                                if ui
-                                    .selectable_label(self.chat.cfg.engine == engine, label)
-                                    .clicked()
-                                {
-                                    self.chat.cfg.engine = engine;
-                                    self.llm_status = None;
-                                }
-                            }
-                        });
-                        ui.horizontal(|ui| {
-                            if ui.button("Save model settings").clicked() {
-                                match databasecraft_core::llm::save_config(&self.chat.cfg) {
-                                    Ok(()) => {
-                                        self.nlq_engine =
-                                            self.chat.cfg.engine.as_str().to_string();
-                                        self.llm_model_label = self.chat.cfg.model.clone();
-                                        self.llm_label_refresh_at = 0.0;
-                                        self.llm_status =
-                                            Some("Saved. Environment variables still win when set.".to_string());
-                                    }
-                                    Err(e) => {
-                                        self.llm_status =
-                                            Some(format!("Save failed: {e}"));
-                                    }
-                                }
-                            }
-                            let mut transcripts = self.chat.transcripts_on;
-                            ui.checkbox(&mut transcripts, "Save chat transcripts");
-                            if transcripts != self.chat.transcripts_on {
-                                self.chat.transcripts_on = transcripts;
-                                chat_dock::save_transcripts_on(transcripts);
-                            }
-                        });
-                        if let Some(ref status) = self.llm_status {
-                            ui.label(
-                                egui::RichText::new(status)
-                                    .small()
-                                    .color(muted_gray),
-                            );
-                        }
-
-                        ui.add_space(6.0);
-                        ui.horizontal(|ui| {
-                            ui.label("Canvas Density:");
-                            if ui
-                                .selectable_label(
-                                    self.canvas_density == CanvasDensity::Compact,
-                                    "Compact",
-                                )
-                                .clicked()
-                            {
-                                self.canvas_density = CanvasDensity::Compact;
-                            }
-                            if ui
-                                .selectable_label(
-                                    self.canvas_density == CanvasDensity::Standard,
-                                    "Standard",
-                                )
-                                .clicked()
-                            {
-                                self.canvas_density = CanvasDensity::Standard;
-                            }
-                            if ui
-                                .selectable_label(
-                                    self.canvas_density == CanvasDensity::Relaxed,
-                                    "Relaxed",
-                                )
-                                .clicked()
-                            {
-                                self.canvas_density = CanvasDensity::Relaxed;
-                            }
-                        });
-
-                        ui.add_space(6.0);
-                        ui.checkbox(&mut self.show_nav_rail, "Show Navigation Rail");
-                        ui.checkbox(&mut self.show_top_command_bar, "Show Quick Action Toolbar");
-                        ui.checkbox(&mut self.show_status_footer, "Show Status Footer");
-                        ui.checkbox(
-                            &mut self.canvas_show_sql_drawer,
-                            "Show Live SQL Drawer in Canvas",
-                        );
-
-                        ui.separator();
-                        ui.strong("Operating Fences & Hostile Input Protection:");
-                        ui.label("• Strict Identifier Regex Fencing: Active (Letters, digits, underscores only)");
-                        ui.label("• Parameterized Query Execution: Active (Zero string interpolation)");
-                        ui.label("• Watchdog Quiescence Churn Threshold: >10 mutations / 60 seconds");
-                        ui.label("• Disk Starvation Warning Envelope: <500 MB remaining");
-                    });
-
-                if !open {
-                    self.active_dialog = None;
-                }
-            }
-        }
-    }
-}
-
-impl eframe::App for DatabaseCraftGui {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        let ctx = ui.ctx().clone();
-        let (wheel_y, zoom_reset) = ctx.input(|i| {
-            let ctrl = i.modifiers.ctrl || i.modifiers.command;
-            (
-                if ctrl { i.smooth_scroll_delta.y } else { 0.0 },
-                ctrl && i.key_pressed(egui::Key::Num0),
-            )
-        });
-        if wheel_y.abs() > 0.1 {
-            let step = if wheel_y > 0.0 {
-                1.1_f32
-            } else {
-                1.0 / 1.1_f32
-            };
-            ctx.set_zoom_factor((ctx.zoom_factor() * step).clamp(0.75, 2.0));
-        } else if zoom_reset {
-            ctx.set_zoom_factor(1.0);
-        }
-        self.skin.apply_to_ctx(&ctx);
-        for theme in [egui::Theme::Dark, egui::Theme::Light] {
-            ctx.style_mut_of(theme, |style| {
-                style
-                    .text_styles
-                    .insert(egui::TextStyle::Heading, egui::FontId::proportional(20.0));
-                style
-                    .text_styles
-                    .insert(egui::TextStyle::Body, egui::FontId::proportional(14.5));
-                style
-                    .text_styles
-                    .insert(egui::TextStyle::Button, egui::FontId::proportional(14.0));
-                style
-                    .text_styles
-                    .insert(egui::TextStyle::Monospace, egui::FontId::monospace(13.5));
-                style
-                    .text_styles
-                    .insert(egui::TextStyle::Small, egui::FontId::proportional(12.5));
-            });
-        }
-
-        // Theme Colors
-        let emerald = Color32::from_rgb(16, 139, 126);
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
-        let sky_blue = Color32::from_rgb(56, 189, 248);
-        let muted_gray = Color32::from_rgb(203, 213, 225);
-
-        // 0. Global Keyboard Shortcuts Handler
-        self.handle_global_shortcuts(ui);
-        self.poll_nlq(ui.ctx());
-        self.show_pg_connect_dialog(ui.ctx());
-
-        // 1. Universal Craft Top Menu Bar (Pattern 2 Workstation Standard)
-        egui::Panel::top("top_menubar").show(ui, |ui| {
-            egui::MenuBar::new().ui(ui, |ui| {
-                // 1. File Menu
-                ui.menu_button("File", |ui| {
-                    if ui.button("New In-Memory Database (Ctrl+N)").clicked() {
-                        ui.close();
-                        if let Err(msg) = self.new_in_memory_database() {
-                            self.status_message = msg;
-                        }
-                    }
-                    if ui.button("New Database File... (Ctrl+Shift+N)").clicked() {
-                        ui.close();
-                        self.dialog_new_database_file();
-                    }
-                    if ui.button("Open SQLite Database... (Ctrl+O)").clicked() {
-                        ui.close();
-                        self.dialog_open_database();
-                    }
-                    if ui.button("Connect to PostgreSQL / Doltgres...").clicked() {
-                        ui.close();
-                        self.pg_error = None;
-                        self.pg_dialog_open = true;
-                    }
-                    ui.menu_button("Open Recent ▸", |ui| {
-                        let recents = self.recent_databases.clone();
-                        if recents.is_empty() {
-                            ui.label("No recent databases yet");
-                        }
-                        for recent_path in &recents {
-                            let name = Path::new(recent_path)
-                                .file_name()
-                                .map(|n| n.to_string_lossy().to_string())
-                                .unwrap_or_else(|| recent_path.clone());
-                            if ui.button(name).on_hover_text(recent_path).clicked() {
-                                ui.close();
-                                self.open_recent(recent_path);
-                            }
-                        }
-                        ui.separator();
-                        if ui.button("Clear Recent Databases").clicked() {
-                            self.recent_databases.clear();
-                            if self.persist_recents {
-                                if let Some(file) = recent::config_file() {
-                                    let _ = recent::save_to(&file, &self.recent_databases);
-                                }
-                            }
-                            ui.close();
-                        }
-                    });
-                    if ui.button("Save Copy As...").clicked() {
-                        ui.close();
-                        self.dialog_save_copy_as();
-                    }
-                    ui.separator();
-                    if ui.button("Save Perspective (Ctrl+S)").clicked() {
-                        ui.close();
-                        self.save_perspective_snapshot();
-                    }
-                    if ui.button("Save Perspective As... (Ctrl+Shift+S)").clicked() {
-                        ui.close();
-                        if self.canvas_spec.is_some() {
-                            self.active_tab = ActiveTab::Canvas;
-                            self.save_perspective_open = true;
+    /// Saved perspectives as chips above the canvas.
+    pub(crate) fn perspective_strip(&mut self, ui: &mut egui::Ui) {
+        let mut load_persp: Option<String> = None;
+        let mut del_persp: Option<String> = None;
+        let palette = CanvasPalette::from_ui(ui);
+        ui.horizontal_wrapped(|ui| {
+            let active_perspective = self
+                .active_perspective_name
+                .as_deref()
+                .or(self.canvas_root_table.as_deref())
+                .or(self.selected_table.as_deref())
+                .unwrap_or("Perspective");
+            let tab_label = format!("  {}  ", active_perspective);
+            if ui
+                .selectable_label(
+                    self.active_tab == ActiveTab::Canvas,
+                    egui::RichText::new(tab_label)
+                        .color(if self.active_tab == ActiveTab::Canvas {
+                            palette.accent_primary
                         } else {
-                            self.status_message =
-                                "Nothing to save: open a table on the canvas first".to_string();
-                        }
-                    }
-                    ui.separator();
-                    ui.menu_button("Seed Preset ▸", |ui| {
-                        if ui.button("🚢 Northwind Traders (3-Tier Hierarchical)").clicked() {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "northwind".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            self.selected_table = Some("customers".to_string());
-                            self.load_table_data("customers");
-                            self.init_canvas_for_table("customers");
-                            self.sprout_relation("orders", true);
-                            self.active_tab = ActiveTab::Canvas;
-                            self.status_message =
-                                "Seeded Northwind Traders Commercial Dataset: Customers -> Orders (1:N)".to_string();
-                            ui.close();
-                        }
-                        if ui.button("🛒 Ecommerce Catalog (Orders & Items)").clicked() {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "ecommerce".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            if let Some(t) = self.tables.first().cloned() {
-                                self.selected_table = Some(t.clone());
-                                self.load_table_data(&t);
-                                self.init_canvas_for_table(&t);
-                            }
-                            self.status_message = "Seeded Ecommerce Catalog".to_string();
-                            ui.close();
-                        }
-                        if ui.button("🎬 Cinema Film Library").clicked() {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "film".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            if let Some(t) = self.tables.first().cloned() {
-                                self.selected_table = Some(t.clone());
-                                self.load_table_data(&t);
-                                self.init_canvas_for_table(&t);
-                            }
-                            self.status_message = "Seeded Film Production Takes".to_string();
-                            ui.close();
-                        }
-                        if ui.button("📊 Corporate Finance & KPI Metrics").clicked() {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "kpi".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            if let Some(t) = self.tables.first().cloned() {
-                                self.selected_table = Some(t.clone());
-                                self.load_table_data(&t);
-                                self.init_canvas_for_table(&t);
-                            }
-                            self.status_message = "Seeded Executive KPI Metrics".to_string();
-                            ui.close();
-                        }
-                    });
-                    ui.separator();
-                    ui.menu_button("Export Delivery Data ▸", |ui| {
-                        if ui.button("DeckCraft JSON Slide Dataset (Ctrl+E)").clicked() {
-                            self.export_target = ExportTarget::DeckCraft;
-                            self.generate_export();
-                            self.active_tab = ActiveTab::Export;
-                            ui.close();
-                        }
-                        if ui.button("DesignCraft Tokens & Vector Asset Merge").clicked() {
-                            self.export_target = ExportTarget::DesignCraft;
-                            self.generate_export();
-                            self.active_tab = ActiveTab::Export;
-                            ui.close();
-                        }
-                        if ui.button("WordCraft Report Document Payload").clicked() {
-                            self.export_target = ExportTarget::WordCraft;
-                            self.generate_export();
-                            self.active_tab = ActiveTab::Export;
-                            ui.close();
-                        }
-                        if ui.button("GridCraft Financial Modeling Matrix").clicked() {
-                            self.export_target = ExportTarget::GridCraft;
-                            self.generate_export();
-                            self.active_tab = ActiveTab::Export;
-                            ui.close();
-                        }
-                    });
-                    ui.separator();
-                    if ui.button("Close Perspective (Ctrl+W)").clicked() {
-                        self.canvas_spec = None;
-                        self.canvas_result = None;
-                        self.status_message = "Closed active perspective".to_string();
-                        ui.close();
-                    }
-                    if ui.button("Quit (Ctrl+Q)").clicked() {
-                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-                    }
-                });
-
-                // 2. Edit Menu
-                ui.menu_button("Edit", |ui| {
-                    let can_undo = !self.cell_undo_stack.is_empty();
-                    let can_redo = !self.cell_redo_stack.is_empty();
-                    if ui
-                        .add_enabled(can_undo, egui::Button::new("Undo Cell Edit (Ctrl+Z)"))
-                        .clicked()
-                    {
-                        self.undo_cell_mutation();
-                        ui.close();
-                    }
-                    if ui
-                        .add_enabled(can_redo, egui::Button::new("Redo Cell Edit (Ctrl+Y)"))
-                        .clicked()
-                    {
-                        self.redo_cell_mutation();
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button("Cut Cell / Row (Ctrl+X)").clicked() {
-                        self.status_message = "Edit ▸ Cut".to_string();
-                        ui.close();
-                    }
-                    if ui.button("Copy Selection / TSV (Ctrl+C)").clicked() {
-                        self.status_message = "Copied table selection to clipboard".to_string();
-                        ui.close();
-                    }
-                    if ui.button("Paste Cell Value (Ctrl+V)").clicked() {
-                        self.status_message = "Edit ▸ Paste".to_string();
-                        ui.close();
-                    }
-                    if ui.button("Select All (Ctrl+A)").clicked() {
-                        self.status_message = "Edit ▸ Select All".to_string();
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button("Fields & Joins Palette... (Ctrl+K)").clicked() {
-                        self.canvas_field_selector_open = true;
-                        ui.close();
-                    }
-                    if ui.button("Database Preferences & Fences... (Ctrl+,)").clicked() {
-                        self.active_dialog = Some(ActiveDialog::Preferences);
-                        ui.close();
-                    }
-                });
-
-                // 3. View Menu
-                ui.menu_button("View", |ui| {
-                    if ui.button("Relational Canvas (F2)").clicked() {
-                        self.active_tab = ActiveTab::Canvas;
-                        ui.close();
-                    }
-                    if ui.button("Table Grid (F3)").clicked() {
-                        self.active_tab = ActiveTab::Tables;
-                        ui.close();
-                    }
-                    if ui.button("SQL & NLQ Console (F4)").clicked() {
-                        self.active_tab = ActiveTab::Query;
-                        ui.close();
-                    }
-                    if ui.button("Schema ERD Topology (F5)").clicked() {
-                        self.active_tab = ActiveTab::Schema;
-                        ui.close();
-                    }
-                    if ui.button("Vector & Hybrid RAG Store (F6)").clicked() {
-                        self.active_tab = ActiveTab::Rag;
-                        ui.close();
-                    }
-                    if ui.button("Query Profiler & EXPLAIN (F7)").clicked() {
-                        self.active_tab = ActiveTab::Profiler;
-                        ui.close();
-                    }
-                    if ui.button("Database Doctor & Diagnostics (F8)").clicked() {
-                        self.active_tab = ActiveTab::Doctor;
-                        ui.close();
-                    }
-                    if ui.button("Schema Blueprint Constructor (F9)").clicked() {
-                        self.active_tab = ActiveTab::Constructor;
-                        ui.close();
-                    }
-                    if ui.button("Cross-Craft Plane 2 Exporter (F10)").clicked() {
-                        self.active_tab = ActiveTab::Export;
-                        ui.close();
-                    }
-                    if ui.button("CTO Alerts & Watchdog (F11)").clicked() {
-                        self.active_tab = ActiveTab::Alerts;
-                        self.refresh_notifications();
-                        ui.close();
-                    }
-                    ui.separator();
-                    ui.menu_button("Canvas Density ▸", |ui| {
-                        if ui
-                            .selectable_label(
-                                self.canvas_density == CanvasDensity::Compact,
-                                "Compact (22px rows)",
-                            )
-                            .clicked()
-                        {
-                            self.canvas_density = CanvasDensity::Compact;
-                            ui.close();
-                        }
-                        if ui
-                            .selectable_label(
-                                self.canvas_density == CanvasDensity::Standard,
-                                "Standard (28px rows)",
-                            )
-                            .clicked()
-                        {
-                            self.canvas_density = CanvasDensity::Standard;
-                            ui.close();
-                        }
-                        if ui
-                            .selectable_label(
-                                self.canvas_density == CanvasDensity::Relaxed,
-                                "Relaxed (34px rows)",
-                            )
-                            .clicked()
-                        {
-                            self.canvas_density = CanvasDensity::Relaxed;
-                            ui.close();
-                        }
-                    });
-                    ui.separator();
-                    if ui
-                        .checkbox(&mut self.canvas_show_sql_drawer, "Toggle Live SQL Drawer")
-                        .clicked()
-                    {
-                        ui.close();
-                    }
-                    if ui.button("Reset Column Widths").clicked() {
-                        self.canvas_column_widths.clear();
-                        if let Some(ref mut spec) = self.canvas_spec {
-                            for col in &mut spec.columns {
-                                col.width_px = None;
-                            }
-                            for inlined in &mut spec.inlined_lookups {
-                                inlined.width_px = None;
-                            }
-                        }
-                        self.status_message = "Reset column widths to default".to_string();
-                        ui.close();
-                    }
-                    ui.separator();
-                    ui.checkbox(&mut self.show_nav_rail, "Show Navigation Rail");
-                    ui.checkbox(&mut self.show_top_command_bar, "Show Quick Action Toolbar");
-                    ui.checkbox(&mut self.show_status_footer, "Show Status Footer");
-                });
-
-                // 4. Insert Menu (DatabaseCraft Relational Domain)
-                ui.menu_button("Insert", |ui| {
-                    if ui.button("Sprout Reverse Relation (1:N Subtable)...").clicked() {
-                        self.canvas_field_selector_open = true;
-                        ui.close();
-                    }
-                    if ui.button("Sprout Forward Relation (N:1 Lookup)...").clicked() {
-                        self.canvas_field_selector_open = true;
-                        ui.close();
-                    }
-                    if ui.button("Inline Foreign Key Label (Compact Join)...").clicked() {
-                        self.canvas_field_selector_open = true;
-                        ui.close();
-                    }
-                    if ui.button("Add Aggregate Rollup (SUM / COUNT / AVG)...").clicked() {
-                        self.canvas_field_selector_open = true;
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button("Insert Document into Vector RAG...").clicked() {
-                        self.active_tab = ActiveTab::Rag;
-                        ui.close();
-                    }
-                    if ui.button("Synthesize Synthetic Table Data...").clicked() {
-                        self.active_tab = ActiveTab::AiWorkflows;
-                        self.ai_subtab = AiSubTab::Synthetic;
-                        ui.close();
-                    }
-                });
-
-                // 5. Modify Menu (Transformations & Mutations)
-                ui.menu_button("Modify", |ui| {
-                    if ui.button("Fields & Joins Palette... (Ctrl+K)").clicked() {
-                        self.canvas_field_selector_open = true;
-                        ui.close();
-                    }
-                    if ui.button("Reorder Columns & Fields...").clicked() {
-                        self.canvas_field_selector_open = true;
-                        ui.close();
-                    }
-                    if ui.button("Reset All Column Widths").clicked() {
-                        self.canvas_column_widths.clear();
-                        self.status_message = "All column widths reset".to_string();
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button("Vacuum & Optimize SQLite Database").clicked() {
-                        let _ = self.runtime.block_on(dispatch(Command::Vacuum, &self.store));
-                        self.status_message = "Database vacuumed and defragmented".to_string();
-                        ui.close();
-                    }
-                    if ui.button("Diagnose & Auto-Repair Database").clicked() {
-                        self.run_diagnostics();
-                        self.active_tab = ActiveTab::Doctor;
-                        ui.close();
-                    }
-                });
-
-                // 6. Commands Menu (Algorithmic & Compute Passes)
-                ui.menu_button("Commands", |ui| {
-                    if ui.button("Compile Relational Canvas to SQLite JSON").clicked() {
-                        if let Some(ref spec) = self.canvas_spec {
-                            if let Ok(sql) = CanvasCompiler::compile_sql(spec) {
-                                self.sql_query = sql;
-                                self.status_message =
-                                    "Compiled Canvas perspective to SQLite JSON AST".to_string();
-                            }
-                        }
-                        ui.close();
-                    }
-                    if ui.button("Execute Natural Language to SQL (AI NLQ)").clicked() {
-                        self.active_tab = ActiveTab::AiWorkflows;
-                        self.ai_subtab = AiSubTab::Nlq;
-                        ui.close();
-                    }
-                    if ui.button("Run AI Deduplication Analysis (Fuzzy & Exact)").clicked() {
-                        self.active_tab = ActiveTab::AiWorkflows;
-                        self.ai_subtab = AiSubTab::Dedupe;
-                        ui.close();
-                    }
-                    if ui.button("Run AI Schema Advisor & Index Recommender").clicked() {
-                        self.run_advisor();
-                        self.active_tab = ActiveTab::AiWorkflows;
-                        self.ai_subtab = AiSubTab::Advisor;
-                        ui.close();
-                    }
-                    if ui.button("Compute Hybrid BM25 + Word-Vector Search").clicked() {
-                        self.run_rag_search();
-                        self.active_tab = ActiveTab::Rag;
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button("Evaluate Quiescent Table Mutation Churn").clicked() {
-                        self.active_tab = ActiveTab::Alerts;
-                        self.refresh_notifications();
-                        ui.close();
-                    }
-                    if ui.button("Check Disk & WAL Starvation Envelopes").clicked() {
-                        let check =
-                            self.runtime.block_on(dispatch(Command::WatchdogCheck, &self.store));
-                        self.watchdog_last_check = Some(check);
-                        self.active_tab = ActiveTab::Alerts;
-                        ui.close();
-                    }
-                });
-
-                // 7. Window Menu
-                ui.menu_button("Window", |ui| {
-                    if ui.button("Reset Panel Layout").clicked() {
-                        self.show_nav_rail = true;
-                        self.show_top_command_bar = true;
-                        self.show_status_footer = true;
-                        self.status_message = "Reset layout to default workstation docking".to_string();
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button("Workspace: Dashboard").clicked() {
-                        self.active_tab = ActiveTab::Dashboard;
-                        ui.close();
-                    }
-                    if ui.button("Workspace: Relational Canvas").clicked() {
-                        self.active_tab = ActiveTab::Canvas;
-                        ui.close();
-                    }
-                    if ui.button("Workspace: Table Grid").clicked() {
-                        self.active_tab = ActiveTab::Tables;
-                        ui.close();
-                    }
-                    if ui.button("Workspace: SQL & NLQ Console").clicked() {
-                        self.active_tab = ActiveTab::Query;
-                        ui.close();
-                    }
-                    if ui.button("Workspace: Schema ERD").clicked() {
-                        self.active_tab = ActiveTab::Schema;
-                        ui.close();
-                    }
-                    if ui.button("Workspace: Vector RAG").clicked() {
-                        self.active_tab = ActiveTab::Rag;
-                        ui.close();
-                    }
-                    if ui.button("Workspace: Alerts & Watchdog").clicked() {
-                        self.active_tab = ActiveTab::Alerts;
-                        self.refresh_notifications();
-                        ui.close();
-                    }
-                    if ui
-                        .checkbox(&mut self.chat.open, "Chat (Ctrl+J)")
-                        .on_hover_text("Right-hand dock: ask a local model about this database")
-                        .changed()
-                    {
-                        ui.close();
-                    }
-                    ui.separator();
-                    ui.checkbox(&mut self.show_nav_rail, "Navigation Rail");
-                    ui.checkbox(&mut self.show_top_command_bar, "Top Action Toolbar");
-                    ui.checkbox(&mut self.show_status_footer, "Status Footer");
-                    ui.checkbox(&mut self.canvas_show_sql_drawer, "Live SQL Drawer");
-                });
-
-                // 8. Help Menu (Storytold 10-Item Transparency Suite)
-                ui.menu_button("Help", |ui| {
-                    if ui.button("Command Palette... (Ctrl+Shift+P / Ctrl+K)").clicked() {
-                        self.active_dialog = Some(ActiveDialog::CommandPalette);
-                        self.command_palette_query.clear();
-                        ui.close();
-                    }
-                    if ui.button("Keyboard Shortcuts... (F1 / Ctrl+/)").clicked() {
-                        self.active_dialog = Some(ActiveDialog::KeyboardShortcuts);
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button("Getting Started...").clicked() {
-                        self.help.open_tab(HelpTab::GetStarted);
-                        ui.close();
-                    }
-                    if ui.button("Usage (GUI, CLI & MCP)...").clicked() {
-                        self.help.open_tab(HelpTab::Usage);
-                        ui.close();
-                    }
-                    if ui.button("Tips & Tricks...").clicked() {
-                        self.help.open_tab(HelpTab::TipsTricks);
-                        ui.close();
-                    }
-                    if ui.button("Common Pitfalls & Safety...").clicked() {
-                        self.help.open_tab(HelpTab::PitfallsSafety);
-                        ui.close();
-                    }
-                    if ui.button("Planned Extensions...").clicked() {
-                        self.help.open_tab(HelpTab::PlannedExtensions);
-                        ui.close();
-                    }
-                    if ui.button("Bundled Skills...").clicked() {
-                        self.help.open_tab(HelpTab::Skills);
-                        ui.close();
-                    }
-                    if ui.button("Project Files & Docs...").clicked() {
-                        self.help.open_tab(HelpTab::Docs);
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button("Licenses & Notices...").clicked() {
-                        self.active_dialog = Some(ActiveDialog::LicensesNotices);
-                        ui.close();
-                    }
-                    if ui.button("About DatabaseCraft").clicked() {
-                        self.active_dialog = Some(ActiveDialog::About);
-                        ui.close();
-                    }
-                });
-
-                // Right-aligned status indicators
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(
-                        egui::RichText::new("100% Safe Rust • Port 14113 • Zero Tofu")
-                            .color(Color32::from_rgb(52, 211, 153))
-                            .small(),
-                    );
-                    ui.separator();
-                    if let Some(ref t) = self.canvas_root_table {
-                        ui.label(
-                            egui::RichText::new(format!("Perspective: {t}"))
-                                .color(Color32::from_rgb(203, 213, 225))
-                                .small(),
-                        );
-                    }
-                });
-            });
-        });
-
-        // 2. Top Command Bar (Quick Actions Toolbar)
-        if self.show_top_command_bar {
-            let mut load_persp: Option<String> = None;
-            let mut del_persp: Option<String> = None;
-            egui::Panel::top("top_bar").show(ui, |ui| {
-                let palette = CanvasPalette::from_ui(ui);
-                ui.horizontal(|ui| {
-                    let active_perspective = self
-                        .active_perspective_name
-                        .as_deref()
-                        .or(self.canvas_root_table.as_deref())
-                        .or(self.selected_table.as_deref())
-                        .unwrap_or("Perspective");
-                    let tab_label = format!("  {}  ", active_perspective);
-                    if ui
-                        .selectable_label(
-                            self.active_tab == ActiveTab::Canvas,
-                            egui::RichText::new(tab_label)
-                                .color(if self.active_tab == ActiveTab::Canvas {
-                                    palette.accent_primary
-                                } else {
-                                    palette.text_primary
-                                })
-                                .strong(),
-                        )
-                        .clicked()
-                    {
-                        self.active_tab = ActiveTab::Canvas;
-                    }
-                    for (pname, _, _) in &self.saved_perspectives {
-                        let is_active = self.active_perspective_name.as_deref() == Some(pname.as_str())
-                            && self.active_tab == ActiveTab::Canvas;
-                        if ui
-                            .selectable_label(
-                                is_active,
-                                egui::RichText::new(pname)
-                                    .color(if is_active {
-                                        palette.accent_selection
-                                    } else {
-                                        palette.text_muted
-                                    }),
-                            )
-                            .clicked()
-                        {
-                            load_persp = Some(pname.clone());
-                        }
-                        if ui
-                            .small_button("×")
-                            .on_hover_text(format!("Delete saved perspective '{pname}'"))
-                            .clicked()
-                        {
-                            del_persp = Some(pname.clone());
-                        }
-                    }
-                    if ui
-                        .small_button("+")
-                        .on_hover_text("Open SQL & NLQ Console")
-                        .clicked()
-                    {
-                        self.active_tab = ActiveTab::Query;
-                    }
-
-                    ui.separator();
-
-                    ui.menu_button("Dataset ▾", |ui| {
-                        if ui.button("Northwind Traders (Customers -> Orders)").clicked() {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "northwind".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            self.selected_table = Some("customers".to_string());
-                            self.load_table_data("customers");
-                            self.init_canvas_for_table("customers");
-                            self.sprout_relation("orders", true);
-                            self.active_tab = ActiveTab::Canvas;
-                            self.status_message =
-                                "Seeded Northwind Traders Commercial Dataset: Customers -> Orders (1:N)"
-                                    .to_string();
-                            ui.close();
-                        }
-                        if ui.button("Ecommerce Catalog").clicked() {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "ecommerce".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            if let Some(t) = self.tables.first().cloned() {
-                                self.selected_table = Some(t.clone());
-                                self.load_table_data(&t);
-                                self.init_canvas_for_table(&t);
-                            }
-                            self.status_message = "Seeded Ecommerce Catalog".to_string();
-                            ui.close();
-                        }
-                        if ui.button("Film Production Takes").clicked() {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "film".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            if let Some(t) = self.tables.first().cloned() {
-                                self.selected_table = Some(t.clone());
-                                self.load_table_data(&t);
-                                self.init_canvas_for_table(&t);
-                            }
-                            self.status_message = "Seeded Film Production Takes".to_string();
-                            ui.close();
-                        }
-                        if ui.button("Executive KPI Metrics").clicked() {
-                            let _ = self.runtime.block_on(dispatch(
-                                Command::SeedDemo {
-                                    name: "kpi".to_string(),
-                                },
-                                &self.store,
-                            ));
-                            self.refresh_tables();
-                            if let Some(t) = self.tables.first().cloned() {
-                                self.selected_table = Some(t.clone());
-                                self.load_table_data(&t);
-                                self.init_canvas_for_table(&t);
-                            }
-                            self.status_message = "Seeded Executive KPI Metrics".to_string();
-                            ui.close();
-                        }
-                        ui.separator();
-                        if ui.button("Import CSV / JSON...").clicked() {
-                            self.import_dialog_open = true;
-                            ui.close();
-                        }
-                        if ui.button("Vacuum & Defragment").clicked() {
-                            let _ = self
-                                .runtime
-                                .block_on(dispatch(Command::Vacuum, &self.store));
-                            self.status_message = "Database vacuumed and defragmented".to_string();
-                            ui.close();
-                        }
-                    });
-
-                    ui.separator();
-
-                    let alert_badge_color = if self.unread_alerts_count > 0 {
-                        Color32::from_rgb(220, 38, 38)
-                    } else {
-                        palette.text_muted
-                    };
-                    let alert_label = if self.unread_alerts_count > 0 {
-                        format!("• {} Alerts", self.unread_alerts_count)
-                    } else {
-                        "Alerts".to_string()
-                    };
-                    if ui
-                        .button(
-                            egui::RichText::new(alert_label)
-                                .color(alert_badge_color)
-                                .strong(),
-                        )
-                        .clicked()
-                    {
-                        self.active_tab = ActiveTab::Alerts;
-                        self.refresh_notifications();
-                    }
-
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        egui::widgets::global_theme_preference_buttons(ui);
-                        ui.separator();
-                        ui.colored_label(
-                            palette.text_muted,
-                            format!("Port {CONTROL_PORT}"),
-                        );
-                    });
-                });
-            });
-            if let Some(name) = load_persp {
-                self.load_saved_perspective(&name);
-            }
-            if let Some(name) = del_persp {
-                self.delete_saved_perspective(&name);
-            }
-        }
-
-        // 3. Bottom Status Bar
-        if self.show_status_footer {
-            egui::Panel::bottom("status_bar").show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.colored_label(emerald, "●");
-                    ui.label(&self.status_message);
-                    ui.separator();
-                    ui.colored_label(emerald_bright, "100% Safe Rust • Port 14113");
-                    if let Some(ref t) = self.canvas_root_table {
-                        ui.separator();
-                        ui.colored_label(sky_blue, format!("Active Perspective: {t}"));
-                    }
-                    if let Some(ms) = self.query_latency_ms {
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            ui.colored_label(muted_gray, format!("Latency: {} ms", ms));
-                        });
-                    }
-                });
-            });
-        }
-
-        // 4. Left Navigation Rail (Ultorg-style Data Sources & Tables first)
-        if self.show_nav_rail {
-            egui::Panel::left("nav_rail")
-                .min_size(205.0)
-                .show(ui, |ui| {
-                    let palette = CanvasPalette::from_ui(ui);
-                    ui.add_space(6.0);
-                    ui.horizontal(|ui| {
-                        ui.strong(format!("DATA SOURCES ({})", self.tables.len()));
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui
-                                .small_button("↻")
-                                .on_hover_text("Refresh tables")
-                                .clicked()
-                            {
-                                self.refresh_tables();
-                            }
-                        });
-                    });
-                    ui.add_space(2.0);
-
-                    ui.add(
-                        egui::TextEdit::singleline(&mut self.table_search)
-                            .hint_text("Filter tables..."),
-                    );
-                    let search_lower = self.table_search.trim().to_lowercase();
-                    ui.add_space(4.0);
-
-                    let mut table_to_select = None;
-                    egui::ScrollArea::vertical()
-                        .max_height(if self.show_tools_section {
-                            260.0
-                        } else {
-                            440.0
+                            palette.text_primary
                         })
-                        .show(ui, |ui| {
-                            for t in &self.tables {
-                                if !search_lower.is_empty()
-                                    && !t.to_lowercase().contains(&search_lower)
-                                {
-                                    continue;
-                                }
-                                let is_selected = self.selected_table.as_deref() == Some(t);
-                                let glyph = if t.ends_with("_vec") {
-                                    "◈"
-                                } else if t.ends_with("_fts") {
-                                    "⌕"
-                                } else {
-                                    "▤"
-                                };
-                                let label = format!("{glyph}  {t}");
-                                let text = egui::RichText::new(label).color(if is_selected {
-                                    palette.accent_primary
-                                } else {
-                                    palette.text_primary
-                                });
-                                if ui.selectable_label(is_selected, text).clicked() {
-                                    table_to_select = Some(t.clone());
-                                }
-                            }
-                        });
-
-                    if let Some(selected) = table_to_select {
-                        self.selected_table = Some(selected.clone());
-                        self.load_table_data(&selected);
-                        self.init_canvas_for_table(&selected);
-                        if self.active_tab != ActiveTab::Tables {
-                            self.active_tab = ActiveTab::Canvas;
-                        }
-                    }
-
-                    ui.separator();
-                    let tools_header = if self.show_tools_section {
-                        "▾ Workspaces & Tools"
-                    } else {
-                        "▸ Workspaces & Tools"
-                    };
-                    if ui
-                        .selectable_label(
-                            self.show_tools_section,
-                            egui::RichText::new(tools_header).strong(),
-                        )
-                        .clicked()
-                    {
-                        self.show_tools_section = !self.show_tools_section;
-                    }
-
-                    if self.show_tools_section {
-                        ui.add_space(2.0);
-                        let nav_button = |ui: &mut egui::Ui, active: bool, label: &str| -> bool {
-                            let text = egui::RichText::new(label).color(if active {
-                                palette.accent_primary
-                            } else {
-                                ui.visuals().text_color()
-                            });
-                            ui.selectable_label(active, text).clicked()
-                        };
-
-                        if nav_button(ui, self.active_tab == ActiveTab::Dashboard, "Dashboard") {
-                            self.active_tab = ActiveTab::Dashboard;
-                        }
-                        if nav_button(
-                            ui,
-                            self.active_tab == ActiveTab::Canvas,
-                            "Relational Canvas",
-                        ) {
-                            self.active_tab = ActiveTab::Canvas;
-                            if self.canvas_spec.is_none() {
-                                if let Some(ref t) = self.selected_table.clone() {
-                                    self.init_canvas_for_table(t);
-                                }
-                            }
-                        }
-                        if nav_button(ui, self.active_tab == ActiveTab::Tables, "Table Data") {
-                            self.active_tab = ActiveTab::Tables;
-                        }
-                        if nav_button(ui, self.active_tab == ActiveTab::Query, "SQL & NLQ Console")
-                        {
-                            self.active_tab = ActiveTab::Query;
-                        }
-                        if nav_button(ui, self.active_tab == ActiveTab::Schema, "Schema & ERD") {
-                            self.active_tab = ActiveTab::Schema;
-                        }
-                        if nav_button(
-                            ui,
-                            self.active_tab == ActiveTab::AiWorkflows,
-                            "AI Copilot & Workflows",
-                        ) {
-                            self.active_tab = ActiveTab::AiWorkflows;
-                        }
-                        if nav_button(ui, self.active_tab == ActiveTab::Rag, "RAG & Vectors") {
-                            self.active_tab = ActiveTab::Rag;
-                        }
-                        if nav_button(ui, self.active_tab == ActiveTab::Profiler, "Data Profiler") {
-                            self.active_tab = ActiveTab::Profiler;
-                            self.run_profiler();
-                        }
-                        if nav_button(ui, self.active_tab == ActiveTab::Doctor, "Doctor & Repair") {
-                            self.active_tab = ActiveTab::Doctor;
-                            self.run_diagnostics();
-                        }
-                        if nav_button(
-                            ui,
-                            self.active_tab == ActiveTab::Constructor,
-                            "Domain Constructor",
-                        ) {
-                            self.active_tab = ActiveTab::Constructor;
-                            self.load_blueprints();
-                        }
-                        if nav_button(
-                            ui,
-                            self.active_tab == ActiveTab::Export,
-                            "Cross-Craft Merge",
-                        ) {
-                            self.active_tab = ActiveTab::Export;
-                        }
-                        let nav_alert_label = if self.unread_alerts_count > 0 {
-                            format!("• Alerts & Watchdog ({})", self.unread_alerts_count)
+                        .strong(),
+                )
+                .clicked()
+            {
+                self.active_tab = ActiveTab::Canvas;
+            }
+            for (pname, _, _) in &self.saved_perspectives {
+                let is_active = self.active_perspective_name.as_deref() == Some(pname.as_str())
+                    && self.active_tab == ActiveTab::Canvas;
+                if ui
+                    .selectable_label(
+                        is_active,
+                        egui::RichText::new(pname).color(if is_active {
+                            palette.accent_selection
                         } else {
-                            "Alerts & Watchdog".to_string()
-                        };
-                        if nav_button(ui, self.active_tab == ActiveTab::Alerts, &nav_alert_label) {
-                            self.active_tab = ActiveTab::Alerts;
-                            self.refresh_notifications();
-                        }
-                    }
-                });
-        }
-
-        // 3b. Right-hand chat dock (Window > Chat, Ctrl+J)
-        {
-            let today = chrono::Local::now().format("%Y-%m-%d").to_string();
-            self.chat.poll(&today);
-            let palette = self.skin.palette();
-            match self.chat.show(ui, &palette) {
-                chat_dock::DockAction::None => {}
-                chat_dock::DockAction::Send => {
-                    let rt = self.runtime.clone();
-                    let store = self.store.clone();
-                    if self.chat.send(&rt, &store, &today) {
-                        self.active_dialog = Some(ActiveDialog::Preferences);
-                    }
+                            palette.text_muted
+                        }),
+                    )
+                    .clicked()
+                {
+                    load_persp = Some(pname.clone());
                 }
-                chat_dock::DockAction::OpenSettings => {
-                    self.active_dialog = Some(ActiveDialog::Preferences);
+                if ui
+                    .small_button("×")
+                    .on_hover_text(format!("Delete saved perspective '{pname}'"))
+                    .clicked()
+                {
+                    del_persp = Some(pname.clone());
                 }
             }
-            if self.chat.sending {
-                ui.ctx()
-                    .request_repaint_after(std::time::Duration::from_millis(150));
+            if ui
+                .small_button("+")
+                .on_hover_text("Open SQL & NLQ Console")
+                .clicked()
+            {
+                self.active_tab = ActiveTab::Query;
             }
-        }
 
-        // 4. Central Workspace Area
-        egui::CentralPanel::default().show(ui, |ui| match self.active_tab {
-            ActiveTab::Dashboard => self.view_dashboard(ui),
-            ActiveTab::Tables => self.view_tables(ui),
-            ActiveTab::Canvas => self.view_canvas(ui),
-            ActiveTab::Query => self.view_query(ui),
-            ActiveTab::Schema => self.view_schema(ui),
-            ActiveTab::AiWorkflows => self.view_ai(ui),
-            ActiveTab::Rag => self.view_rag(ui),
-            ActiveTab::Profiler => self.view_profiler(ui),
-            ActiveTab::Doctor => self.view_doctor(ui),
-            ActiveTab::Constructor => self.view_constructor(ui),
-            ActiveTab::Export => self.view_export(ui),
-            ActiveTab::Alerts => self.view_alerts(ui),
+            ui.separator();
         });
+        if let Some(name) = load_persp {
+            self.load_saved_perspective(&name);
+        }
+        if let Some(name) = del_persp {
+            self.delete_saved_perspective(&name);
+        }
+    }
 
-        // 5. Render Active Help Suite & Preference Dialogs
+    /// The database's tables, filterable; a click opens the table on the canvas.
+    pub(crate) fn data_sources(&mut self, ui: &mut egui::Ui) {
+        let palette = CanvasPalette::from_ui(ui);
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.strong(format!("DATA SOURCES ({})", self.tables.len()));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui
+                    .small_button("↻")
+                    .on_hover_text("Refresh tables")
+                    .clicked()
+                {
+                    self.refresh_tables();
+                }
+            });
+        });
+        ui.add_space(2.0);
+
+        ui.add(egui::TextEdit::singleline(&mut self.table_search).hint_text("Filter tables..."));
+        let search_lower = self.table_search.trim().to_lowercase();
+        ui.add_space(4.0);
+
+        let mut table_to_select = None;
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                for t in &self.tables {
+                    if !search_lower.is_empty() && !t.to_lowercase().contains(&search_lower) {
+                        continue;
+                    }
+                    let is_selected = self.selected_table.as_deref() == Some(t);
+                    let glyph = if t.ends_with("_vec") {
+                        "◈"
+                    } else if t.ends_with("_fts") {
+                        "⌕"
+                    } else {
+                        "▤"
+                    };
+                    let label = format!("{glyph}  {t}");
+                    let text = egui::RichText::new(label).color(if is_selected {
+                        palette.accent_primary
+                    } else {
+                        palette.text_primary
+                    });
+                    if ui.selectable_label(is_selected, text).clicked() {
+                        table_to_select = Some(t.clone());
+                    }
+                }
+            });
+
+        if let Some(selected) = table_to_select {
+            self.selected_table = Some(selected.clone());
+            self.load_table_data(&selected);
+            self.init_canvas_for_table(&selected);
+            if self.active_tab != ActiveTab::Tables {
+                self.active_tab = ActiveTab::Canvas;
+            }
+        }
+    }
+
+    /// Right-hand chat dock (Window > Chat, Ctrl+J).
+    pub(crate) fn chat_dock(&mut self, ui: &mut egui::Ui) {
+        let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+        self.chat.poll(&today);
+        let palette = self.skin.palette();
+        match self.chat.show(ui, &palette) {
+            chat_dock::DockAction::None => {}
+            chat_dock::DockAction::Send => {
+                let rt = self.runtime.clone();
+                let store = self.store.clone();
+                if self.chat.send(&rt, &store, &today) {
+                    self.active_tab = ActiveTab::Settings;
+                }
+            }
+            chat_dock::DockAction::OpenSettings => {
+                self.active_tab = ActiveTab::Settings;
+            }
+        }
+        if self.chat.sending {
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_millis(150));
+        }
+    }
+
+    /// File > Import CSV / JSON... dialog.
+    pub(crate) fn import_dialog(&mut self, ctx: &egui::Context) {
         if self.import_dialog_open {
             let mut open = true;
             egui::Window::new("Import CSV / JSON Dataset")
                 .open(&mut open)
                 .default_width(420.0)
-                .show(ui.ctx(), |ui| {
+                .show(ctx, |ui| {
                     ui.label("Import a local .csv or .json (array of objects) file into a new SQLite table:");
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
@@ -4343,7 +2368,5 @@ impl eframe::App for DatabaseCraftGui {
                 self.import_dialog_open = false;
             }
         }
-
-        self.render_dialogs(ui.ctx());
     }
 }
