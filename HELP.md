@@ -27,6 +27,7 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
   - `Ctrl+K` - Command Palette; `F1` - Keyboard Shortcuts; `F5` - Reload
   - View > Sidebar / Button bar / None switches the navigation; View > Interface Theme picks a skin; View > Language picks English, Deutsch, Francais, Espanol, Japanese, Korean or Chinese (CJK only when a CJK font is installed)
   - Window menu lists every view with its F-key (F2 Canvas, F3 Table Data, F4 SQL Console, F6 RAG, F7 Profiler, F8 Doctor, F9 Constructor, F10 Export, F11 Alerts, F12 Schema); `Ctrl+J` toggles the chat dock
+  - File > Saved Connections (the Connections view): keep databases by name, open one with a click, Check all to see which are reachable and healthy. Server entries never keep the password; opening one fills in the Connect dialog and asks for it
   - Settings (Edit > Preferences) holds the skin, the local model and the canvas density
   - Drag column dividers to resize (double-click to reset); drag headers to reorder and recompile the live perspective AST.
 - **CLI (`databasecraft-cli`)**:
@@ -64,7 +65,7 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
 - **Dolt History workspace**: commit log, diffs, per-cell blame and as-of views on Doltgres targets (detection already ships; the workspace does not).
 - **DuckDB analytics** over Parquet/CSV, **MySQL/Dolt** on demand, and **Access (`.mdb`/`.accdb`) import** (read-only source, import report per table).
 - **Real semantic embeddings** via a local Ollama model next to the lexical hashed vectors.
-- **Saved connections and TLS** for server targets (passwords are still never stored).
+- **TLS** for server targets, and an OS keychain option for server passwords.
 - **Chat tool calling** with confirm cards for writes (the chat dock answers questions today and never changes data).
 
 ## 7. Other Crafts

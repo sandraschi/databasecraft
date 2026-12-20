@@ -7,9 +7,11 @@ Last reviewed: 2026-12-20.
 
 - **No TLS for server connections.** PostgreSQL and Doltgres work over plain TCP
   only. There is no `postgres-native-tls` or rustls option yet (Tier 5.2).
-- **No saved connections.** The GUI connect dialog masks the password and never
-  stores it, which means every reconnect retypes the URL. OS keychain storage
-  is not done (Tier 5.2).
+- **Saved server entries still ask for the password.** Connections (File >
+  Saved Connections) keeps files and servers by name, but never a password, so
+  opening a server re-asks and Check only reaches servers that allow a login
+  without one. OS keychain storage is not done (Tier 5.2). Checks run one after
+  another on the UI thread; an unreachable server holds it up to 5 s.
 - **Server targets lack SQLite-only features.** On Postgres/Doltgres there is no
   vector store, FTS5 search, data profiler, doctor/repair, salvage, CSV/JSON
   import, or saved perspectives. The UI says so instead of failing oddly, but
