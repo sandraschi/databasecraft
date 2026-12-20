@@ -15,6 +15,7 @@ pub mod blueprints;
 pub mod canvas;
 pub mod error;
 pub mod export;
+pub mod i18n;
 pub mod llm;
 pub mod models;
 pub mod notifications;

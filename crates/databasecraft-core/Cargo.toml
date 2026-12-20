@@ -10,13 +10,15 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
 chrono = { workspace = true }
-uuid = { workspace = true }
 databasecraft-store = { path = "../databasecraft-store" }
+# Interface translations (CRAFT_I18N_STANDARD): pinned rev, same as craft-biz-ui.
+craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "249a41bd9306a1b34330ac94e596a1a8b881378a" }
 # Local Ollama over plain HTTP only (no TLS stack): NLQ model calls.
 ureq = { version = "3.6", default-features = false, features = ["json"] }
 
 [dev-dependencies]
 rusqlite = { workspace = true }
+uuid = { workspace = true }
 tokio = { workspace = true, features = ["sync"] }
 
 [lints]
