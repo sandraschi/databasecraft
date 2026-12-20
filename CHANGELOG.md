@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gui.rs` split: views live in `gui/view_*.rs`; MCP tool catalog moved to `databasecraft-core::tools`; control channel moved to `control.rs`.
 
 ### Added
+- Transactions and batch insert: MCP tools `db_transaction` and `db_batch_insert`, CLI `transaction` and `batch-insert` (JSON inline or `@file`, exit code 1 on failure), commands `db.transaction` / `db.batch_insert`. All or nothing on SQLite and Postgres (BEGIN/COMMIT, ROLLBACK on the first failure), values bound, failing index reported, at most 10000 per call.
 - Schema diff: Schema view "Compare with another database", MCP tool `db_schema_diff`, engine in `databasecraft-core::schema_diff` (columns incl. NOT NULL/default/PK, foreign keys, SQLite indexes; names case-insensitive; other side read-only).
 - CSV export of query results: SQL console "Export CSV..." and File > Export > Export Query Result as CSV. RFC 4180 quoting, CRLF, UTF-8 BOM, NULL as empty field (`databasecraft-core::csv_export`).
 - Saved connections (File > Saved Connections, Connections view): SQLite files and servers by name in `connections.json` beside `recent.json`; Open, Check, Check all (reachable, tables, Doctor verdict), Remove. Passwords are never saved.

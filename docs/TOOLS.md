@@ -49,6 +49,8 @@ The DatabaseCraft MCP server exports **29 typed tools** categorized into 8 funct
 | **`db_schema_inspect`** | Retrieves column definitions, data types, nullability, primary keys, and foreign keys. | `table` (optional string) |
 | **`db_schema_diff`** | Compares the open database's schema with another database, opened read-only: tables only on one side; per table the columns (type, NOT NULL, default, primary key), foreign keys and indexes (SQLite) that differ. Names match ignoring case; column order is ignored. | `other` (string: database file path or postgres:// URL) |
 | **`db_record_insert`** | Inserts a structured JSON object as a table row with strict schema validation. | `table` (string), `record` (object) |
+| **`db_batch_insert`** | Inserts many JSON records into one table in a single transaction: all or none. On failure nothing is kept and `failed_record` gives the index. Records may name different columns. At most 10000 per call. | `table` (string), `records` (array of objects) |
+| **`db_transaction`** | Runs several SQL statements in one transaction: all take effect or none. Each is one statement with `?1`, `?2`... placeholders bound from `params`. Returns `rows_affected` per statement; on failure everything is rolled back and `failed_statement` gives the index. At most 10000 per call. | `statements` (array of `{sql, params?}`) |
 | **`db_schema_relations`** | Discovers forward ($N:1$) and reverse ($1:N$) foreign-key links for relation sprouting and compact joins. | `table` (string) |
 | **`db_update_cell`** | Atomically updates a single cell identified by its primary key with audit logging and undo tracking. | `table` (string), `pk_col` (string), `pk_val` (any), `col` (string), `new_val` (any) |
 
