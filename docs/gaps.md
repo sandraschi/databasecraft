@@ -1,7 +1,7 @@
 # DatabaseCraft - Known gaps
 
 Dated, specific, and removed only when the item is fixed and tested.
-Last reviewed: 2026-12-12.
+Last reviewed: 2026-12-20.
 
 ## Open gaps (2026-12-12)
 
@@ -33,11 +33,19 @@ Last reviewed: 2026-12-12.
 - **DuckDB, MySQL/Dolt, and Access import are planned, not built.**
   DuckDB analytics (5.4), MySQL/Dolt on demand (5.5), and `.mdb`/`.accdb`
   import (5.2b) have no code yet.
-- **`gui.rs` is one large file.** About 6.5k lines; splitting it by workspace is
-  queued (Tier 5.0).
-- **Pre-existing unused-dependency warnings.** `uuid` in core and `chrono` in
-  store are flagged by cargo but kept; harmless, recorded here so a release
-  gate does not rediscover them.
+- **View bodies are not translated yet (2026-12-20).** Menus, navigation,
+  status bar, Settings and the shell chrome follow the chosen language. The
+  text inside the Dashboard, Canvas, Table Data, SQL console, Schema, AI, RAG,
+  Profiler, Doctor, Constructor, Export and Alerts views and the chat dock is
+  still English literals. Wrap them in `tl!` and add catalog rows view by view.
+- **Shell chrome is German or English only.** craft-biz-ui v0.3.6 draws its
+  own menus (File, Edit, View, Window, Help) in de or en; in fr/es/ja/ko/zh
+  those stay English while DatabaseCraft's own menus are translated.
+- **Large source files.** `gui/view_canvas.rs` (about 1.8k lines) and `gui.rs`
+  (about 2.4k lines) are over the 600-line target; split further.
+- **Mouse input not verified by automation (2026-12-20).** Keyboard (F-keys)
+  works under computer-use automation, clicks did not register in that run.
+  Not reproduced by hand; check with a real mouse before release.
 - **Chat answers, never acts (v1).** The dock is pure Q&A over the bundled
   skill and the live status; native tool calling with confirm cards is planned.
   Writes still go through the NLQ console with human confirmation.

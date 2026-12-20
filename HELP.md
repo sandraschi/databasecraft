@@ -24,8 +24,10 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
 
 - **GUI (`databasecraft-app`)**:
   - Top 8-Menu Bar: `File`, `Edit`, `View`, `Insert`, `Modify`, `Commands`, `Window`, `Help`
-  - `Ctrl+K` / `Ctrl+Shift+P` - Command Palette
-  - `F1` / `Ctrl+/` - Keyboard Shortcuts
+  - `Ctrl+K` - Command Palette; `F1` - Keyboard Shortcuts; `F5` - Reload
+  - View > Sidebar / Button bar / None switches the navigation; View > Interface Theme picks a skin; View > Language picks English, Deutsch, Francais, Espanol, Japanese, Korean or Chinese (CJK only when a CJK font is installed)
+  - Window menu lists every view with its F-key (F2 Canvas, F3 Table Data, F4 SQL Console, F6 RAG, F7 Profiler, F8 Doctor, F9 Constructor, F10 Export, F11 Alerts, F12 Schema); `Ctrl+J` toggles the chat dock
+  - Settings (Edit > Preferences) holds the skin, the local model and the canvas density
   - Drag column dividers to resize (double-click to reset); drag headers to reorder and recompile the live perspective AST.
 - **CLI (`databasecraft-cli`)**:
   ```powershell
