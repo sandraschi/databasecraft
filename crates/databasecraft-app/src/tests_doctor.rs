@@ -4,11 +4,11 @@
 use super::*;
 use databasecraft_core::i18n;
 
-type DocShell = craft_biz_ui::app::Shell<gui::DatabaseCraftGui>;
+pub(crate) type DocShell = craft_biz_ui::app::Shell<gui::DatabaseCraftGui>;
 
 /// Where the text `label` was painted last in `out` (a card title and its
 /// button share the text; the button comes after the title).
-fn last_text_rect(out: &egui::FullOutput, label: &str) -> Option<egui::Rect> {
+pub(crate) fn last_text_rect(out: &egui::FullOutput, label: &str) -> Option<egui::Rect> {
     out.shapes
         .iter()
         .rev()
@@ -21,13 +21,13 @@ fn last_text_rect(out: &egui::FullOutput, label: &str) -> Option<egui::Rect> {
         .next()
 }
 
-struct Harness {
-    ctx: egui::Context,
-    shell: DocShell,
+pub(crate) struct Harness {
+    pub(crate) ctx: egui::Context,
+    pub(crate) shell: DocShell,
 }
 
 impl Harness {
-    fn frame(&mut self, events: Vec<egui::Event>) -> egui::FullOutput {
+    pub(crate) fn frame(&mut self, events: Vec<egui::Event>) -> egui::FullOutput {
         let raw = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -42,7 +42,7 @@ impl Harness {
         out
     }
 
-    fn settle(&mut self) -> egui::FullOutput {
+    pub(crate) fn settle(&mut self) -> egui::FullOutput {
         let mut out = self.frame(vec![]);
         for _ in 0..3 {
             out = self.frame(vec![]);
@@ -51,7 +51,7 @@ impl Harness {
     }
 
     /// Click the last painted `label`, then let the UI settle.
-    fn click(&mut self, label: &str) -> Result<egui::FullOutput, String> {
+    pub(crate) fn click(&mut self, label: &str) -> Result<egui::FullOutput, String> {
         let out = self.settle();
         let p = last_text_rect(&out, label)
             .ok_or_else(|| format!("'{label}' not painted"))?

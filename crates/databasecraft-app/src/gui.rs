@@ -24,6 +24,7 @@ mod view_ai;
 mod view_alerts;
 mod view_build;
 mod view_canvas;
+mod view_connections;
 mod view_data;
 mod view_doctor;
 mod view_ops;
@@ -56,7 +57,7 @@ pub(crate) const HELP_TEXT: &str = include_str!("../../../HELP.md");
 pub type SharedStore = Arc<std::sync::RwLock<Arc<DatabaseStore>>>;
 
 /// Path for display and the recent list, without the Windows `\\?\` verbatim prefix.
-fn display_path(p: &Path) -> String {
+pub(crate) fn display_path(p: &Path) -> String {
     let s = p.display().to_string();
     match s.strip_prefix(r"\\?\") {
         Some(rest) => rest.to_string(),
@@ -87,6 +88,7 @@ pub struct CellMutation {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ActiveTab {
     Dashboard,
+    Connections,
     Tables,
     Canvas,
     Query,
@@ -181,6 +183,13 @@ pub struct DatabaseCraftGui {
     pub salvage_path: String,
     /// A Doctor repair that deletes rows, waiting for confirmation.
     pub doctor_confirm: Option<&'static str>,
+    /// Saved connections (File > Saved Connections), and where they are kept.
+    pub saved_connections: Vec<crate::connections::SavedConnection>,
+    pub connections_file: Option<std::path::PathBuf>,
+    pub(crate) conn_checks: std::collections::HashMap<String, view_connections::ConnCheck>,
+    /// What the open database is, if it can be saved (a file or a server).
+    pub current_target: Option<crate::connections::Target>,
+    pub conn_new_name: String,
     pub constructor_blueprint: String,
     pub constructor_seed: bool,
     pub constructor_search: bool,
@@ -316,6 +325,11 @@ impl DatabaseCraftGui {
             repair_report: None,
             salvage_path: "salvaged_database.dbcraft".to_string(),
             doctor_confirm: None,
+            saved_connections: Vec::new(),
+            connections_file: None,
+            conn_checks: std::collections::HashMap::new(),
+            current_target: None,
+            conn_new_name: String::new(),
             constructor_blueprint: "small_business".to_string(),
             constructor_seed: true,
             constructor_search: true,

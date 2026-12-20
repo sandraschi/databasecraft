@@ -37,6 +37,7 @@ macro_rules! tln {
 }
 
 mod chat_dock;
+mod connections;
 mod control;
 mod dashboard;
 mod gui;
@@ -44,6 +45,8 @@ mod recent;
 mod suite;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_connections;
 #[cfg(test)]
 mod tests_doctor;
 
@@ -175,7 +178,14 @@ fn main() -> ExitCode {
     let mut app = gui::DatabaseCraftGui::new(store, rt.clone())
         .with_shared_store(shared.clone())
         .with_persisted_recents()
+        .with_persisted_connections()
         .with_db_label(label);
+    if let Some(p) = file.as_ref() {
+        let full = std::fs::canonicalize(p).unwrap_or_else(|_| p.clone());
+        app.current_target = Some(connections::Target::Sqlite {
+            path: gui::display_path(&full),
+        });
+    }
     if args.demo {
         app.seed_preset("northwind");
     }
@@ -188,7 +198,8 @@ fn main() -> ExitCode {
         let fresh = DatabaseStore::open_in_memory().map_err(|e| e.to_string())?;
         let mut next = gui::DatabaseCraftGui::new(Arc::new(fresh), open_rt.clone())
             .with_shared_store(open_shared.clone())
-            .with_persisted_recents();
+            .with_persisted_recents()
+            .with_persisted_connections();
         if path.as_os_str() == ":memory:" {
             next.new_in_memory_database()?;
         } else {

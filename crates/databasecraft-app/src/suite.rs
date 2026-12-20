@@ -20,8 +20,9 @@ use serde_json::Value;
 use std::path::PathBuf;
 
 /// Shell view index of every tab, in rail order.
-pub const TABS: [ActiveTab; 13] = [
+pub const TABS: [ActiveTab; 14] = [
     ActiveTab::Dashboard,
+    ActiveTab::Connections,
     ActiveTab::Canvas,
     ActiveTab::Tables,
     ActiveTab::Query,
@@ -64,6 +65,7 @@ fn view_key(tab: ActiveTab) -> Option<Key> {
 fn tab_label(tab: ActiveTab) -> String {
     match tab {
         ActiveTab::Dashboard => tl!("Dashboard"),
+        ActiveTab::Connections => tl!("Connections"),
         ActiveTab::Canvas => tl!("Relational Canvas"),
         ActiveTab::Tables => tl!("Table Data"),
         ActiveTab::Query => tl!("SQL & NLQ Console"),
@@ -82,6 +84,7 @@ fn tab_label(tab: ActiveTab) -> String {
 fn tab_icon(tab: ActiveTab) -> &'static str {
     match tab {
         ActiveTab::Dashboard => "\u{25C6}",
+        ActiveTab::Connections => "\u{21C4}",
         ActiveTab::Canvas => "\u{25A6}",
         ActiveTab::Tables => "\u{25A4}",
         ActiveTab::Query => "\u{2261}",
@@ -315,6 +318,7 @@ impl SuiteApp for DatabaseCraftGui {
                 }
             }
             ActiveTab::Dashboard => self.view_dashboard(ui),
+            ActiveTab::Connections => self.view_connections(ui),
             ActiveTab::Query => self.view_query(ui),
             ActiveTab::Schema => self.view_schema(ui),
             ActiveTab::AiWorkflows => self.view_ai(ui),
@@ -430,6 +434,7 @@ impl SuiteApp for DatabaseCraftGui {
                 Item::action(tl!("New In-Memory Database"), "db.new_memory").key(cmd, Key::N),
                 Item::action(tl!("New Database File..."), "db.new_file").key(cmd_shift, Key::N),
                 Item::action(tl!("Connect to PostgreSQL / Doltgres..."), "db.connect_pg"),
+                Item::action(tl!("Saved Connections..."), "db.connections"),
                 Item::sep(),
                 Item::action(tl!("Import CSV / JSON..."), "db.import"),
                 Item::sub(tl!("Demo Datasets"), Self::demo_items()),
@@ -546,6 +551,7 @@ impl SuiteApp for DatabaseCraftGui {
             }
             "db.new_file" => self.dialog_new_database_file(),
             "db.connect_pg" => self.pg_dialog_open = true,
+            "db.connections" => self.go(ActiveTab::Connections, f),
             "db.import" => self.import_dialog_open = true,
             "db.save_copy" => self.dialog_save_copy_as(),
             "db.vacuum" => {

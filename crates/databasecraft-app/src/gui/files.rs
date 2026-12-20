@@ -36,6 +36,7 @@ impl DatabaseCraftGui {
             }
         }
         self.current_db_label = label;
+        self.current_target = None;
         if let Ok(info) = self.store.engine_info() {
             if let Some(engine) = info["engine"].as_str() {
                 if !engine.is_empty() {
@@ -94,6 +95,9 @@ impl DatabaseCraftGui {
         let full = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
         let shown = display_path(&full);
         self.switch_store(Arc::new(store), shown.clone());
+        self.current_target = Some(crate::connections::Target::Sqlite {
+            path: shown.clone(),
+        });
         self.remember_recent(&shown);
         self.status_message =
             tlf!("Opened {path} ({count} tables)", "path" => shown, "count" => self.tables.len());
@@ -108,6 +112,9 @@ impl DatabaseCraftGui {
         let full = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
         let shown = display_path(&full);
         self.switch_store(Arc::new(store), shown.clone());
+        self.current_target = Some(crate::connections::Target::Sqlite {
+            path: shown.clone(),
+        });
         self.remember_recent(&shown);
         self.status_message = tlf!("Created database {path}", "path" => shown);
         Ok(())
@@ -152,18 +159,13 @@ impl DatabaseCraftGui {
     /// Build a `key=value` connection string from the dialog fields (values quoted, so
     /// passwords with spaces or quotes work) with a 5 s connect timeout.
     pub fn pg_connection_string(&self) -> String {
-        let q = |v: &str| format!("'{}'", v.replace('\\', "\\\\").replace('\'', "\\'"));
-        let mut s = format!(
-            "host={} port={} dbname={} user={} connect_timeout=5",
-            q(self.pg_host.trim()),
-            q(self.pg_port.trim()),
-            q(self.pg_database.trim()),
-            q(self.pg_user.trim())
-        );
-        if !self.pg_password.is_empty() {
-            s.push_str(&format!(" password={}", q(&self.pg_password)));
-        }
-        s
+        pg_conn_string(
+            &self.pg_host,
+            &self.pg_port,
+            &self.pg_database,
+            &self.pg_user,
+            &self.pg_password,
+        )
     }
 
     pub(crate) fn show_pg_connect_dialog(&mut self, ctx: &egui::Context) {
@@ -215,6 +217,12 @@ impl DatabaseCraftGui {
             let conn = self.pg_connection_string();
             match self.connect_postgres(&conn) {
                 Ok(()) => {
+                    self.current_target = Some(crate::connections::Target::Server {
+                        host: self.pg_host.trim().to_string(),
+                        port: self.pg_port.trim().to_string(),
+                        database: self.pg_database.trim().to_string(),
+                        user: self.pg_user.trim().to_string(),
+                    });
                     self.pg_password.clear();
                     self.pg_error = None;
                     self.pg_dialog_open = false;
@@ -338,4 +346,27 @@ impl DatabaseCraftGui {
             None => self.save_perspective_open = true,
         }
     }
+}
+
+/// A `key=value` connection string (values quoted, so passwords with spaces or
+/// quotes work) with a 5 s connect timeout. An empty password is left out.
+pub(crate) fn pg_conn_string(
+    host: &str,
+    port: &str,
+    database: &str,
+    user: &str,
+    password: &str,
+) -> String {
+    let q = |v: &str| format!("'{}'", v.replace('\\', "\\\\").replace('\'', "\\'"));
+    let mut s = format!(
+        "host={} port={} dbname={} user={} connect_timeout=5",
+        q(host.trim()),
+        q(port.trim()),
+        q(database.trim()),
+        q(user.trim())
+    );
+    if !password.is_empty() {
+        s.push_str(&format!(" password={}", q(password)));
+    }
+    s
 }
