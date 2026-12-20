@@ -220,3 +220,70 @@ fn connection_label_hides_password() -> TestResult {
         }
     }
 }
+
+/// Transactions and batch insert on a real server: all or nothing, including after a
+/// failure the next transaction still commits (no BEGIN left open on the worker).
+#[tokio::test]
+#[ignore]
+async fn postgres_transaction_and_batch_insert() -> TestResult {
+    use databasecraft_core::TxStatement;
+    let store = DatabaseStore::connect_postgres(&url("DATABASECRAFT_TEST_PG_URL")?)?;
+    store.execute(
+        "DROP TABLE IF EXISTS dbc_tx_accounts;
+         CREATE TABLE dbc_tx_accounts (id SERIAL PRIMARY KEY, owner TEXT NOT NULL UNIQUE, balance INTEGER CHECK (balance >= 0));",
+    )?;
+    let batch = dispatch(
+        Command::BatchInsert {
+            table: "dbc_tx_accounts".into(),
+            records: vec![
+                json!({"owner": "Ada", "balance": 100}),
+                json!({"owner": "Bob", "balance": 50}),
+            ],
+        },
+        &store,
+    )
+    .await;
+    assert_eq!(batch["inserted"], 2, "{batch}");
+    let dup = dispatch(
+        Command::BatchInsert {
+            table: "dbc_tx_accounts".into(),
+            records: vec![
+                json!({"owner": "Cy", "balance": 1}),
+                json!({"owner": "Ada", "balance": 1}),
+            ],
+        },
+        &store,
+    )
+    .await;
+    assert_eq!(dup["failed_record"], 1, "{dup}");
+    let tx = |a: i64| TxStatement {
+        sql: "UPDATE dbc_tx_accounts SET balance = balance + ?1 WHERE owner = ?2".into(),
+        params: vec![json!(a), json!(if a > 0 { "Bob" } else { "Ada" })],
+    };
+    let failed = dispatch(
+        Command::Transaction {
+            statements: vec![tx(500), tx(-500)],
+        },
+        &store,
+    )
+    .await;
+    assert_eq!(failed["failed_statement"], 1, "{failed}");
+    let ok = dispatch(
+        Command::Transaction {
+            statements: vec![tx(30), tx(-30)],
+        },
+        &store,
+    )
+    .await;
+    assert_eq!(ok["rows_affected"], json!([1, 1]), "{ok}");
+    let q = dispatch(
+        Command::Query {
+            sql: "SELECT owner, balance FROM dbc_tx_accounts ORDER BY owner".into(),
+        },
+        &store,
+    )
+    .await;
+    assert_eq!(q["rows"], json!([["Ada", 70], ["Bob", 80]]), "{q}");
+    store.execute("DROP TABLE dbc_tx_accounts;")?;
+    Ok(())
+}

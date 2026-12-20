@@ -460,6 +460,38 @@ impl DatabaseStore {
         self.insert_params(sql, params)
     }
 
+    /// Run `statements` (SQL, bound values) in one transaction: all of them take effect
+    /// or none do. Returns the rows changed by each. On failure everything is rolled back
+    /// and the error carries the 0-based index of the statement that failed.
+    pub fn transaction(
+        &self,
+        statements: &[(String, Vec<serde_json::Value>)],
+    ) -> Result<Vec<usize>, (usize, StoreError)> {
+        if let Some(p) = self.postgres() {
+            return p.transaction(statements);
+        }
+        let conn = self.sqlite().map_err(|e| (0, e))?;
+        conn.execute_batch("BEGIN IMMEDIATE")
+            .map_err(|e| (0, StoreError::from(e)))?;
+        let mut counts = Vec::with_capacity(statements.len());
+        for (i, (sql, params)) in statements.iter().enumerate() {
+            let values: Vec<rusqlite::types::Value> =
+                params.iter().map(json_to_sqlite_value).collect();
+            match conn.execute(sql, rusqlite::params_from_iter(values.iter())) {
+                Ok(n) => counts.push(n),
+                Err(e) => {
+                    let _ = conn.execute_batch("ROLLBACK");
+                    return Err((i, e.into()));
+                }
+            }
+        }
+        if let Err(e) = conn.execute_batch("COMMIT") {
+            let _ = conn.execute_batch("ROLLBACK");
+            return Err((statements.len(), e.into()));
+        }
+        Ok(counts)
+    }
+
     /// Execute one statement with already-typed SQLite values (lossless: BLOBs stay BLOBs).
     pub fn execute_raw_params(
         &self,

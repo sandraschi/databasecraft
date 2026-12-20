@@ -43,6 +43,8 @@ pub const CMD_SCHEMA_INSPECT: &str = "db.schema_inspect";
 pub const CMD_SCHEMA_CREATE: &str = "db.schema_create";
 pub const CMD_QUERY: &str = "db.query";
 pub const CMD_RECORD_INSERT: &str = "db.record_insert";
+pub const CMD_BATCH_INSERT: &str = "db.batch_insert";
+pub const CMD_TRANSACTION: &str = "db.transaction";
 pub const CMD_RECORD_UPDATE: &str = "db.record_update";
 pub const CMD_RECORD_DELETE: &str = "db.record_delete";
 pub const CMD_EXPORT_MERGE: &str = "db.export_merge";
@@ -99,6 +101,15 @@ pub enum Command {
     RecordInsert {
         table: String,
         record: Value,
+    },
+    /// Insert many records into one table, all or none (one transaction).
+    BatchInsert {
+        table: String,
+        records: Vec<Value>,
+    },
+    /// Run several statements, all or none (one transaction).
+    Transaction {
+        statements: Vec<TxStatement>,
     },
     RecordUpdate {
         table: String,
@@ -239,6 +250,57 @@ pub enum Command {
     },
 }
 
+/// One statement of a [`Command::Transaction`]: SQL with `?1`, `?2`... placeholders and
+/// the values bound to them (never spliced into the SQL text).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct TxStatement {
+    pub sql: String,
+    #[serde(default)]
+    pub params: Vec<Value>,
+}
+
+/// Most statements one transaction or batch may hold.
+pub const MAX_BATCH: usize = 10_000;
+
+/// `INSERT INTO "table" (...) VALUES (?1, ...)` for a JSON object record, plus its values.
+fn insert_sql(table: &str, record: &Value) -> Result<(String, Vec<Value>), DatabaseCraftError> {
+    let obj = record.as_object().ok_or_else(|| {
+        DatabaseCraftError::InvalidInput("record must be a JSON object".to_string())
+    })?;
+    let mut col_names = Vec::new();
+    let mut params = Vec::new();
+    for (k, v) in obj {
+        validate_identifier(k)?;
+        col_names.push(format!("\"{}\"", k));
+        params.push(v.clone());
+    }
+    // Values are bound parameters, never spliced into the SQL text.
+    let sql = if col_names.is_empty() {
+        format!("INSERT INTO \"{}\" DEFAULT VALUES;", table)
+    } else {
+        let placeholders: Vec<String> = (1..=params.len()).map(|i| format!("?{i}")).collect();
+        format!(
+            "INSERT INTO \"{}\" ({}) VALUES ({});",
+            table,
+            col_names.join(", "),
+            placeholders.join(", ")
+        )
+    };
+    Ok((sql, params))
+}
+
+fn check_batch_size(n: usize, what: &str) -> Result<(), DatabaseCraftError> {
+    if n == 0 {
+        return Err(DatabaseCraftError::InvalidInput(format!("no {what} given")));
+    }
+    if n > MAX_BATCH {
+        return Err(DatabaseCraftError::InvalidInput(format!(
+            "{n} {what} given; at most {MAX_BATCH} per call, split it into several calls"
+        )));
+    }
+    Ok(())
+}
+
 /// The Universal Command Bus: dispatches any Command variant into the database store.
 /// Never panics: always returns a structured JSON `Value` (with an `"error"` field on failure).
 pub async fn dispatch(cmd: Command, store: &DatabaseStore) -> Value {
@@ -321,31 +383,7 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
         }
         Command::RecordInsert { table, record } => {
             validate_identifier(&table)?;
-            let obj = record.as_object().ok_or_else(|| {
-                DatabaseCraftError::InvalidInput("record must be a JSON object".to_string())
-            })?;
-
-            let mut col_names = Vec::new();
-            let mut params = Vec::new();
-            for (k, v) in obj {
-                validate_identifier(k)?;
-                col_names.push(format!("\"{}\"", k));
-                params.push(v.clone());
-            }
-
-            // Values are bound parameters, never spliced into the SQL text.
-            let sql = if col_names.is_empty() {
-                format!("INSERT INTO \"{}\" DEFAULT VALUES;", table)
-            } else {
-                let placeholders: Vec<String> =
-                    (1..=params.len()).map(|i| format!("?{i}")).collect();
-                format!(
-                    "INSERT INTO \"{}\" ({}) VALUES ({});",
-                    table,
-                    col_names.join(", "),
-                    placeholders.join(", ")
-                )
-            };
+            let (sql, params) = insert_sql(&table, &record)?;
             let pk = store.get_primary_key(&table).ok().flatten();
             let (_, rowid) = store.insert_params_with_pk(&sql, &params, pk.as_deref())?;
             notifications::global_notification_bus().record_mutation(&table);
@@ -356,6 +394,55 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                 "table": table,
                 "inserted_id": inserted_id,
             }))
+        }
+        Command::BatchInsert { table, records } => {
+            validate_identifier(&table)?;
+            check_batch_size(records.len(), "records")?;
+            let statements = records
+                .iter()
+                .enumerate()
+                .map(|(i, r)| {
+                    insert_sql(&table, r)
+                        .map_err(|e| DatabaseCraftError::InvalidInput(format!("record {i}: {e}")))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            match store.transaction(&statements) {
+                Ok(_) => {
+                    notifications::global_notification_bus().record_mutation(&table);
+                    Ok(json!({
+                        "success": true,
+                        "table": table,
+                        "inserted": records.len(),
+                    }))
+                }
+                Err((i, e)) => Ok(json!({
+                    "success": false,
+                    "table": table,
+                    "inserted": 0,
+                    "failed_record": i,
+                    "rolled_back": true,
+                    "error": format!("record {i}: {e}; nothing was inserted"),
+                })),
+            }
+        }
+        Command::Transaction { statements } => {
+            check_batch_size(statements.len(), "statements")?;
+            let pairs: Vec<(String, Vec<Value>)> =
+                statements.into_iter().map(|s| (s.sql, s.params)).collect();
+            match store.transaction(&pairs) {
+                Ok(counts) => Ok(json!({
+                    "success": true,
+                    "statements": counts.len(),
+                    "rows_affected": counts,
+                    "total_rows_affected": counts.iter().sum::<usize>(),
+                })),
+                Err((i, e)) => Ok(json!({
+                    "success": false,
+                    "failed_statement": i,
+                    "rolled_back": true,
+                    "error": format!("statement {i}: {e}; all changes were rolled back"),
+                })),
+            }
         }
         Command::RecordUpdate { table, id, changes } => {
             validate_identifier(&table)?;
@@ -960,6 +1047,18 @@ pub fn command_registry() -> Vec<CommandDescriptor> {
             label: "Insert Record".to_string(),
             description: "Insert JSON record object into specified table".to_string(),
             params: json!({ "table": "string", "record": "object" }),
+        },
+        CommandDescriptor {
+            id: CMD_BATCH_INSERT.to_string(),
+            label: "Batch Insert".to_string(),
+            description: "Insert many JSON records into one table, all or none (one transaction)".to_string(),
+            params: json!({ "table": "string", "records": "array" }),
+        },
+        CommandDescriptor {
+            id: CMD_TRANSACTION.to_string(),
+            label: "Transaction".to_string(),
+            description: "Run several SQL statements with bound params, all or none (one transaction)".to_string(),
+            params: json!({ "statements": "array" }),
         },
         CommandDescriptor {
             id: CMD_RECORD_UPDATE.to_string(),

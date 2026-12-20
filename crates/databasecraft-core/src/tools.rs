@@ -73,6 +73,39 @@ pub fn tools_list() -> Value {
             }
         },
         {
+            "name": "db_batch_insert",
+            "description": "Insert many JSON records into one table in a single transaction: all are inserted or none (on any failure nothing is kept and the failing record's index is reported). At most 10000 records per call.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "table": { "type": "string", "description": "Target table name" },
+                    "records": { "type": "array", "items": { "type": "object" }, "description": "Records as column-to-value objects; records may name different columns" }
+                },
+                "required": ["table", "records"]
+            }
+        },
+        {
+            "name": "db_transaction",
+            "description": "Run several SQL statements in one transaction: all take effect or none (on the first failure everything is rolled back and the failing statement's index is reported). Each statement is one SQL statement with ?1, ?2... placeholders for its params. Returns rows affected per statement. At most 10000 statements per call.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "statements": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "sql": { "type": "string", "description": "One SQL statement" },
+                                "params": { "type": "array", "description": "Values bound to ?1, ?2... (optional)" }
+                            },
+                            "required": ["sql"]
+                        }
+                    }
+                },
+                "required": ["statements"]
+            }
+        },
+        {
             "name": "db_export_merge",
             "description": "Query database and format rows for another Craft family member (designcraft, deckcraft, wordcraft, gridcraft, pdfcraft)",
             "inputSchema": {
@@ -446,6 +479,28 @@ pub fn call_tool(rt: &Runtime, store: &DatabaseStore, name: &str, args: &Value) 
             let table = args["table"].as_str().unwrap_or("").to_string();
             let record = args["record"].clone();
             rt.block_on(dispatch(Command::RecordInsert { table, record }, store))
+        }
+        "db_batch_insert" => {
+            let table = args["table"].as_str().unwrap_or("").to_string();
+            match args["records"].as_array() {
+                Some(records) => rt.block_on(dispatch(
+                    Command::BatchInsert {
+                        table,
+                        records: records.clone(),
+                    },
+                    store,
+                )),
+                None => json!({ "success": false, "error": "records must be an array of objects" }),
+            }
+        }
+        "db_transaction" => {
+            match serde_json::from_value::<Vec<crate::TxStatement>>(args["statements"].clone()) {
+                Ok(statements) => rt.block_on(dispatch(Command::Transaction { statements }, store)),
+                Err(e) => json!({
+                    "success": false,
+                    "error": format!("statements must be an array of {{\"sql\", \"params\"}} objects: {e}")
+                }),
+            }
         }
         "db_export_merge" => {
             let query = args["query"].as_str().unwrap_or("").to_string();

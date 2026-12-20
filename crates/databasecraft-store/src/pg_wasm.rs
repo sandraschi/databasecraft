@@ -42,6 +42,13 @@ impl PgBackend {
         match self.never {}
     }
 
+    pub fn transaction(
+        &self,
+        _statements: &[(String, Vec<serde_json::Value>)],
+    ) -> Result<Vec<usize>, (usize, StoreError)> {
+        match self.never {}
+    }
+
     pub fn insert_params(
         &self,
         _sql: &str,

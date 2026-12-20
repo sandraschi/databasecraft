@@ -72,6 +72,24 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
+    /// Insert many records into one table, all or none (one transaction)
+    BatchInsert {
+        #[arg(long)]
+        table: String,
+        /// JSON array of record objects, or @path to a file holding one
+        #[arg(long)]
+        records: String,
+        #[arg(long)]
+        db: Option<String>,
+    },
+    /// Run several SQL statements, all or none (one transaction)
+    Transaction {
+        /// JSON array of {"sql": "...", "params": [...]} objects, or @path to a file holding one
+        #[arg(long)]
+        statements: String,
+        #[arg(long)]
+        db: Option<String>,
+    },
     /// Export relational query directly formatted for DesignCraft, DeckCraft, WordCraft, GridCraft, or PdfCraft
     ExportMerge {
         #[arg(long)]
@@ -336,6 +354,15 @@ enum Commands {
     },
 }
 
+/// Parse a JSON argument given inline or as `@path` to a file.
+fn json_arg(arg: &str) -> Result<Value, String> {
+    let text = match arg.strip_prefix('@') {
+        Some(path) => std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?,
+        None => arg.to_string(),
+    };
+    serde_json::from_str(&text).map_err(|e| e.to_string())
+}
+
 /// `--db` accepts a SQLite / .dbcraft file path or a `postgres://` / `postgresql://` URL
 /// (Postgres, Doltgres). A database that cannot be opened is a hard error: silently
 /// falling back to an empty in-memory database made every later command "succeed"
@@ -441,6 +468,36 @@ fn main() {
                 &store,
             ));
             println!("{res}");
+        }
+        Commands::BatchInsert { table, records, db } => {
+            let args = match json_arg(&records) {
+                Ok(v) => json!({ "table": table, "records": v }),
+                Err(e) => {
+                    eprintln!("Invalid --records: {e}");
+                    std::process::exit(2);
+                }
+            };
+            let store = open_store(db.as_deref());
+            let res = databasecraft_core::tools::call_tool(&rt, &store, "db_batch_insert", &args);
+            println!("{res}");
+            if res["success"] != true {
+                std::process::exit(1);
+            }
+        }
+        Commands::Transaction { statements, db } => {
+            let args = match json_arg(&statements) {
+                Ok(v) => json!({ "statements": v }),
+                Err(e) => {
+                    eprintln!("Invalid --statements: {e}");
+                    std::process::exit(2);
+                }
+            };
+            let store = open_store(db.as_deref());
+            let res = databasecraft_core::tools::call_tool(&rt, &store, "db_transaction", &args);
+            println!("{res}");
+            if res["success"] != true {
+                std::process::exit(1);
+            }
         }
         Commands::ExportMerge {
             query,

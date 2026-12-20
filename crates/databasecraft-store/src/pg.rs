@@ -287,6 +287,35 @@ impl PgBackend {
         })
     }
 
+    /// All-or-nothing: BEGIN, every statement, COMMIT, in one job on the worker's
+    /// connection, so nothing else runs in between. ROLLBACK on the first failure.
+    pub fn transaction(
+        &self,
+        statements: &[(String, Vec<serde_json::Value>)],
+    ) -> Result<Vec<usize>, (usize, StoreError)> {
+        let statements = statements.to_vec();
+        let n = statements.len();
+        self.run(move |c| {
+            c.batch_execute("BEGIN").map_err(pg_err)?;
+            let mut counts = Vec::with_capacity(n);
+            for (i, (sql, params)) in statements.iter().enumerate() {
+                match Self::execute_params_inner(c, sql, params) {
+                    Ok(k) => counts.push(k as usize),
+                    Err(e) => {
+                        let _ = c.batch_execute("ROLLBACK");
+                        return Ok(Err((i, e)));
+                    }
+                }
+            }
+            if let Err(e) = c.batch_execute("COMMIT") {
+                let _ = c.batch_execute("ROLLBACK");
+                return Ok(Err((n, pg_err(e))));
+            }
+            Ok(Ok(counts))
+        })
+        .unwrap_or_else(|e| Err((0, e)))
+    }
+
     fn execute_params_inner(
         c: &mut Client,
         sql: &str,
