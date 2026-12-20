@@ -360,6 +360,44 @@ impl PgBackend {
         Ok((stmt, texts))
     }
 
+    /// One SELECT with bound values. Each row comes back as `row_to_json` text, so every
+    /// Postgres type arrives as JSON without a per-type Rust mapping.
+    pub fn query_params(
+        &self,
+        sql: &str,
+        params: &[serde_json::Value],
+    ) -> Result<QueryResult, StoreError> {
+        let inner = sql.trim().trim_end_matches(';').to_string();
+        let params = params.to_vec();
+        self.run(move |c| {
+            let pg_inner = map_placeholders(&inner, '?', |n| format!("${n}"));
+            let columns: Vec<String> = c
+                .prepare(&pg_inner)
+                .map_err(pg_err)?
+                .columns()
+                .iter()
+                .map(|col| col.name().to_string())
+                .collect();
+            let wrapped = format!("SELECT row_to_json(q)::text FROM ({inner}) AS q");
+            let (stmt, texts) = Self::prepare_cast(c, &wrapped, &params)?;
+            let refs: Vec<&(dyn ToSql + Sync)> =
+                texts.iter().map(|t| t as &(dyn ToSql + Sync)).collect();
+            let mut rows = Vec::new();
+            for r in c.query(&stmt, &refs).map_err(pg_err)? {
+                let text: String = r.try_get(0).map_err(pg_err)?;
+                let obj: serde_json::Value = serde_json::from_str(&text)
+                    .map_err(|e| StoreError::Postgres(format!("row_to_json: {e}")))?;
+                rows.push(columns.iter().map(|k| obj[k].clone()).collect());
+            }
+            let row_count = rows.len();
+            Ok(QueryResult {
+                columns,
+                rows,
+                row_count,
+            })
+        })
+    }
+
     pub fn execute_params(
         &self,
         sql: &str,

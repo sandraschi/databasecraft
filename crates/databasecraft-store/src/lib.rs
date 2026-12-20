@@ -327,6 +327,28 @@ impl DatabaseStore {
         if let Some(p) = self.postgres() {
             return p.query(sql);
         }
+        self.sqlite_query(sql, &[])
+    }
+
+    /// Run one SELECT with values bound to `?1`, `?2`... (never spliced into the SQL);
+    /// rows come back as JSON like [`query`](Self::query).
+    pub fn query_params(
+        &self,
+        sql: &str,
+        params: &[serde_json::Value],
+    ) -> Result<QueryResult, StoreError> {
+        if let Some(p) = self.postgres() {
+            return p.query_params(sql, params);
+        }
+        let values: Vec<rusqlite::types::Value> = params.iter().map(json_to_sqlite_value).collect();
+        self.sqlite_query(sql, &values)
+    }
+
+    fn sqlite_query(
+        &self,
+        sql: &str,
+        params: &[rusqlite::types::Value],
+    ) -> Result<QueryResult, StoreError> {
         let conn = self.sqlite()?;
 
         let mut stmt = conn.prepare(sql)?;
@@ -337,7 +359,7 @@ impl DatabaseStore {
         }
 
         let mut rows = Vec::new();
-        let mut query_rows = stmt.query([])?;
+        let mut query_rows = stmt.query(rusqlite::params_from_iter(params.iter()))?;
 
         while let Some(row) = query_rows.next()? {
             let mut row_values = Vec::with_capacity(col_count);
@@ -929,21 +951,13 @@ impl DatabaseStore {
             // Name travels as a bound parameter there; no identifier fence needed.
             return p.table_schema(table_name);
         }
-        // Sanitize table name (prevent SQL injection into PRAGMA)
-        if !table_name
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '_')
-        {
-            return Err(StoreError::InvalidInput(format!(
-                "table name '{table_name}' contains illegal characters"
-            )));
-        }
-
+        // The name is a bound parameter of the table-valued PRAGMA functions, so any
+        // table name works ("Order Items", "2024-sales") and nothing reaches the SQL text.
         let conn = self.sqlite()?;
 
         // 1. Columns
-        let mut col_stmt = conn.prepare(&format!("PRAGMA table_info(\"{table_name}\");"))?;
-        let col_rows = col_stmt.query_map([], |row| {
+        let mut col_stmt = conn.prepare("SELECT * FROM pragma_table_info(?1);")?;
+        let col_rows = col_stmt.query_map([table_name], |row| {
             Ok(ColumnInfo {
                 cid: row.get(0)?,
                 name: row.get(1)?,
@@ -960,8 +974,8 @@ impl DatabaseStore {
         }
 
         // 2. Foreign keys
-        let mut fk_stmt = conn.prepare(&format!("PRAGMA foreign_key_list(\"{table_name}\");"))?;
-        let fk_rows = fk_stmt.query_map([], |row| {
+        let mut fk_stmt = conn.prepare("SELECT * FROM pragma_foreign_key_list(?1);")?;
+        let fk_rows = fk_stmt.query_map([table_name], |row| {
             Ok(ForeignKeyInfo {
                 id: row.get(0)?,
                 seq: row.get(1)?,
