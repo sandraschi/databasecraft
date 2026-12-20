@@ -576,3 +576,11 @@
 	reachable, {tables}	accessible, {tables}
 	could not connect without a password: {error}	connexion impossible sans mot de passe : {error}
 	Saved Connections...	Connexions enregistrées...
+# CSV export (added 2026-12-20).
+	Run a query first: there is no result to export.	Exécutez d'abord une requête : il n'y a aucun résultat à exporter.
+	Could not write {path}: {error}	Impossible d'écrire {path} : {error}
+	Exported {count} rows to {path}	{count} lignes exportées vers {path}
+	Export query result as CSV	Exporter le résultat de la requête en CSV
+	CSV file	Fichier CSV
+	Export CSV...	Exporter en CSV...
+	Export Query Result as CSV...	Exporter le résultat de la requête en CSV...

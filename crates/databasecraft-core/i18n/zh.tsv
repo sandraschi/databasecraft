@@ -576,3 +576,11 @@
 	reachable, {tables}	可连接，{tables}
 	could not connect without a password: {error}	没有密码无法连接：{error}
 	Saved Connections...	已保存的连接...
+# CSV export (added 2026-12-20).
+	Run a query first: there is no result to export.	请先运行查询：没有可导出的结果。
+	Could not write {path}: {error}	无法写入 {path}：{error}
+	Exported {count} rows to {path}	已将 {count} 行导出到 {path}
+	Export query result as CSV	将查询结果导出为 CSV
+	CSV file	CSV 文件
+	Export CSV...	导出 CSV...
+	Export Query Result as CSV...	将查询结果导出为 CSV...

@@ -576,3 +576,11 @@
 	reachable, {tables}	reachable, {tables}
 	could not connect without a password: {error}	could not connect without a password: {error}
 	Saved Connections...	Saved Connections...
+# CSV export (added 2026-12-20).
+	Run a query first: there is no result to export.	Run a query first: there is no result to export.
+	Could not write {path}: {error}	Could not write {path}: {error}
+	Exported {count} rows to {path}	Exported {count} rows to {path}
+	Export query result as CSV	Export query result as CSV
+	CSV file	CSV file
+	Export CSV...	Export CSV...
+	Export Query Result as CSV...	Export Query Result as CSV...

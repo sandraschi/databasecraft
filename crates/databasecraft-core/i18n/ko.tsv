@@ -576,3 +576,11 @@
 	reachable, {tables}	연결 가능, {tables}
 	could not connect without a password: {error}	비밀번호 없이 연결할 수 없음: {error}
 	Saved Connections...	저장된 연결...
+# CSV export (added 2026-12-20).
+	Run a query first: there is no result to export.	먼저 쿼리를 실행하세요. 내보낼 결과가 없습니다.
+	Could not write {path}: {error}	{path}에 쓸 수 없습니다: {error}
+	Exported {count} rows to {path}	{count}개 행을 {path}(으)로 내보냈습니다
+	Export query result as CSV	쿼리 결과를 CSV로 내보내기
+	CSV file	CSV 파일
+	Export CSV...	CSV 내보내기...
+	Export Query Result as CSV...	쿼리 결과를 CSV로 내보내기...

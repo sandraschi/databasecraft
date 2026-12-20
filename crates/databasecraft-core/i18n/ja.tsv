@@ -576,3 +576,11 @@
 	reachable, {tables}	接続可能、{tables}
 	could not connect without a password: {error}	パスワードなしでは接続できませんでした: {error}
 	Saved Connections...	保存した接続...
+# CSV export (added 2026-12-20).
+	Run a query first: there is no result to export.	先にクエリを実行してください。書き出す結果がありません。
+	Could not write {path}: {error}	{path} に書き込めませんでした: {error}
+	Exported {count} rows to {path}	{count} 行を {path} に書き出しました
+	Export query result as CSV	クエリ結果を CSV で書き出し
+	CSV file	CSV ファイル
+	Export CSV...	CSV 書き出し...
+	Export Query Result as CSV...	クエリ結果を CSV で書き出し...
