@@ -21,6 +21,8 @@ mod cells;
 mod files;
 mod panels;
 mod view_ai;
+mod view_alerts;
+mod view_build;
 mod view_canvas;
 mod view_data;
 mod view_ops;
