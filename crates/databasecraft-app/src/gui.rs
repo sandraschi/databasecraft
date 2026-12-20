@@ -20,6 +20,7 @@ mod canvas_state;
 mod cells;
 mod files;
 mod panels;
+mod schema_compare;
 mod view_ai;
 mod view_alerts;
 mod view_build;
@@ -190,6 +191,9 @@ pub struct DatabaseCraftGui {
     /// What the open database is, if it can be saved (a file or a server).
     pub current_target: Option<crate::connections::Target>,
     pub conn_new_name: String,
+    /// Last schema comparison (Schema view) and the server URL typed for it.
+    pub schema_diff_result: Option<Value>,
+    pub schema_diff_url: String,
     pub constructor_blueprint: String,
     pub constructor_seed: bool,
     pub constructor_search: bool,
@@ -330,6 +334,8 @@ impl DatabaseCraftGui {
             conn_checks: std::collections::HashMap::new(),
             current_target: None,
             conn_new_name: String::new(),
+            schema_diff_result: None,
+            schema_diff_url: String::new(),
             constructor_blueprint: "small_business".to_string(),
             constructor_seed: true,
             constructor_search: true,

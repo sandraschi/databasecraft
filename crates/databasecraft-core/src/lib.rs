@@ -20,6 +20,7 @@ pub mod i18n;
 pub mod llm;
 pub mod models;
 pub mod notifications;
+pub mod schema_diff;
 pub mod seed;
 pub mod skills;
 pub mod tools;
@@ -83,6 +84,11 @@ pub enum Command {
     Status,
     SchemaInspect {
         table: Option<String>,
+    },
+    /// Compare the open database's schema with `other` (a database file path or a
+    /// `postgres://` URL), opened read-only.
+    SchemaDiff {
+        other: String,
     },
     SchemaCreate {
         table_def: TableDef,
@@ -277,6 +283,19 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                     "schema": full,
                 }))
             }
+        }
+        Command::SchemaDiff { other } => {
+            let other_store = schema_diff::open_other(&other)?;
+            let d = schema_diff::diff(
+                &schema_diff::Snapshot::of(store)?,
+                &schema_diff::Snapshot::of(&other_store)?,
+            );
+            Ok(json!({
+                "success": true,
+                "other": other,
+                "identical": d.is_identical(),
+                "diff": d,
+            }))
         }
         Command::SchemaCreate { table_def } => {
             validate_identifier(&table_def.name)?;

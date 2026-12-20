@@ -317,7 +317,7 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Compare schemas between two databases (db1 vs db2) and report added/removed tables and columns
+    /// Compare the schemas of two databases (file paths or postgres:// URLs): tables, columns, foreign keys, indexes
     Diff {
         #[arg(long)]
         db1: String,
@@ -1155,136 +1155,67 @@ fn main() {
             }
         }
         Commands::Diff { db1, db2, json } => {
-            let store1 = open_store(Some(&db1));
-            let store2 = open_store(Some(&db2));
-            let schema1 = match store1.inspect_all() {
-                Ok(s) => s,
-                Err(e) => {
-                    let err = json!({ "success": false, "error": format!("Failed to inspect {db1}: {e}") });
-                    if json {
-                        println!("{err}");
-                    } else {
-                        eprintln!("{err}");
-                    }
-                    std::process::exit(1);
-                }
+            // Both sides read-only; a missing file is an error, never a new empty database.
+            let res = match databasecraft_core::schema_diff::open_other(&db1) {
+                Ok(store1) => rt.block_on(dispatch(
+                    Command::SchemaDiff { other: db2.clone() },
+                    &store1,
+                )),
+                Err(e) => json!({ "success": false, "error": e.to_string() }),
             };
-            let schema2 = match store2.inspect_all() {
-                Ok(s) => s,
-                Err(e) => {
-                    let err = json!({ "success": false, "error": format!("Failed to inspect {db2}: {e}") });
-                    if json {
-                        println!("{err}");
-                    } else {
-                        eprintln!("{err}");
-                    }
-                    std::process::exit(1);
-                }
-            };
-
-            let tables1: std::collections::HashMap<String, &databasecraft_store::TableSchema> =
-                schema1.tables.iter().map(|t| (t.name.clone(), t)).collect();
-            let tables2: std::collections::HashMap<String, &databasecraft_store::TableSchema> =
-                schema2.tables.iter().map(|t| (t.name.clone(), t)).collect();
-
-            let mut tables_added: Vec<String> = Vec::new();
-            let mut tables_removed: Vec<String> = Vec::new();
-            let mut tables_modified: Vec<Value> = Vec::new();
-
-            for (name, t2) in &tables2 {
-                match tables1.get(name) {
-                    None => tables_added.push(name.clone()),
-                    Some(t1) => {
-                        let cols1: std::collections::HashMap<
-                            String,
-                            &databasecraft_store::ColumnInfo,
-                        > = t1.columns.iter().map(|c| (c.name.clone(), c)).collect();
-                        let cols2: std::collections::HashMap<
-                            String,
-                            &databasecraft_store::ColumnInfo,
-                        > = t2.columns.iter().map(|c| (c.name.clone(), c)).collect();
-
-                        let mut cols_added = Vec::new();
-                        let mut cols_removed = Vec::new();
-                        let mut cols_changed = Vec::new();
-
-                        for (cname, c2) in &cols2 {
-                            match cols1.get(cname) {
-                                None => cols_added.push(cname.clone()),
-                                Some(c1) => {
-                                    if c1.data_type != c2.data_type {
-                                        cols_changed.push(json!({
-                                            "column": cname,
-                                            "from": c1.data_type,
-                                            "to": c2.data_type,
-                                        }));
-                                    }
-                                }
-                            }
-                        }
-                        for cname in cols1.keys() {
-                            if !cols2.contains_key(cname) {
-                                cols_removed.push(cname.clone());
-                            }
-                        }
-
-                        if !cols_added.is_empty()
-                            || !cols_removed.is_empty()
-                            || !cols_changed.is_empty()
-                        {
-                            tables_modified.push(json!({
-                                "table": name,
-                                "columns_added": cols_added,
-                                "columns_removed": cols_removed,
-                                "columns_changed": cols_changed,
-                            }));
-                        }
-                    }
-                }
-            }
-
-            for name in tables1.keys() {
-                if !tables2.contains_key(name) {
-                    tables_removed.push(name.clone());
-                }
-            }
-
-            tables_added.sort();
-            tables_removed.sort();
-
-            let identical =
-                tables_added.is_empty() && tables_removed.is_empty() && tables_modified.is_empty();
-            let res = json!({
-                "success": true,
-                "db1": db1,
-                "db2": db2,
-                "identical": identical,
-                "tables_added": tables_added,
-                "tables_removed": tables_removed,
-                "tables_modified": tables_modified,
-            });
-
             if json {
                 println!("{res}");
+            } else if res["success"] != true {
+                eprintln!("Error: {}", res["error"].as_str().unwrap_or("?"));
             } else {
-                println!("Database Schema Diff:");
-                println!("  Database 1: {db1}");
-                println!("  Database 2: {db2}");
-                if identical {
-                    println!("  Status: Identical schemas.");
+                let d = &res["diff"];
+                let names = |v: &Value| -> String {
+                    v.as_array()
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(|x| x.as_str())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        })
+                        .unwrap_or_default()
+                };
+                println!("Schema diff: {db1} (db1) vs {db2} (db2)");
+                if res["identical"] == true {
+                    println!("  Identical: {} tables match.", d["tables_same"]);
                 } else {
-                    println!("  Status: Schemas differ.");
-                    if !tables_added.is_empty() {
-                        println!("  Tables added in db2: {}", tables_added.join(", "));
+                    println!("  {} tables match.", d["tables_same"]);
+                    for (key, label) in [
+                        ("tables_only_left", "Only in db1"),
+                        ("tables_only_right", "Only in db2"),
+                    ] {
+                        let n = names(&d[key]);
+                        if !n.is_empty() {
+                            println!("  {label}: {n}");
+                        }
                     }
-                    if !tables_removed.is_empty() {
-                        println!("  Tables removed in db2: {}", tables_removed.join(", "));
-                    }
-                    for m in &tables_modified {
-                        println!(
-                            "  Table '{}' modifications: {m}",
-                            m["table"].as_str().unwrap_or("")
-                        );
+                    for t in d["tables_changed"].as_array().into_iter().flatten() {
+                        println!("  Table '{}':", t["table"].as_str().unwrap_or(""));
+                        for (key, label) in [
+                            ("columns_only_left", "columns only in db1"),
+                            ("columns_only_right", "columns only in db2"),
+                            ("foreign_keys_only_left", "foreign keys only in db1"),
+                            ("foreign_keys_only_right", "foreign keys only in db2"),
+                            ("indexes_only_left", "indexes only in db1"),
+                            ("indexes_only_right", "indexes only in db2"),
+                        ] {
+                            let n = names(&t[key]);
+                            if !n.is_empty() {
+                                println!("    {label}: {n}");
+                            }
+                        }
+                        for c in t["columns_changed"].as_array().into_iter().flatten() {
+                            println!(
+                                "    column {}: db1 {}, db2 {}",
+                                c["column"].as_str().unwrap_or(""),
+                                c["left"].as_str().unwrap_or(""),
+                                c["right"].as_str().unwrap_or("")
+                            );
+                        }
                     }
                 }
             }

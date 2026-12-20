@@ -40,6 +40,17 @@ pub fn tools_list() -> Value {
             }
         },
         {
+            "name": "db_schema_diff",
+            "description": "Compare the open database's schema with another database (file path or postgres:// URL, opened read-only): tables only on one side, and per table the columns, foreign keys and indexes that differ",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "other": { "type": "string", "description": "Path of an existing database file, or a postgres:// URL" }
+                },
+                "required": ["other"]
+            }
+        },
+        {
             "name": "db_schema_inspect",
             "description": "Inspect database schema, foreign keys, and column definitions across all tables or a specific table",
             "inputSchema": {
@@ -422,6 +433,10 @@ pub fn call_tool(rt: &Runtime, store: &DatabaseStore, name: &str, args: &Value) 
         "db_query" => {
             let sql = args["sql"].as_str().unwrap_or("").to_string();
             rt.block_on(dispatch(Command::Query { sql }, store))
+        }
+        "db_schema_diff" => {
+            let other = args["other"].as_str().unwrap_or("").to_string();
+            rt.block_on(dispatch(Command::SchemaDiff { other }, store))
         }
         "db_schema_inspect" => {
             let table = args["table"].as_str().map(|s| s.to_string());

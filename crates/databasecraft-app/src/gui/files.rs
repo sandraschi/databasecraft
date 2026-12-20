@@ -57,6 +57,7 @@ impl DatabaseCraftGui {
         self.profiler_result = None;
         self.diagnostic_report = None;
         self.repair_report = None;
+        self.schema_diff_result = None;
         self.constructor_result = None;
         self.rag_results = None;
         self.export_preview = None;

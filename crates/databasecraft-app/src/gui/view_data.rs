@@ -326,6 +326,7 @@ impl DatabaseCraftGui {
             }
         });
         ui.separator();
+        self.schema_compare_panel(ui);
 
         let full_schema = self.runtime.block_on(dispatch(
             Command::SchemaInspect { table: None },
