@@ -33,10 +33,8 @@ Last reviewed: 2026-12-20.
 - **DuckDB, MySQL/Dolt, and Access import are planned, not built.**
   DuckDB analytics (5.4), MySQL/Dolt on demand (5.5), and `.mdb`/`.accdb`
   import (5.2b) have no code yet.
-- **One large function.** `gui/canvas_grid.rs` (about 1.2k lines) is the
-  canvas grid as a single method of nested closures; splitting it needs a
-  real refactor of its shared action variables. `gui/view_ops.rs` is about
-  800 lines. Everything else under `gui/` is below 500.
+- **`gui/view_ops.rs` is about 800 lines**, over the 600-line target.
+  Everything else under `gui/` is below 500.
 - **Desktop click automation (2026-12-20).** Clicks injected by the
   computer-use tool did not register while keys did. A headless test
   (`test_mouse_clicks_reach_menus_and_sidebar`) feeds real pointer events

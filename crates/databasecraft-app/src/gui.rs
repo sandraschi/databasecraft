@@ -10,9 +10,12 @@
 #![deny(clippy::todo)]
 
 mod actions;
+mod canvas_band;
 mod canvas_bar;
 mod canvas_edit;
 mod canvas_grid;
+mod canvas_headers;
+mod canvas_row;
 mod canvas_state;
 mod cells;
 mod files;

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Canvas grid split: band (`canvas_band.rs`), column headers (`canvas_headers.rs`) and record rows (`canvas_row.rs`) are functions over a read-only `GridCtx` and a `GridActions` list applied after drawing.
 - craft-biz pinned to v0.3.8: the shell's own menus, Help and Preferences follow all seven locales (were de/en only).
 - The window now runs inside the shared craft-biz-ui `Shell` (`SuiteApp`): standard menu bar, View > Sidebar / Button bar / None, View > Interface Theme, Help suite, command palette, shortcuts, status bar, File > Open / Recent through the shell opener. The hand-rolled menu bar, rail, top bar and dialogs are gone.
 - Preferences is now the Settings view (skin, local model, canvas density).
