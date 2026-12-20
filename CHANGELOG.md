@@ -12,10 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The window now runs inside the shared craft-biz-ui `Shell` (`SuiteApp`): standard menu bar, View > Sidebar / Button bar / None, View > Interface Theme, Help suite, command palette, shortcuts, status bar, File > Open / Recent through the shell opener. The hand-rolled menu bar, rail, top bar and dialogs are gone.
 - Preferences is now the Settings view (skin, local model, canvas density).
+- `gui.rs` (2.4k lines) and `gui/view_canvas.rs` (1.8k lines) split into `gui/{files,actions,cells,canvas_edit,canvas_state,canvas_bar,canvas_grid,panels}.rs`.
 - `gui.rs` split: views live in `gui/view_*.rs`; MCP tool catalog moved to `databasecraft-core::tools`; control channel moved to `control.rs`.
 
 ### Added
 - Interface translations with craft-i18n: en, de, fr, es, ja, ko, zh (non-English machine, unreviewed) plus en-XA and ar-XB pseudo-locales (`scripts/pseudo_locales.py`); View > Language with Auto.
+- Every view body, dialog, status message and the chat dock translated (400 strings, 6 plurals; non-English machine, unreviewed).
+- Test: real pointer clicks open the View menu and switch the sidebar view.
 - Test: the shell menu bar, Help suite, nav modes, language list and menu parity/tofu check.
 
 ### Fixed

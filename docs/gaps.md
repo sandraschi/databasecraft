@@ -33,19 +33,18 @@ Last reviewed: 2026-12-20.
 - **DuckDB, MySQL/Dolt, and Access import are planned, not built.**
   DuckDB analytics (5.4), MySQL/Dolt on demand (5.5), and `.mdb`/`.accdb`
   import (5.2b) have no code yet.
-- **View bodies are not translated yet (2026-12-20).** Menus, navigation,
-  status bar, Settings and the shell chrome follow the chosen language. The
-  text inside the Dashboard, Canvas, Table Data, SQL console, Schema, AI, RAG,
-  Profiler, Doctor, Constructor, Export and Alerts views and the chat dock is
-  still English literals. Wrap them in `tl!` and add catalog rows view by view.
-- **Shell chrome is German or English only.** craft-biz-ui v0.3.6 draws its
-  own menus (File, Edit, View, Window, Help) in de or en; in fr/es/ja/ko/zh
-  those stay English while DatabaseCraft's own menus are translated.
-- **Large source files.** `gui/view_canvas.rs` (about 1.8k lines) and `gui.rs`
-  (about 2.4k lines) are over the 600-line target; split further.
-- **Mouse input not verified by automation (2026-12-20).** Keyboard (F-keys)
-  works under computer-use automation, clicks did not register in that run.
-  Not reproduced by hand; check with a real mouse before release.
+- **Shell chrome is German or English only until the craft-biz pin moves.**
+  craft-biz-ui 0.3.8 draws its own menus (File, Edit, View, Window, Help) in
+  all seven locales, but it is not tagged yet; DatabaseCraft still pins
+  v0.3.6, where those menus stay English in fr/es/ja/ko/zh.
+- **One large function.** `gui/canvas_grid.rs` (about 1.2k lines) is the
+  canvas grid as a single method of nested closures; splitting it needs a
+  real refactor of its shared action variables. `gui/view_ops.rs` is about
+  800 lines. Everything else under `gui/` is below 500.
+- **Desktop click automation (2026-12-20).** Clicks injected by the
+  computer-use tool did not register while keys did. A headless test
+  (`test_mouse_clicks_reach_menus_and_sidebar`) feeds real pointer events
+  and passes, so the app handles the mouse; the miss is in the injection.
 - **Chat answers, never acts (v1).** The dock is pure Q&A over the bundled
   skill and the live status; native tool calling with confirm cards is planned.
   Writes still go through the NLQ console with human confirmation.
