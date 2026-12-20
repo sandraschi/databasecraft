@@ -25,6 +25,7 @@ mod view_alerts;
 mod view_build;
 mod view_canvas;
 mod view_data;
+mod view_doctor;
 mod view_ops;
 mod view_settings;
 
@@ -178,6 +179,8 @@ pub struct DatabaseCraftGui {
     pub diagnostic_report: Option<Value>,
     pub repair_report: Option<Value>,
     pub salvage_path: String,
+    /// A Doctor repair that deletes rows, waiting for confirmation.
+    pub doctor_confirm: Option<&'static str>,
     pub constructor_blueprint: String,
     pub constructor_seed: bool,
     pub constructor_search: bool,
@@ -312,6 +315,7 @@ impl DatabaseCraftGui {
             diagnostic_report: None,
             repair_report: None,
             salvage_path: "salvaged_database.dbcraft".to_string(),
+            doctor_confirm: None,
             constructor_blueprint: "small_business".to_string(),
             constructor_seed: true,
             constructor_search: true,

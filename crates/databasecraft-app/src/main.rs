@@ -44,6 +44,8 @@ mod recent;
 mod suite;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_doctor;
 
 use craft_biz_ui::app::{Args as ShellArgs, Shell};
 use databasecraft_core::{dispatch, Command, CONTROL_PORT};

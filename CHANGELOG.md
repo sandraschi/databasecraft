@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Doctor view reworked: plain-language check result and problem list, each repair says whether it changes no data, deletes rows, or writes a new file; "Delete broken rows" and "Repair all" ask before deleting; the last repair is summarised in words with the raw output under Details. Moved to `gui/view_doctor.rs`.
 - `gui/view_ops.rs` split: constructor and export views in `view_build.rs`, alerts in `view_alerts.rs`.
 - Canvas grid split: band (`canvas_band.rs`), column headers (`canvas_headers.rs`) and record rows (`canvas_row.rs`) are functions over a read-only `GridCtx` and a `GridActions` list applied after drawing.
 - craft-biz pinned to v0.3.8: the shell's own menus, Help and Preferences follow all seven locales (were de/en only).
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gui.rs` split: views live in `gui/view_*.rs`; MCP tool catalog moved to `databasecraft-core::tools`; control channel moved to `control.rs`.
 
 ### Added
+- Test: Doctor repairs that delete rows ask first; Cancel keeps the rows, confirming deletes them (real pointer clicks).
 - Interface translations with craft-i18n: en, de, fr, es, ja, ko, zh (non-English machine, unreviewed) plus en-XA and ar-XB pseudo-locales (`scripts/pseudo_locales.py`); View > Language with Auto.
 - Every view body, dialog, status message and the chat dock translated (400 strings, 6 plurals; non-English machine, unreviewed).
 - Test: real pointer clicks open the View menu and switch the sidebar view.
