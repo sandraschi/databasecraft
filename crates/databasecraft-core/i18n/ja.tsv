@@ -501,3 +501,44 @@
 @plural	• {n} column|• {n} columns	• {n} 列
 @plural	Result: {n} row|Result: {n} rows	結果: {n} 行
 @plural	({n} col)|({n} cols)	({n} 列)
+# Doctor view (rework 2026-12-20).
+	Changes no data	データは変更しません
+	Deletes rows	行を削除します
+	Writes a new file; this one stays unchanged	新しいファイルを作成します。このファイルは変更されません
+	Doctor	ドクター
+	Checks the open database for damage and for rows that point to records that no longer exist, and repairs what it finds.	開いているデータベースの破損と、存在しないレコードを指している行を調べ、見つかった問題を修復します。
+	Check database	データベースを検査
+	Nothing checked yet. Checking only reads the file and changes nothing.	まだ検査していません。検査はファイルを読むだけで、何も変更しません。
+	The check failed: {error}	検査に失敗しました: {error}
+	Repairs	修復
+	Rebuild indexes	インデックスを再構築
+	Rebuilds the lookup indexes from the table data. Fixes wrong or slow searches after file damage.	テーブルのデータから検索用インデックスを作り直します。ファイルの破損後に検索結果がおかしい、または遅いときに有効です。
+	Delete broken rows	壊れた行を削除
+	Repair all	すべて修復
+	Rebuilds indexes, deletes broken rows, then compacts the file.	インデックスの再構築、壊れた行の削除を行い、最後にファイルを圧縮します。
+	Salvage to a new file	新しいファイルに救出
+	Copies every table and row that can still be read into a new file. Use it when the file is damaged.	まだ読み取れるすべてのテーブルと行を新しいファイルにコピーします。ファイルが破損しているときに使います。
+	New file:	新しいファイル:
+	🚨 The database file is damaged.	🚨 データベースファイルが破損しています。
+	✅ No problems found.	✅ 問題は見つかりませんでした。
+	File structure: intact	ファイル構造: 正常
+	File structure: damaged	ファイル構造: 破損
+	Save a copy of the file before repairing. Salvage below copies what can still be read into a new file.	修復の前にファイルのコピーを保存してください。下の「新しいファイルに救出」は、読み取れる部分を新しいファイルにコピーします。
+	• File damage: {error}	• ファイルの破損: {error}
+	• Row {rowid} in '{table}' points to a missing row in '{target}'	• '{table}' の行 {rowid} は、'{target}' に存在しない行を指しています
+	Delete rows?	行を削除しますか?
+	If you may need them, save a copy first (File > Save Copy As).	必要になるかもしれない場合は、先にコピーを保存してください (「ファイル」>「コピーを保存」)。
+	Delete rows	行を削除
+	Last repair	前回の修復
+	The repair failed: {error}	修復に失敗しました: {error}
+	• Indexes rebuilt	• インデックスを再構築しました
+	• File compacted	• ファイルを圧縮しました
+	• Readable data copied to {path}	• 読み取れたデータを {path} にコピーしました
+	Details	詳細
+@plural	Deletes the {n} row that points to a missing record.|Deletes the {n} rows that point to missing records.	存在しないレコードを指している {n} 行を削除します。
+@plural	⚠️ {n} row points to a record that no longer exists.|⚠️ {n} rows point to records that no longer exist.	⚠️ {n} 行が、存在しないレコードを指しています。
+@plural	{n} broken row|{n} broken rows	壊れた行: {n} 行
+@plural	{n} table checked|{n} tables checked	{n} 個のテーブルを検査しました
+@plural	... and {n} more|... and {n} more	... ほか {n} 件
+@plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	データベースから {n} 行を削除します。元に戻せません。
+@plural	• {n} broken row deleted|• {n} broken rows deleted	• 壊れた行を {n} 行削除しました

@@ -501,3 +501,44 @@
 @plural	• {n} column|• {n} columns	• {n} column|• {n} columns
 @plural	Result: {n} row|Result: {n} rows	Result: {n} row|Result: {n} rows
 @plural	({n} col)|({n} cols)	({n} col)|({n} cols)
+# Doctor view (rework 2026-12-20).
+	Changes no data	Changes no data
+	Deletes rows	Deletes rows
+	Writes a new file; this one stays unchanged	Writes a new file; this one stays unchanged
+	Doctor	Doctor
+	Checks the open database for damage and for rows that point to records that no longer exist, and repairs what it finds.	Checks the open database for damage and for rows that point to records that no longer exist, and repairs what it finds.
+	Check database	Check database
+	Nothing checked yet. Checking only reads the file and changes nothing.	Nothing checked yet. Checking only reads the file and changes nothing.
+	The check failed: {error}	The check failed: {error}
+	Repairs	Repairs
+	Rebuild indexes	Rebuild indexes
+	Rebuilds the lookup indexes from the table data. Fixes wrong or slow searches after file damage.	Rebuilds the lookup indexes from the table data. Fixes wrong or slow searches after file damage.
+	Delete broken rows	Delete broken rows
+	Repair all	Repair all
+	Rebuilds indexes, deletes broken rows, then compacts the file.	Rebuilds indexes, deletes broken rows, then compacts the file.
+	Salvage to a new file	Salvage to a new file
+	Copies every table and row that can still be read into a new file. Use it when the file is damaged.	Copies every table and row that can still be read into a new file. Use it when the file is damaged.
+	New file:	New file:
+	🚨 The database file is damaged.	🚨 The database file is damaged.
+	✅ No problems found.	✅ No problems found.
+	File structure: intact	File structure: intact
+	File structure: damaged	File structure: damaged
+	Save a copy of the file before repairing. Salvage below copies what can still be read into a new file.	Save a copy of the file before repairing. Salvage below copies what can still be read into a new file.
+	• File damage: {error}	• File damage: {error}
+	• Row {rowid} in '{table}' points to a missing row in '{target}'	• Row {rowid} in '{table}' points to a missing row in '{target}'
+	Delete rows?	Delete rows?
+	If you may need them, save a copy first (File > Save Copy As).	If you may need them, save a copy first (File > Save Copy As).
+	Delete rows	Delete rows
+	Last repair	Last repair
+	The repair failed: {error}	The repair failed: {error}
+	• Indexes rebuilt	• Indexes rebuilt
+	• File compacted	• File compacted
+	• Readable data copied to {path}	• Readable data copied to {path}
+	Details	Details
+@plural	Deletes the {n} row that points to a missing record.|Deletes the {n} rows that point to missing records.	Deletes the {n} row that points to a missing record.|Deletes the {n} rows that point to missing records.
+@plural	⚠️ {n} row points to a record that no longer exists.|⚠️ {n} rows point to records that no longer exist.	⚠️ {n} row points to a record that no longer exists.|⚠️ {n} rows point to records that no longer exist.
+@plural	{n} broken row|{n} broken rows	{n} broken row|{n} broken rows
+@plural	{n} table checked|{n} tables checked	{n} table checked|{n} tables checked
+@plural	... and {n} more|... and {n} more	... and {n} more|... and {n} more
+@plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.
+@plural	• {n} broken row deleted|• {n} broken rows deleted	• {n} broken row deleted|• {n} broken rows deleted

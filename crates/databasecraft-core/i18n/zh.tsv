@@ -501,3 +501,44 @@
 @plural	• {n} column|• {n} columns	• {n} 列
 @plural	Result: {n} row|Result: {n} rows	结果：{n} 行
 @plural	({n} col)|({n} cols)	（{n} 列）
+# Doctor view (rework 2026-12-20).
+	Changes no data	不会更改任何数据
+	Deletes rows	会删除行
+	Writes a new file; this one stays unchanged	会写入一个新文件，当前文件保持不变
+	Doctor	医生
+	Checks the open database for damage and for rows that point to records that no longer exist, and repairs what it finds.	检查已打开的数据库是否损坏，以及是否有行指向已不存在的记录，并修复发现的问题。
+	Check database	检查数据库
+	Nothing checked yet. Checking only reads the file and changes nothing.	尚未检查。检查只会读取文件，不会更改任何内容。
+	The check failed: {error}	检查失败：{error}
+	Repairs	修复
+	Rebuild indexes	重建索引
+	Rebuilds the lookup indexes from the table data. Fixes wrong or slow searches after file damage.	根据表中的数据重新建立查找索引。可解决文件损坏后搜索结果出错或变慢的问题。
+	Delete broken rows	删除损坏的行
+	Repair all	全部修复
+	Rebuilds indexes, deletes broken rows, then compacts the file.	重建索引、删除损坏的行，然后压缩文件。
+	Salvage to a new file	抢救到新文件
+	Copies every table and row that can still be read into a new file. Use it when the file is damaged.	把仍能读取的所有表和行复制到一个新文件。文件损坏时使用。
+	New file:	新文件：
+	🚨 The database file is damaged.	🚨 数据库文件已损坏。
+	✅ No problems found.	✅ 没有发现问题。
+	File structure: intact	文件结构：完好
+	File structure: damaged	文件结构：已损坏
+	Save a copy of the file before repairing. Salvage below copies what can still be read into a new file.	修复前请先保存文件的副本。下方的“抢救到新文件”会把仍能读取的内容复制到新文件。
+	• File damage: {error}	• 文件损坏：{error}
+	• Row {rowid} in '{table}' points to a missing row in '{target}'	• '{table}' 中的第 {rowid} 行指向 '{target}' 中不存在的行
+	Delete rows?	要删除这些行吗？
+	If you may need them, save a copy first (File > Save Copy As).	如果以后可能还需要，请先保存副本（“文件 > 另存副本”）。
+	Delete rows	删除行
+	Last repair	上次修复
+	The repair failed: {error}	修复失败：{error}
+	• Indexes rebuilt	• 已重建索引
+	• File compacted	• 已压缩文件
+	• Readable data copied to {path}	• 已将可读取的数据复制到 {path}
+	Details	详情
+@plural	Deletes the {n} row that points to a missing record.|Deletes the {n} rows that point to missing records.	将删除指向不存在记录的 {n} 行。
+@plural	⚠️ {n} row points to a record that no longer exists.|⚠️ {n} rows point to records that no longer exist.	⚠️ 有 {n} 行指向已不存在的记录。
+@plural	{n} broken row|{n} broken rows	{n} 行损坏的行
+@plural	{n} table checked|{n} tables checked	已检查 {n} 个表
+@plural	... and {n} more|... and {n} more	... 另有 {n} 个
+@plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	这将从数据库中删除 {n} 行，且无法撤销。
+@plural	• {n} broken row deleted|• {n} broken rows deleted	• 已删除 {n} 行损坏的行

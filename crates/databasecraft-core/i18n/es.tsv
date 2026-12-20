@@ -501,3 +501,44 @@
 @plural	• {n} column|• {n} columns	• {n} columna|• {n} columnas
 @plural	Result: {n} row|Result: {n} rows	Resultado: {n} fila|Resultado: {n} filas
 @plural	({n} col)|({n} cols)	({n} col.)|({n} cols.)
+# Doctor view (rework 2026-12-20).
+	Changes no data	No cambia ningún dato
+	Deletes rows	Elimina filas
+	Writes a new file; this one stays unchanged	Crea un archivo nuevo; este no se modifica
+	Doctor	Doctor
+	Checks the open database for damage and for rows that point to records that no longer exist, and repairs what it finds.	Comprueba si la base de datos abierta tiene daños o filas que apuntan a registros que ya no existen, y repara lo que encuentra.
+	Check database	Comprobar base de datos
+	Nothing checked yet. Checking only reads the file and changes nothing.	Aún no se ha comprobado nada. Comprobar solo lee el archivo y no cambia nada.
+	The check failed: {error}	La comprobación ha fallado: {error}
+	Repairs	Reparaciones
+	Rebuild indexes	Reconstruir índices
+	Rebuilds the lookup indexes from the table data. Fixes wrong or slow searches after file damage.	Reconstruye los índices de búsqueda a partir de los datos de las tablas. Corrige búsquedas erróneas o lentas tras un daño en el archivo.
+	Delete broken rows	Eliminar filas rotas
+	Repair all	Reparar todo
+	Rebuilds indexes, deletes broken rows, then compacts the file.	Reconstruye los índices, elimina las filas rotas y después reduce el tamaño del archivo.
+	Salvage to a new file	Rescatar a un archivo nuevo
+	Copies every table and row that can still be read into a new file. Use it when the file is damaged.	Copia a un archivo nuevo todas las tablas y filas que aún se pueden leer. Úsalo cuando el archivo esté dañado.
+	New file:	Archivo nuevo:
+	🚨 The database file is damaged.	🚨 El archivo de la base de datos está dañado.
+	✅ No problems found.	✅ No se encontraron problemas.
+	File structure: intact	Estructura del archivo: intacta
+	File structure: damaged	Estructura del archivo: dañada
+	Save a copy of the file before repairing. Salvage below copies what can still be read into a new file.	Guarda una copia del archivo antes de reparar. «Rescatar a un archivo nuevo», más abajo, copia lo que aún se puede leer a un archivo nuevo.
+	• File damage: {error}	• Daño en el archivo: {error}
+	• Row {rowid} in '{table}' points to a missing row in '{target}'	• La fila {rowid} de '{table}' apunta a una fila que falta en '{target}'
+	Delete rows?	¿Eliminar filas?
+	If you may need them, save a copy first (File > Save Copy As).	Si puedes necesitarlas, guarda antes una copia (Archivo > Guardar copia como).
+	Delete rows	Eliminar filas
+	Last repair	Última reparación
+	The repair failed: {error}	La reparación ha fallado: {error}
+	• Indexes rebuilt	• Índices reconstruidos
+	• File compacted	• Archivo reducido
+	• Readable data copied to {path}	• Datos legibles copiados a {path}
+	Details	Detalles
+@plural	Deletes the {n} row that points to a missing record.|Deletes the {n} rows that point to missing records.	Elimina la {n} fila que apunta a un registro que falta.|Elimina las {n} filas que apuntan a registros que faltan.
+@plural	⚠️ {n} row points to a record that no longer exists.|⚠️ {n} rows point to records that no longer exist.	⚠️ {n} fila apunta a un registro que ya no existe.|⚠️ {n} filas apuntan a registros que ya no existen.
+@plural	{n} broken row|{n} broken rows	{n} fila rota|{n} filas rotas
+@plural	{n} table checked|{n} tables checked	{n} tabla comprobada|{n} tablas comprobadas
+@plural	... and {n} more|... and {n} more	... y {n} más|... y {n} más
+@plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	Esto elimina {n} fila de la base de datos. No se puede deshacer.|Esto elimina {n} filas de la base de datos. No se puede deshacer.
+@plural	• {n} broken row deleted|• {n} broken rows deleted	• {n} fila rota eliminada|• {n} filas rotas eliminadas

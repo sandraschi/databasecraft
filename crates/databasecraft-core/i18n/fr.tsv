@@ -501,3 +501,44 @@
 @plural	• {n} column|• {n} columns	• {n} colonne|• {n} colonnes
 @plural	Result: {n} row|Result: {n} rows	Résultat : {n} ligne|Résultat : {n} lignes
 @plural	({n} col)|({n} cols)	({n} col.)|({n} col.)
+# Doctor view (rework 2026-12-20).
+	Changes no data	Ne modifie aucune donnée
+	Deletes rows	Supprime des lignes
+	Writes a new file; this one stays unchanged	Crée un nouveau fichier ; celui-ci reste inchangé
+	Doctor	Docteur
+	Checks the open database for damage and for rows that point to records that no longer exist, and repairs what it finds.	Vérifie si la base ouverte est endommagée ou contient des lignes qui renvoient à des enregistrements qui n'existent plus, et répare ce qu'il trouve.
+	Check database	Vérifier la base
+	Nothing checked yet. Checking only reads the file and changes nothing.	Rien n'a encore été vérifié. La vérification lit seulement le fichier et ne change rien.
+	The check failed: {error}	La vérification a échoué : {error}
+	Repairs	Réparations
+	Rebuild indexes	Reconstruire les index
+	Rebuilds the lookup indexes from the table data. Fixes wrong or slow searches after file damage.	Reconstruit les index de recherche à partir des données des tables. Corrige les recherches erronées ou lentes après un endommagement du fichier.
+	Delete broken rows	Supprimer les lignes cassées
+	Repair all	Tout réparer
+	Rebuilds indexes, deletes broken rows, then compacts the file.	Reconstruit les index, supprime les lignes cassées, puis réduit la taille du fichier.
+	Salvage to a new file	Récupérer dans un nouveau fichier
+	Copies every table and row that can still be read into a new file. Use it when the file is damaged.	Copie dans un nouveau fichier chaque table et chaque ligne encore lisible. À utiliser lorsque le fichier est endommagé.
+	New file:	Nouveau fichier :
+	🚨 The database file is damaged.	🚨 Le fichier de la base est endommagé.
+	✅ No problems found.	✅ Aucun problème détecté.
+	File structure: intact	Structure du fichier : intacte
+	File structure: damaged	Structure du fichier : endommagée
+	Save a copy of the file before repairing. Salvage below copies what can still be read into a new file.	Enregistrez une copie du fichier avant de réparer. « Récupérer dans un nouveau fichier » ci-dessous copie ce qui reste lisible dans un nouveau fichier.
+	• File damage: {error}	• Fichier endommagé : {error}
+	• Row {rowid} in '{table}' points to a missing row in '{target}'	• La ligne {rowid} de '{table}' renvoie à une ligne manquante dans '{target}'
+	Delete rows?	Supprimer les lignes ?
+	If you may need them, save a copy first (File > Save Copy As).	Si vous en avez besoin, enregistrez d'abord une copie (Fichier > Enregistrer une copie sous).
+	Delete rows	Supprimer les lignes
+	Last repair	Dernière réparation
+	The repair failed: {error}	La réparation a échoué : {error}
+	• Indexes rebuilt	• Index reconstruits
+	• File compacted	• Fichier réduit
+	• Readable data copied to {path}	• Données lisibles copiées vers {path}
+	Details	Détails
+@plural	Deletes the {n} row that points to a missing record.|Deletes the {n} rows that point to missing records.	Supprime la {n} ligne qui renvoie à un enregistrement manquant.|Supprime les {n} lignes qui renvoient à des enregistrements manquants.
+@plural	⚠️ {n} row points to a record that no longer exists.|⚠️ {n} rows point to records that no longer exist.	⚠️ {n} ligne renvoie à un enregistrement qui n'existe plus.|⚠️ {n} lignes renvoient à des enregistrements qui n'existent plus.
+@plural	{n} broken row|{n} broken rows	{n} ligne cassée|{n} lignes cassées
+@plural	{n} table checked|{n} tables checked	{n} table vérifiée|{n} tables vérifiées
+@plural	... and {n} more|... and {n} more	... et {n} de plus|... et {n} de plus
+@plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	Cela supprime {n} ligne de la base. Cette action est irréversible.|Cela supprime {n} lignes de la base. Cette action est irréversible.
+@plural	• {n} broken row deleted|• {n} broken rows deleted	• {n} ligne cassée supprimée|• {n} lignes cassées supprimées

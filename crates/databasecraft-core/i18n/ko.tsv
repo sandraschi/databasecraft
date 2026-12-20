@@ -501,3 +501,44 @@
 @plural	• {n} column|• {n} columns	• 열 {n}개
 @plural	Result: {n} row|Result: {n} rows	결과: {n}행
 @plural	({n} col)|({n} cols)	(열 {n}개)
+# Doctor view (rework 2026-12-20).
+	Changes no data	데이터를 바꾸지 않음
+	Deletes rows	행을 삭제함
+	Writes a new file; this one stays unchanged	새 파일을 만들며, 이 파일은 그대로 유지됨
+	Doctor	닥터
+	Checks the open database for damage and for rows that point to records that no longer exist, and repairs what it finds.	열려 있는 데이터베이스의 손상과, 더 이상 존재하지 않는 레코드를 가리키는 행을 검사하고 발견한 문제를 복구합니다.
+	Check database	데이터베이스 검사
+	Nothing checked yet. Checking only reads the file and changes nothing.	아직 검사하지 않았습니다. 검사는 파일을 읽기만 하며 아무것도 바꾸지 않습니다.
+	The check failed: {error}	검사에 실패했습니다: {error}
+	Repairs	복구
+	Rebuild indexes	인덱스 다시 만들기
+	Rebuilds the lookup indexes from the table data. Fixes wrong or slow searches after file damage.	테이블 데이터로 검색용 인덱스를 다시 만듭니다. 파일 손상 뒤에 검색 결과가 틀리거나 느릴 때 해결됩니다.
+	Delete broken rows	깨진 행 삭제
+	Repair all	모두 복구
+	Rebuilds indexes, deletes broken rows, then compacts the file.	인덱스를 다시 만들고, 깨진 행을 삭제한 다음, 파일 크기를 줄입니다.
+	Salvage to a new file	새 파일로 구조
+	Copies every table and row that can still be read into a new file. Use it when the file is damaged.	아직 읽을 수 있는 모든 테이블과 행을 새 파일로 복사합니다. 파일이 손상되었을 때 사용하세요.
+	New file:	새 파일:
+	🚨 The database file is damaged.	🚨 데이터베이스 파일이 손상되었습니다.
+	✅ No problems found.	✅ 문제가 발견되지 않았습니다.
+	File structure: intact	파일 구조: 정상
+	File structure: damaged	파일 구조: 손상됨
+	Save a copy of the file before repairing. Salvage below copies what can still be read into a new file.	복구하기 전에 파일의 사본을 저장하세요. 아래의 '새 파일로 구조'는 아직 읽을 수 있는 내용을 새 파일로 복사합니다.
+	• File damage: {error}	• 파일 손상: {error}
+	• Row {rowid} in '{table}' points to a missing row in '{target}'	• '{table}'의 {rowid}번 행이 '{target}'에 없는 행을 가리킵니다
+	Delete rows?	행을 삭제할까요?
+	If you may need them, save a copy first (File > Save Copy As).	나중에 필요할 수 있다면 먼저 사본을 저장하세요 (파일 > 사본 저장).
+	Delete rows	행 삭제
+	Last repair	마지막 복구
+	The repair failed: {error}	복구에 실패했습니다: {error}
+	• Indexes rebuilt	• 인덱스를 다시 만들었습니다
+	• File compacted	• 파일 크기를 줄였습니다
+	• Readable data copied to {path}	• 읽을 수 있는 데이터를 {path}(으)로 복사했습니다
+	Details	자세히
+@plural	Deletes the {n} row that points to a missing record.|Deletes the {n} rows that point to missing records.	없는 레코드를 가리키는 행 {n}개를 삭제합니다.
+@plural	⚠️ {n} row points to a record that no longer exists.|⚠️ {n} rows point to records that no longer exist.	⚠️ 행 {n}개가 더 이상 존재하지 않는 레코드를 가리킵니다.
+@plural	{n} broken row|{n} broken rows	깨진 행 {n}개
+@plural	{n} table checked|{n} tables checked	테이블 {n}개 검사함
+@plural	... and {n} more|... and {n} more	... 외 {n}개
+@plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	데이터베이스에서 행 {n}개를 삭제합니다. 되돌릴 수 없습니다.
+@plural	• {n} broken row deleted|• {n} broken rows deleted	• 깨진 행 {n}개 삭제함

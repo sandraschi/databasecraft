@@ -501,3 +501,44 @@
 @plural	• {n} column|• {n} columns	• {n} Spalte|• {n} Spalten
 @plural	Result: {n} row|Result: {n} rows	Ergebnis: {n} Zeile|Ergebnis: {n} Zeilen
 @plural	({n} col)|({n} cols)	({n} Sp.)|({n} Sp.)
+# Doctor view (rework 2026-12-20).
+	Changes no data	Ändert keine Daten
+	Deletes rows	Löscht Zeilen
+	Writes a new file; this one stays unchanged	Schreibt eine neue Datei; diese bleibt unverändert
+	Doctor	Doktor
+	Checks the open database for damage and for rows that point to records that no longer exist, and repairs what it finds.	Prüft die geöffnete Datenbank auf Schäden und auf Zeilen, die auf nicht mehr vorhandene Einträge verweisen, und repariert, was es findet.
+	Check database	Datenbank prüfen
+	Nothing checked yet. Checking only reads the file and changes nothing.	Noch nichts geprüft. Das Prüfen liest die Datei nur und ändert nichts.
+	The check failed: {error}	Die Prüfung ist fehlgeschlagen: {error}
+	Repairs	Reparaturen
+	Rebuild indexes	Indizes neu aufbauen
+	Rebuilds the lookup indexes from the table data. Fixes wrong or slow searches after file damage.	Baut die Suchindizes aus den Tabellendaten neu auf. Behebt falsche oder langsame Suchen nach einem Dateischaden.
+	Delete broken rows	Defekte Zeilen löschen
+	Repair all	Alles reparieren
+	Rebuilds indexes, deletes broken rows, then compacts the file.	Baut Indizes neu auf, löscht defekte Zeilen und verkleinert dann die Datei.
+	Salvage to a new file	In neue Datei retten
+	Copies every table and row that can still be read into a new file. Use it when the file is damaged.	Kopiert jede Tabelle und Zeile, die sich noch lesen lässt, in eine neue Datei. Nutzen Sie dies, wenn die Datei beschädigt ist.
+	New file:	Neue Datei:
+	🚨 The database file is damaged.	🚨 Die Datenbankdatei ist beschädigt.
+	✅ No problems found.	✅ Keine Probleme gefunden.
+	File structure: intact	Dateistruktur: in Ordnung
+	File structure: damaged	Dateistruktur: beschädigt
+	Save a copy of the file before repairing. Salvage below copies what can still be read into a new file.	Speichern Sie vor dem Reparieren eine Kopie der Datei. Mit „In neue Datei retten“ unten wird alles, was noch lesbar ist, in eine neue Datei kopiert.
+	• File damage: {error}	• Dateischaden: {error}
+	• Row {rowid} in '{table}' points to a missing row in '{target}'	• Zeile {rowid} in '{table}' verweist auf eine fehlende Zeile in '{target}'
+	Delete rows?	Zeilen löschen?
+	If you may need them, save a copy first (File > Save Copy As).	Falls Sie sie noch brauchen, speichern Sie zuerst eine Kopie (Datei > Kopie speichern unter).
+	Delete rows	Zeilen löschen
+	Last repair	Letzte Reparatur
+	The repair failed: {error}	Die Reparatur ist fehlgeschlagen: {error}
+	• Indexes rebuilt	• Indizes neu aufgebaut
+	• File compacted	• Datei verkleinert
+	• Readable data copied to {path}	• Lesbare Daten nach {path} kopiert
+	Details	Details
+@plural	Deletes the {n} row that points to a missing record.|Deletes the {n} rows that point to missing records.	Löscht die {n} Zeile, die auf einen fehlenden Eintrag verweist.|Löscht die {n} Zeilen, die auf fehlende Einträge verweisen.
+@plural	⚠️ {n} row points to a record that no longer exists.|⚠️ {n} rows point to records that no longer exist.	⚠️ {n} Zeile verweist auf einen Eintrag, den es nicht mehr gibt.|⚠️ {n} Zeilen verweisen auf Einträge, die es nicht mehr gibt.
+@plural	{n} broken row|{n} broken rows	{n} defekte Zeile|{n} defekte Zeilen
+@plural	{n} table checked|{n} tables checked	{n} Tabelle geprüft|{n} Tabellen geprüft
+@plural	... and {n} more|... and {n} more	... und {n} weitere|... und {n} weitere
+@plural	This deletes {n} row from the database. It cannot be undone.|This deletes {n} rows from the database. It cannot be undone.	Dadurch wird {n} Zeile aus der Datenbank gelöscht. Das lässt sich nicht rückgängig machen.|Dadurch werden {n} Zeilen aus der Datenbank gelöscht. Das lässt sich nicht rückgängig machen.
+@plural	• {n} broken row deleted|• {n} broken rows deleted	• {n} defekte Zeile gelöscht|• {n} defekte Zeilen gelöscht
