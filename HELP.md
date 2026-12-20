@@ -27,6 +27,7 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
   - `Ctrl+K` - Command Palette; `F1` - Keyboard Shortcuts; `F5` - Reload
   - View > Sidebar / Button bar / None switches the navigation; View > Interface Theme picks a skin; View > Language picks English, Deutsch, Francais, Espanol, Japanese, Korean or Chinese (CJK only when a CJK font is installed)
   - Window menu lists every view with its F-key (F2 Canvas, F3 Table Data, F4 SQL Console, F6 RAG, F7 Profiler, F8 Doctor, F9 Constructor, F10 Export, F11 Alerts, F12 Schema); `Ctrl+J` toggles the chat dock
+  - Schema view, "Compare with another database": pick a file, a saved connection or type a postgres:// URL to see which tables, columns, foreign keys and indexes differ ("here" is the open database, "there" the other one, which is only read). Same from the CLI: `databasecraft-cli diff --db1 a.dbcraft --db2 b.dbcraft`
   - SQL console: "Export CSV..." next to a result (also File > Export > Export Query Result as CSV) saves every row of the last result as CSV (UTF-8 with BOM, so Excel shows umlauts; NULL is an empty field)
   - File > Saved Connections (the Connections view): keep databases by name, open one with a click, Check all to see which are reachable and healthy. Server entries never keep the password; opening one fills in the Connect dialog and asks for it
   - Settings (Edit > Preferences) holds the skin, the local model and the canvas density

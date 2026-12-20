@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- CLI `diff --db1 --db2` now uses the same engine: also reports NOT NULL/default/PK, foreign key and index differences, matches names ignoring case, and fails on a missing file instead of creating an empty one. Its JSON output changed shape (`diff.tables_only_left` etc. instead of `tables_added`/`tables_removed`/`tables_modified`).
 - Doctor view reworked: plain-language check result and problem list, each repair says whether it changes no data, deletes rows, or writes a new file; "Delete broken rows" and "Repair all" ask before deleting; the last repair is summarised in words with the raw output under Details. Moved to `gui/view_doctor.rs`.
 - `gui/view_ops.rs` split: constructor and export views in `view_build.rs`, alerts in `view_alerts.rs`.
 - Canvas grid split: band (`canvas_band.rs`), column headers (`canvas_headers.rs`) and record rows (`canvas_row.rs`) are functions over a read-only `GridCtx` and a `GridActions` list applied after drawing.
@@ -20,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gui.rs` split: views live in `gui/view_*.rs`; MCP tool catalog moved to `databasecraft-core::tools`; control channel moved to `control.rs`.
 
 ### Added
+- Schema diff: Schema view "Compare with another database", MCP tool `db_schema_diff`, engine in `databasecraft-core::schema_diff` (columns incl. NOT NULL/default/PK, foreign keys, SQLite indexes; names case-insensitive; other side read-only).
 - CSV export of query results: SQL console "Export CSV..." and File > Export > Export Query Result as CSV. RFC 4180 quoting, CRLF, UTF-8 BOM, NULL as empty field (`databasecraft-core::csv_export`).
 - Saved connections (File > Saved Connections, Connections view): SQLite files and servers by name in `connections.json` beside `recent.json`; Open, Check, Check all (reachable, tables, Doctor verdict), Remove. Passwords are never saved.
 - Test: Doctor repairs that delete rows ask first; Cancel keeps the rows, confirming deletes them (real pointer clicks).

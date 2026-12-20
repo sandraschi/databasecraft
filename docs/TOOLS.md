@@ -47,6 +47,7 @@ The DatabaseCraft MCP server exports **29 typed tools** categorized into 8 funct
 | **`db_status`** | Returns engine status, table counts, database size, and registered control port 14113. | *(None)* |
 | **`db_query`** | Executes an ANSI SQL statement against the embedded SQLite store with parameterized protection. | `sql` (string) |
 | **`db_schema_inspect`** | Retrieves column definitions, data types, nullability, primary keys, and foreign keys. | `table` (optional string) |
+| **`db_schema_diff`** | Compares the open database's schema with another database, opened read-only: tables only on one side; per table the columns (type, NOT NULL, default, primary key), foreign keys and indexes (SQLite) that differ. Names match ignoring case; column order is ignored. | `other` (string: database file path or postgres:// URL) |
 | **`db_record_insert`** | Inserts a structured JSON object as a table row with strict schema validation. | `table` (string), `record` (object) |
 | **`db_schema_relations`** | Discovers forward ($N:1$) and reverse ($1:N$) foreign-key links for relation sprouting and compact joins. | `table` (string) |
 | **`db_update_cell`** | Atomically updates a single cell identified by its primary key with audit logging and undo tracking. | `table` (string), `pk_col` (string), `pk_val` (any), `col` (string), `new_val` (any) |
