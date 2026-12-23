@@ -301,6 +301,7 @@ impl SuiteApp for DatabaseCraftGui {
         let ctx = ui.ctx().clone();
         self.poll_nlq(&ctx);
         self.show_pg_connect_dialog(&ctx);
+        self.access_windows(&ctx);
         if self.import_dialog_open {
             self.import_dialog(&ctx);
         }
@@ -441,6 +442,8 @@ impl SuiteApp for DatabaseCraftGui {
                 Item::action(tl!("Saved Connections..."), "db.connections"),
                 Item::sep(),
                 Item::action(tl!("Import CSV / JSON..."), "db.import"),
+                Item::action(tl!("Import Access Database..."), "db.import_access"),
+                Item::action(tl!("Access Import Report..."), "db.access_report"),
                 Item::sub(tl!("Demo Datasets"), Self::demo_items()),
             ],
             save_as: Some(Item::action(tl!("Save Copy As..."), "db.save_copy")),
@@ -559,6 +562,8 @@ impl SuiteApp for DatabaseCraftGui {
             "db.connections" => self.go(ActiveTab::Connections, f),
             "db.export_csv" => self.dialog_export_query_csv(),
             "db.import" => self.import_dialog_open = true,
+            "db.import_access" => self.access.open = true,
+            "db.access_report" => self.show_access_report(),
             "db.save_copy" => self.dialog_save_copy_as(),
             "db.vacuum" => {
                 let _ = self

@@ -46,6 +46,8 @@ mod suite;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_access;
+#[cfg(test)]
 mod tests_connections;
 #[cfg(test)]
 mod tests_doctor;

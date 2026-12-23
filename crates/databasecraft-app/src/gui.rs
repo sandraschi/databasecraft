@@ -21,6 +21,7 @@ mod cells;
 mod files;
 mod panels;
 mod schema_compare;
+mod view_access;
 mod view_ai;
 mod view_alerts;
 mod view_build;
@@ -257,6 +258,8 @@ pub struct DatabaseCraftGui {
     pub import_file_path: String,
     pub import_table_name: String,
     pub import_status: Option<String>,
+    // File > Import Access Database
+    pub access: view_access::AccessImport,
     // Right-hand chat dock (local Ollama model, pure Q&A in v1)
     pub chat: chat_dock::ChatState,
     // Local model settings (Ollama URL, model, engine) persisted per user
@@ -403,6 +406,7 @@ impl DatabaseCraftGui {
             import_file_path: String::new(),
             import_table_name: "imported_data".to_string(),
             import_status: None,
+            access: Default::default(),
             chat: chat_dock::ChatState::default(),
             llm_status: None,
             current_db_label: "in-memory database".to_string(),
