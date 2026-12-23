@@ -7,6 +7,9 @@
 #![deny(clippy::unimplemented)]
 #![deny(clippy::todo)]
 
+pub mod access_import;
+mod access_links;
+mod access_schema;
 // The PostgreSQL backend needs sockets and threads, so wasm32 (browser) builds get a stub
 // with the same surface whose `connect` always returns `StoreError::Unsupported`.
 #[cfg(not(target_arch = "wasm32"))]

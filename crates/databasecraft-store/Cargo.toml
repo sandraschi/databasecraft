@@ -9,6 +9,8 @@ license = "MIT OR Apache-2.0"
 serde = { workspace = true }
 serde_json = { workspace = true }
 rusqlite = { workspace = true }
+# Reads Microsoft Access files (pure Rust, read-only).
+jetdb = "0.4"
 
 # Native only: needs sockets and threads, which do not exist in the browser (wasm32).
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
@@ -22,6 +24,8 @@ postgres-native-tls = "0.5"
 # a worker, which a main-thread egui app cannot use).
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 rusqlite = { workspace = true, features = ["serialize"] }
+# jetdb uses uuid, which must be told where randomness comes from in the browser.
+uuid = { version = "1", features = ["js"] }
 
 [lints]
 workspace = true
