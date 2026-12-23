@@ -416,7 +416,7 @@
 	Created database {path}	데이터베이스 {path}을(를) 만들었습니다
 	Could not create in-memory database: {error}	메모리 데이터베이스를 만들 수 없습니다: {error}
 	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	새 빈 메모리 데이터베이스 (디스크에 없음, 보관하려면 파일 > 사본 저장...을 사용하세요)
-	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	{label}에 연결했습니다 (Dolt {version}): dolt_log / dolt_diff로 버전 기록을 볼 수 있습니다. 테이블 {count}개
+	Connected to {label} (Dolt {version}): version history is in the History view. {count} tables	{label}(Dolt {version})에 연결됨: 버전 기록은 기록 보기에 있습니다. 테이블 {count}개
 	Connected to {label}. {count} tables	{label}에 연결했습니다. 테이블 {count}개
 	Connect to PostgreSQL / Doltgres	PostgreSQL / Doltgres에 연결
 	Host	호스트
@@ -659,3 +659,39 @@
 	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	읽고 복사할 수 있도록 텍스트로 보관됩니다. Access SQL과 VBA는 SQLite와 달라 여기서는 실행되지 않습니다.
 @plural	{n} row|{n} rows	행 {n}개
 @plural	{n} relationship|{n} relationships	관계 {n}개
+	History	기록
+	Who changed what, and when: every commit, the rows it changed, and tables as they were on an earlier day. Works on Doltgres servers, which keep every version.	누가 무엇을 언제 바꿨는지: 모든 커밋, 변경된 행, 이전 날짜의 테이블. 모든 버전을 보관하는 Doltgres 서버에서 작동합니다.
+	The open database keeps no history. Connect to a Doltgres server with File > Connect to PostgreSQL / Doltgres.	열린 데이터베이스는 기록을 보관하지 않습니다. 파일 > PostgreSQL / Doltgres에 연결로 Doltgres 서버에 연결하세요.
+	Branch	브랜치
+	Everything is committed.	모두 커밋되었습니다.
+	Not committed yet: {tables}	아직 커밋되지 않음: {tables}
+	Show changes	변경 내용 보기
+	Changes not committed yet	아직 커밋되지 않은 변경
+	What was changed, and why	무엇을 왜 바꿨는지
+	Commit...	커밋...
+	Commit all changes in {tables} to branch {branch}?	{tables}의 모든 변경을 브랜치 {branch}에 커밋할까요?
+	Yes, commit	예, 커밋합니다
+	Compare versions	버전 비교
+	Commits, branches or tags; HEAD~1 is the one before the newest	커밋, 브랜치 또는 태그. HEAD~1은 최신 바로 이전입니다
+	Table as it was	이전 상태의 테이블
+	Choose a table	테이블 선택
+	YYYY-MM-DD or commit	YYYY-MM-DD 또는 커밋
+	Show table	테이블 보기
+	Show what this commit changed	이 커밋이 바꾼 내용 보기
+	Older commits are not shown.	더 오래된 커밋은 표시되지 않습니다.
+	Click a commit to see what it changed.	커밋을 클릭하면 변경 내용이 표시됩니다.
+	No differences.	차이가 없습니다.
+	columns changed	열 변경됨
+	Who changed this row?	이 행을 누가 바꿨나요?
+	Only the first rows are shown.	처음 몇 행만 표시됩니다.
+	Now on branch {branch}	현재 브랜치: {branch}
+	Committed as {hash}	{hash}(으)로 커밋됨
+	Value	값
+	Last changed by	마지막 변경
+	This row no longer exists.	이 행은 더 이상 없습니다.
+	All changes, newest first	모든 변경(최신순)
+	not committed yet	아직 커밋되지 않음
+	added	추가됨
+	changed	변경됨
+	deleted	삭제됨
+	table dropped	테이블 삭제됨

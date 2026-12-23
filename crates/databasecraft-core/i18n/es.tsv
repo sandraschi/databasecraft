@@ -416,7 +416,7 @@
 	Created database {path}	Base de datos {path} creada
 	Could not create in-memory database: {error}	No se pudo crear la base de datos en memoria: {error}
 	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	Nueva base de datos vacía en memoria (no está en disco; usa Archivo > Guardar copia como... para conservarla)
-	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	Conectado a {label} (Dolt {version}): historial de versiones disponible mediante dolt_log / dolt_diff. {count} tablas
+	Connected to {label} (Dolt {version}): version history is in the History view. {count} tables	Conectado a {label} (Dolt {version}): el historial de versiones está en la vista Historial. {count} tablas
 	Connected to {label}. {count} tables	Conectado a {label}. {count} tablas
 	Connect to PostgreSQL / Doltgres	Conectar a PostgreSQL / Doltgres
 	Host	Host
@@ -659,3 +659,39 @@
 	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	Se guardan como texto para leer y copiar. No se ejecutan aquí: el SQL de Access y VBA son distintos de SQLite.
 @plural	{n} row|{n} rows	{n} fila|{n} filas
 @plural	{n} relationship|{n} relationships	{n} relación|{n} relaciones
+	History	Historial
+	Who changed what, and when: every commit, the rows it changed, and tables as they were on an earlier day. Works on Doltgres servers, which keep every version.	Quién cambió qué y cuándo: cada commit, las filas que cambió y las tablas como estaban en un día anterior. Funciona con servidores Doltgres, que guardan cada versión.
+	The open database keeps no history. Connect to a Doltgres server with File > Connect to PostgreSQL / Doltgres.	La base de datos abierta no guarda historial. Conéctese a un servidor Doltgres con Archivo > Conectar a PostgreSQL / Doltgres.
+	Branch	Rama
+	Everything is committed.	Todo está confirmado.
+	Not committed yet: {tables}	Sin confirmar: {tables}
+	Show changes	Mostrar cambios
+	Changes not committed yet	Cambios sin confirmar
+	What was changed, and why	Qué se cambió y por qué
+	Commit...	Confirmar...
+	Commit all changes in {tables} to branch {branch}?	¿Confirmar todos los cambios de {tables} en la rama {branch}?
+	Yes, commit	Sí, confirmar
+	Compare versions	Comparar versiones
+	Commits, branches or tags; HEAD~1 is the one before the newest	Commits, ramas o etiquetas; HEAD~1 es el penúltimo commit
+	Table as it was	Tabla como estaba
+	Choose a table	Elegir una tabla
+	YYYY-MM-DD or commit	AAAA-MM-DD o commit
+	Show table	Mostrar tabla
+	Show what this commit changed	Muestra lo que cambió este commit
+	Older commits are not shown.	Los commits más antiguos no se muestran.
+	Click a commit to see what it changed.	Haga clic en un commit para ver qué cambió.
+	No differences.	Sin diferencias.
+	columns changed	columnas cambiadas
+	Who changed this row?	¿Quién cambió esta fila?
+	Only the first rows are shown.	Solo se muestran las primeras filas.
+	Now on branch {branch}	Ahora en la rama {branch}
+	Committed as {hash}	Confirmado como {hash}
+	Value	Valor
+	Last changed by	Último cambio de
+	This row no longer exists.	Esta fila ya no existe.
+	All changes, newest first	Todos los cambios, del más reciente al más antiguo
+	not committed yet	sin confirmar
+	added	añadido
+	changed	cambiado
+	deleted	eliminado
+	table dropped	tabla eliminada

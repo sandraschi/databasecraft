@@ -416,7 +416,7 @@
 	Created database {path}	Datenbank {path} erstellt
 	Could not create in-memory database: {error}	Datenbank im Arbeitsspeicher konnte nicht erstellt werden: {error}
 	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	Neue leere Datenbank im Arbeitsspeicher (nicht auf der Festplatte; mit Datei > Kopie speichern unter... behalten)
-	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	Verbunden mit {label} (Dolt {version}): Versionsverlauf über dolt_log / dolt_diff verfügbar. {count} Tabellen
+	Connected to {label} (Dolt {version}): version history is in the History view. {count} tables	Verbunden mit {label} (Dolt {version}): der Versionsverlauf steht in der Ansicht Verlauf. {count} Tabellen
 	Connected to {label}. {count} tables	Verbunden mit {label}. {count} Tabellen
 	Connect to PostgreSQL / Doltgres	Mit PostgreSQL / Doltgres verbinden
 	Host	Host
@@ -659,3 +659,39 @@
 	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	Als Text zum Lesen und Kopieren aufbewahrt. Hier nicht ausführbar: Access-SQL und VBA unterscheiden sich von SQLite.
 @plural	{n} row|{n} rows	{n} Zeile|{n} Zeilen
 @plural	{n} relationship|{n} relationships	{n} Beziehung|{n} Beziehungen
+	History	Verlauf
+	Who changed what, and when: every commit, the rows it changed, and tables as they were on an earlier day. Works on Doltgres servers, which keep every version.	Wer hat was wann geändert: jeder Commit, die geänderten Zeilen und Tabellen, wie sie an einem früheren Tag waren. Funktioniert mit Doltgres-Servern, die jede Version aufbewahren.
+	The open database keeps no history. Connect to a Doltgres server with File > Connect to PostgreSQL / Doltgres.	Die geöffnete Datenbank führt keinen Verlauf. Verbinden Sie sich über Datei > Mit PostgreSQL / Doltgres verbinden mit einem Doltgres-Server.
+	Branch	Branch
+	Everything is committed.	Alles ist committet.
+	Not committed yet: {tables}	Noch nicht committet: {tables}
+	Show changes	Änderungen zeigen
+	Changes not committed yet	Noch nicht committete Änderungen
+	What was changed, and why	Was wurde geändert, und warum
+	Commit...	Commit...
+	Commit all changes in {tables} to branch {branch}?	Alle Änderungen in {tables} auf den Branch {branch} committen?
+	Yes, commit	Ja, committen
+	Compare versions	Versionen vergleichen
+	Commits, branches or tags; HEAD~1 is the one before the newest	Commits, Branches oder Tags; HEAD~1 ist der vorletzte Commit
+	Table as it was	Tabelle wie früher
+	Choose a table	Tabelle wählen
+	YYYY-MM-DD or commit	JJJJ-MM-TT oder Commit
+	Show table	Tabelle zeigen
+	Show what this commit changed	Zeigt, was dieser Commit geändert hat
+	Older commits are not shown.	Ältere Commits werden nicht gezeigt.
+	Click a commit to see what it changed.	Klicken Sie auf einen Commit, um seine Änderungen zu sehen.
+	No differences.	Keine Unterschiede.
+	columns changed	Spalten geändert
+	Who changed this row?	Wer hat diese Zeile geändert?
+	Only the first rows are shown.	Nur die ersten Zeilen werden gezeigt.
+	Now on branch {branch}	Jetzt auf Branch {branch}
+	Committed as {hash}	Committet als {hash}
+	Value	Wert
+	Last changed by	Zuletzt geändert von
+	This row no longer exists.	Diese Zeile gibt es nicht mehr.
+	All changes, newest first	Alle Änderungen, neueste zuerst
+	not committed yet	noch nicht committet
+	added	hinzugefügt
+	changed	geändert
+	deleted	gelöscht
+	table dropped	Tabelle gelöscht

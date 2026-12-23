@@ -416,7 +416,7 @@
 	Created database {path}	データベース {path} を作成しました
 	Could not create in-memory database: {error}	インメモリデータベースを作成できませんでした: {error}
 	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	新しい空のインメモリデータベース (ディスク上にはありません。保持するには「ファイル」>「コピーを保存...」を使用)
-	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	{label} (Dolt {version}) に接続しました: dolt_log / dolt_diff でバージョン履歴を確認できます。テーブル {count} 個
+	Connected to {label} (Dolt {version}): version history is in the History view. {count} tables	{label} (Dolt {version}) に接続しました: バージョン履歴は「履歴」ビューにあります。テーブル {count} 件
 	Connected to {label}. {count} tables	{label} に接続しました。テーブル {count} 個
 	Connect to PostgreSQL / Doltgres	PostgreSQL / Doltgres に接続
 	Host	ホスト
@@ -659,3 +659,39 @@
 	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	閲覧とコピー用にテキストとして保存されています。Access SQL と VBA は SQLite と異なるため、ここでは実行できません。
 @plural	{n} row|{n} rows	{n} 行
 @plural	{n} relationship|{n} relationships	{n} 件のリレーションシップ
+	History	履歴
+	Who changed what, and when: every commit, the rows it changed, and tables as they were on an earlier day. Works on Doltgres servers, which keep every version.	誰が、何を、いつ変更したか: すべてのコミット、変更された行、過去の日付時点のテーブル。すべてのバージョンを保持する Doltgres サーバーで使えます。
+	The open database keeps no history. Connect to a Doltgres server with File > Connect to PostgreSQL / Doltgres.	開いているデータベースは履歴を保持しません。「ファイル」>「PostgreSQL / Doltgres に接続」で Doltgres サーバーに接続してください。
+	Branch	ブランチ
+	Everything is committed.	すべてコミット済みです。
+	Not committed yet: {tables}	未コミット: {tables}
+	Show changes	変更を表示
+	Changes not committed yet	未コミットの変更
+	What was changed, and why	何を、なぜ変更したか
+	Commit...	コミット...
+	Commit all changes in {tables} to branch {branch}?	{tables} のすべての変更をブランチ {branch} にコミットしますか?
+	Yes, commit	はい、コミットする
+	Compare versions	バージョンを比較
+	Commits, branches or tags; HEAD~1 is the one before the newest	コミット、ブランチ、タグ。HEAD~1 は最新の 1 つ前です
+	Table as it was	過去のテーブル
+	Choose a table	テーブルを選択
+	YYYY-MM-DD or commit	YYYY-MM-DD またはコミット
+	Show table	テーブルを表示
+	Show what this commit changed	このコミットの変更内容を表示
+	Older commits are not shown.	これより古いコミットは表示されません。
+	Click a commit to see what it changed.	コミットをクリックすると変更内容が表示されます。
+	No differences.	違いはありません。
+	columns changed	列の変更あり
+	Who changed this row?	この行を変更したのは?
+	Only the first rows are shown.	最初の行のみ表示しています。
+	Now on branch {branch}	現在のブランチ: {branch}
+	Committed as {hash}	{hash} としてコミットしました
+	Value	値
+	Last changed by	最終変更者
+	This row no longer exists.	この行はもう存在しません。
+	All changes, newest first	すべての変更（新しい順）
+	not committed yet	未コミット
+	added	追加
+	changed	変更
+	deleted	削除
+	table dropped	テーブル削除

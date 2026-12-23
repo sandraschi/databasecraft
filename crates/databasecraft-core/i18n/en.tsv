@@ -416,7 +416,7 @@
 	Created database {path}	Created database {path}
 	Could not create in-memory database: {error}	Could not create in-memory database: {error}
 	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)
-	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables
+	Connected to {label} (Dolt {version}): version history is in the History view. {count} tables	Connected to {label} (Dolt {version}): version history is in the History view. {count} tables
 	Connected to {label}. {count} tables	Connected to {label}. {count} tables
 	Connect to PostgreSQL / Doltgres	Connect to PostgreSQL / Doltgres
 	Host	Host
@@ -659,3 +659,39 @@
 	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.
 @plural	{n} row|{n} rows	{n} row|{n} rows
 @plural	{n} relationship|{n} relationships	{n} relationship|{n} relationships
+	History	History
+	Who changed what, and when: every commit, the rows it changed, and tables as they were on an earlier day. Works on Doltgres servers, which keep every version.	Who changed what, and when: every commit, the rows it changed, and tables as they were on an earlier day. Works on Doltgres servers, which keep every version.
+	The open database keeps no history. Connect to a Doltgres server with File > Connect to PostgreSQL / Doltgres.	The open database keeps no history. Connect to a Doltgres server with File > Connect to PostgreSQL / Doltgres.
+	Branch	Branch
+	Everything is committed.	Everything is committed.
+	Not committed yet: {tables}	Not committed yet: {tables}
+	Show changes	Show changes
+	Changes not committed yet	Changes not committed yet
+	What was changed, and why	What was changed, and why
+	Commit...	Commit...
+	Commit all changes in {tables} to branch {branch}?	Commit all changes in {tables} to branch {branch}?
+	Yes, commit	Yes, commit
+	Compare versions	Compare versions
+	Commits, branches or tags; HEAD~1 is the one before the newest	Commits, branches or tags; HEAD~1 is the one before the newest
+	Table as it was	Table as it was
+	Choose a table	Choose a table
+	YYYY-MM-DD or commit	YYYY-MM-DD or commit
+	Show table	Show table
+	Show what this commit changed	Show what this commit changed
+	Older commits are not shown.	Older commits are not shown.
+	Click a commit to see what it changed.	Click a commit to see what it changed.
+	No differences.	No differences.
+	columns changed	columns changed
+	Who changed this row?	Who changed this row?
+	Only the first rows are shown.	Only the first rows are shown.
+	Now on branch {branch}	Now on branch {branch}
+	Committed as {hash}	Committed as {hash}
+	Value	Value
+	Last changed by	Last changed by
+	This row no longer exists.	This row no longer exists.
+	All changes, newest first	All changes, newest first
+	not committed yet	not committed yet
+	added	added
+	changed	changed
+	deleted	deleted
+	table dropped	table dropped

@@ -416,7 +416,7 @@
 	Created database {path}	已创建数据库 {path}
 	Could not create in-memory database: {error}	无法创建内存数据库：{error}
 	New empty in-memory database (not on disk; use File > Save Copy As... to keep it)	新建的空内存数据库（不在磁盘上；请使用“文件 > 另存副本...”保留）
-	Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables	已连接到 {label}（Dolt {version}）：可通过 dolt_log / dolt_diff 查看版本历史。共 {count} 张表
+	Connected to {label} (Dolt {version}): version history is in the History view. {count} tables	已连接到 {label}（Dolt {version}）：版本历史在“历史”视图中。{count} 个表
 	Connected to {label}. {count} tables	已连接到 {label}。共 {count} 张表
 	Connect to PostgreSQL / Doltgres	连接 PostgreSQL / Doltgres
 	Host	主机
@@ -659,3 +659,39 @@
 	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	以文本形式保留，供阅读和复制。无法在此运行：Access SQL 和 VBA 与 SQLite 不同。
 @plural	{n} row|{n} rows	{n} 行
 @plural	{n} relationship|{n} relationships	{n} 个关系
+	History	历史
+	Who changed what, and when: every commit, the rows it changed, and tables as they were on an earlier day. Works on Doltgres servers, which keep every version.	谁在何时更改了什么：每次提交、其更改的行，以及表在过去某天的样子。适用于保留所有版本的 Doltgres 服务器。
+	The open database keeps no history. Connect to a Doltgres server with File > Connect to PostgreSQL / Doltgres.	打开的数据库不保留历史。请通过“文件”>“连接到 PostgreSQL / Doltgres”连接到 Doltgres 服务器。
+	Branch	分支
+	Everything is committed.	所有更改均已提交。
+	Not committed yet: {tables}	尚未提交：{tables}
+	Show changes	显示更改
+	Changes not committed yet	尚未提交的更改
+	What was changed, and why	更改了什么，为什么
+	Commit...	提交...
+	Commit all changes in {tables} to branch {branch}?	将 {tables} 中的所有更改提交到分支 {branch}？
+	Yes, commit	是，提交
+	Compare versions	比较版本
+	Commits, branches or tags; HEAD~1 is the one before the newest	提交、分支或标签；HEAD~1 是最新提交的前一个
+	Table as it was	表的旧版本
+	Choose a table	选择表
+	YYYY-MM-DD or commit	YYYY-MM-DD 或提交
+	Show table	显示表
+	Show what this commit changed	显示此提交的更改
+	Older commits are not shown.	更早的提交未显示。
+	Click a commit to see what it changed.	点击某次提交以查看其更改。
+	No differences.	没有差异。
+	columns changed	列已更改
+	Who changed this row?	谁更改了这一行？
+	Only the first rows are shown.	仅显示前若干行。
+	Now on branch {branch}	当前分支：{branch}
+	Committed as {hash}	已提交为 {hash}
+	Value	值
+	Last changed by	最后更改者
+	This row no longer exists.	此行已不存在。
+	All changes, newest first	所有更改（最新在前）
+	not committed yet	尚未提交
+	added	已添加
+	changed	已更改
+	deleted	已删除
+	table dropped	表已删除
