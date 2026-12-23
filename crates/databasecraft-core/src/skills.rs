@@ -131,7 +131,7 @@ mod tests {
     fn skill_text_is_plain_ascii() {
         for skill in SKILLS {
             assert!(
-                !skill.body.contains('—'),
+                !skill.body.contains('\u{2014}'),
                 "skill '{}' has no em dashes",
                 skill.name
             );

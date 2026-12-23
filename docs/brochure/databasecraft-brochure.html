@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>DatabaseCraft v1.0 — Technical Brochure &amp; Operator Handbook</title>
+  <title>DatabaseCraft v1.0 - Technical Brochure &amp; Operator Handbook</title>
   <meta name="author" content="Sandra Schipal" />
   <style>
     @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
@@ -239,16 +239,16 @@ cargo run -p databasecraft-mcp -- mcp
 # Run desktop app in headless smoke verification mode
 cargo run -p databasecraft-app -- --smoke
 </pre>
-<h2 class="section-title">Status — does today / next week / non-goals</h2>
+<h2 class="section-title">Status - does today / next week / non-goals</h2>
 <p><strong>Does today:</strong> core/store/mcp/app with workspace clippy denies; real CLI</p>
 <p>(status/query/schema/record/seed/embed/search); 17 test fns; docs (4);</p>
 <p><code>status</code> reports its control port.</p>
 <p><strong>Next week:</strong> password-URL redaction test; binary-name decision</p>
 <p>(<code>dbcraft-cli.exe</code>); 3 PLAN recipes green + compat baseline.</p>
-<p><strong>Non-goals:</strong> backbone, not app — blueprints compile in AppCraft;</p>
+<p><strong>Non-goals:</strong> backbone, not app - blueprints compile in AppCraft;</p>
 <p>Postgres/MySQL paths need dockerized CI or stay sqlite-labeled.</p>
-<h2 class="section-title">Lineage — the Storytold craft-app pattern</h2>
-<p>Storytold ArtCraft (storytold/artcraft — &quot;the IDE for artists&quot;) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with <code>run.json</code> + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.</p>
+<h2 class="section-title">Lineage - the Storytold craft-app pattern</h2>
+<p>Storytold ArtCraft (storytold/artcraft - &quot;the IDE for artists&quot;) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with <code>run.json</code> + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.</p>
 
   <div class="page-break"></div><h2 class="section-title">Product Requirements &amp; Architecture Specification</h2><p><strong>Status</strong>: Active Core Project (2026-11-01)</p>
 <p><strong>Parent Standard</strong>: <code>mcp-central-docs/standards/RUST_ARTCRAFT_STANDARD.md</code></p>

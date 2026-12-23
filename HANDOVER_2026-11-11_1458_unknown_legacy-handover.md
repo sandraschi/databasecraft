@@ -1,4 +1,4 @@
-# DatabaseCraft — Handover Document
+# DatabaseCraft - Handover Document
 
 **Last Updated**: 2026-11-11
 **Current State**: Production-Ready Relational Canvas, Universal Craft 8-Menu Bar & Help Suite, In-Place Cell Editing, Column Resizing & Drag-and-Drop Reordering, Compact Joins & CTO Watchdog (v0.7.0)
