@@ -133,6 +133,19 @@ pub fn tools_list() -> Value {
             }
         },
         {
+            "name": "db_import_access",
+            "description": "Import a Microsoft Access database (.mdb or .accdb, Access 97 to 2019) into a NEW SQLite file. The Access file is only read; the target must not exist yet; the open database is not changed. Tables, keys, indexes and enforced relationships are recreated. The report lists row counts, linked tables, saved queries, VBA modules, forms, and every issue: level error, changed or skipped. Afterwards open the target to query it.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "path": { "type": "string", "description": "The .mdb or .accdb file" },
+                    "target": { "type": "string", "description": "SQLite / .dbcraft file to create" },
+                    "password": { "type": "string", "description": "Password of the Access file (optional; never stored)" }
+                },
+                "required": ["path", "target"]
+            }
+        },
+        {
             "name": "db_export_merge",
             "description": "Query database and format rows for another Craft family member (designcraft, deckcraft, wordcraft, gridcraft, pdfcraft)",
             "inputSchema": {
@@ -552,6 +565,14 @@ pub fn call_tool(rt: &Runtime, store: &DatabaseStore, name: &str, args: &Value) 
                 store,
             ))
         }
+        "db_import_access" => rt.block_on(dispatch(
+            Command::ImportAccess {
+                path: args["path"].as_str().unwrap_or("").to_string(),
+                target: args["target"].as_str().unwrap_or("").to_string(),
+                password: args["password"].as_str().map(str::to_string),
+            },
+            store,
+        )),
         "db_transaction" => {
             match serde_json::from_value::<Vec<crate::TxStatement>>(args["statements"].clone()) {
                 Ok(statements) => rt.block_on(dispatch(Command::Transaction { statements }, store)),

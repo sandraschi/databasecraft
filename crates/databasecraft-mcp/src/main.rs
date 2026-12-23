@@ -115,6 +115,14 @@ enum Commands {
         #[arg(long)]
         db: Option<String>,
     },
+    /// Import a Microsoft Access file (.mdb / .accdb) into a new SQLite file; prints the report as JSON.
+    /// A password is read from the environment variable DATABASECRAFT_ACCESS_PASSWORD.
+    ImportAccess {
+        file: String,
+        /// SQLite / .dbcraft file to create; must not exist yet
+        #[arg(long)]
+        to: String,
+    },
     /// Export relational query directly formatted for DesignCraft, DeckCraft, WordCraft, GridCraft, or PdfCraft
     ExportMerge {
         #[arg(long)]
@@ -420,7 +428,18 @@ fn open_store(db_path: Option<&str>) -> DatabaseStore {
     }
 }
 
+/// Windows gives the main thread 1 MB of stack; argument parsing plus all subcommands in
+/// one function need more than that in debug builds.
 fn main() {
+    let cli = std::thread::Builder::new()
+        .stack_size(8 * 1024 * 1024)
+        .spawn(run);
+    if !matches!(cli.map(|t| t.join()), Ok(Ok(()))) {
+        std::process::exit(101);
+    }
+}
+
+fn run() {
     let cli = Cli::parse();
     let rt = match Runtime::new() {
         Ok(r) => r,
@@ -543,6 +562,21 @@ fn main() {
                     table,
                     columns,
                     drop,
+                },
+                &store,
+            ));
+            println!("{res}");
+            if res["success"] != true {
+                std::process::exit(1);
+            }
+        }
+        Commands::ImportAccess { file, to } => {
+            let store = open_store(None);
+            let res = rt.block_on(dispatch(
+                Command::ImportAccess {
+                    path: file,
+                    target: to,
+                    password: std::env::var("DATABASECRAFT_ACCESS_PASSWORD").ok(),
                 },
                 &store,
             ));
