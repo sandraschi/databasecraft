@@ -100,11 +100,15 @@ impl DatabaseCraftGui {
                 port,
                 database,
                 user,
+                tls,
+                ca_file,
             } => {
                 self.pg_host = host;
                 self.pg_port = port;
                 self.pg_database = database;
                 self.pg_user = user;
+                self.pg_tls = tls;
+                self.pg_ca_file = ca_file;
                 self.pg_password.clear();
                 self.pg_error = None;
                 self.pg_dialog_open = true;
@@ -303,8 +307,10 @@ fn check_target(target: &Target) -> ConnCheck {
             port,
             database,
             user,
+            tls,
+            ca_file,
         } => {
-            let conn = super::files::pg_conn_string(host, port, database, user, "");
+            let conn = super::files::pg_conn_string(host, port, database, user, "", tls, ca_file);
             match DatabaseStore::connect_postgres(&conn) {
                 Ok(store) => {
                     let tables = store.list_tables().map(|t| t.len()).unwrap_or(0);

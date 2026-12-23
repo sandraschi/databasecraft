@@ -277,6 +277,9 @@ pub struct DatabaseCraftGui {
     pub pg_database: String,
     pub pg_user: String,
     pub pg_password: String,
+    /// libpq `sslmode`; empty means encrypt if the server offers it
+    pub pg_tls: String,
+    pub pg_ca_file: String,
     pub pg_error: Option<String>,
     // Shared craft shell: event bus, interface locale ("auto" or a code), last view the shell drew
     pub bus: craft_biz::bus::Bus,
@@ -415,6 +418,8 @@ impl DatabaseCraftGui {
             pg_database: "postgres".to_string(),
             pg_user: "postgres".to_string(),
             pg_password: String::new(),
+            pg_tls: String::new(),
+            pg_ca_file: String::new(),
             pg_error: None,
             bus: craft_biz::bus::Bus::new(craft_biz::bus::Bus::default_root()),
             locale: crate::suite::load_locale(),

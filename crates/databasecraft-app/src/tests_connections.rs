@@ -108,6 +108,8 @@ fn test_saved_connections_save_check_open_remove() -> Result<(), Box<dyn std::er
                 port: "5432".into(),
                 database: "dw".into(),
                 user: "report".into(),
+                tls: "require".into(),
+                ca_file: String::new(),
             },
         },
     );
@@ -153,7 +155,20 @@ fn test_saved_connections_save_check_open_remove() -> Result<(), Box<dyn std::er
     assert!(h.shell.app.pg_dialog_open);
     assert_eq!(h.shell.app.pg_host, "db.example.invalid");
     assert_eq!(h.shell.app.pg_user, "report");
+    assert_eq!(h.shell.app.pg_tls, "require");
     assert!(h.shell.app.pg_password.is_empty());
+    // The saved encryption setting shows, and picking another one reaches the connection.
+    assert!(last_text_rect(&h.settle(), "CA certificate file").is_none());
+    h.click("Always")?;
+    h.settle();
+    h.click("Always, and check the certificate")?;
+    assert!(last_text_rect(&h.settle(), "CA certificate file").is_some());
+    h.shell.app.pg_ca_file = "C:/my certs/ca.pem".into();
+    let conn = h.shell.app.pg_connection_string();
+    assert!(
+        conn.ends_with("sslmode='verify-full' sslrootcert='C:/my certs/ca.pem'"),
+        "{conn}"
+    );
     h.shell.app.pg_dialog_open = false;
 
     // Remove the missing entry: the list file follows, the other files stay.

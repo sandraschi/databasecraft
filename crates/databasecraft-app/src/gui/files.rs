@@ -156,6 +156,14 @@ impl DatabaseCraftGui {
                 tlf!("Connected to {label}. {count} tables", "label" => label, "count" => self.tables.len())
             }
         };
+        if let Some(encrypted) = info["tls"].as_bool() {
+            let state = if encrypted {
+                tl!("Encrypted (TLS).")
+            } else {
+                tl!("Not encrypted.")
+            };
+            self.status_message = format!("{}. {state}", self.status_message);
+        }
         Ok(())
     }
 
@@ -168,7 +176,51 @@ impl DatabaseCraftGui {
             &self.pg_database,
             &self.pg_user,
             &self.pg_password,
+            &self.pg_tls,
+            &self.pg_ca_file,
         )
+    }
+
+    /// Encryption rows of the connect dialog; the CA file only where it is used.
+    fn pg_tls_rows(&mut self, ui: &mut egui::Ui) {
+        let modes = [
+            ("", tl!("If the server offers it")),
+            ("require", tl!("Always")),
+            ("verify-full", tl!("Always, and check the certificate")),
+            ("disable", tl!("Never")),
+        ];
+        let current = modes
+            .iter()
+            .find(|(mode, _)| *mode == self.pg_tls)
+            .map_or(self.pg_tls.clone(), |(_, label)| label.to_string());
+        ui.label(tl!("Encryption (TLS)"));
+        egui::ComboBox::from_id_salt("pg_tls")
+            .width(260.0)
+            .selected_text(current)
+            .show_ui(ui, |ui| {
+                for (mode, label) in modes {
+                    ui.selectable_value(&mut self.pg_tls, mode.to_string(), label);
+                }
+            });
+        ui.end_row();
+        if self.pg_tls.starts_with("verify") {
+            ui.label(tl!("CA certificate file"));
+            ui.horizontal(|ui| {
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.pg_ca_file)
+                        .hint_text(tl!("optional: PEM file of a private CA")),
+                );
+                if ui.button(tl!("Browse...")).clicked() {
+                    let picked = rfd::FileDialog::new()
+                        .add_filter("PEM", &["pem", "crt", "cer"])
+                        .pick_file();
+                    if let Some(path) = picked {
+                        self.pg_ca_file = path.display().to_string();
+                    }
+                }
+            });
+            ui.end_row();
+        }
     }
 
     pub(crate) fn show_pg_connect_dialog(&mut self, ctx: &egui::Context) {
@@ -205,9 +257,10 @@ impl DatabaseCraftGui {
                             do_connect = true;
                         }
                         ui.end_row();
+                        self.pg_tls_rows(ui);
                     });
                 ui.label(tl!(
-                    "Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere."
+                    "Without encryption, others on the network can read the data: use that only on localhost or a trusted network. The password is not stored anywhere."
                 ));
                 if let Some(err) = &self.pg_error {
                     ui.colored_label(Color32::from_rgb(185, 28, 28), err);
@@ -225,6 +278,8 @@ impl DatabaseCraftGui {
                         port: self.pg_port.trim().to_string(),
                         database: self.pg_database.trim().to_string(),
                         user: self.pg_user.trim().to_string(),
+                        tls: self.pg_tls.clone(),
+                        ca_file: self.pg_ca_file.trim().to_string(),
                     });
                     self.pg_password.clear();
                     self.pg_error = None;
@@ -359,6 +414,8 @@ pub(crate) fn pg_conn_string(
     database: &str,
     user: &str,
     password: &str,
+    tls: &str,
+    ca_file: &str,
 ) -> String {
     let q = |v: &str| format!("'{}'", v.replace('\\', "\\\\").replace('\'', "\\'"));
     let mut s = format!(
@@ -370,6 +427,13 @@ pub(crate) fn pg_conn_string(
     );
     if !password.is_empty() {
         s.push_str(&format!(" password={}", q(password)));
+    }
+    if !tls.is_empty() {
+        s.push_str(&format!(" sslmode={}", q(tls)));
+    }
+    // Only a mode that checks the certificate has a use for the CA.
+    if tls.starts_with("verify") && !ca_file.trim().is_empty() {
+        s.push_str(&format!(" sslrootcert={}", q(ca_file.trim())));
     }
     s
 }

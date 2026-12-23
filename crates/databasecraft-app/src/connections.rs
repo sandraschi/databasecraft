@@ -18,6 +18,12 @@ pub enum Target {
         port: String,
         database: String,
         user: String,
+        /// libpq `sslmode`; empty means the default (encrypt if the server offers it).
+        #[serde(default)]
+        tls: String,
+        /// PEM file of a private CA, or empty.
+        #[serde(default)]
+        ca_file: String,
     },
 }
 
@@ -31,6 +37,7 @@ impl Target {
                 port,
                 database,
                 user,
+                ..
             } => format!("{user}@{host}:{port}/{database}"),
         }
     }
@@ -118,6 +125,15 @@ mod tests {
     }
 
     #[test]
+    fn server_entries_saved_before_tls_still_load() -> Result<(), serde_json::Error> {
+        let old =
+            r#"[{"name":"DW","kind":"server","host":"h","port":"5432","database":"d","user":"u"}]"#;
+        let list: Vec<SavedConnection> = serde_json::from_str(old)?;
+        assert!(matches!(&list[0].target, Target::Server { tls, .. } if tls.is_empty()));
+        Ok(())
+    }
+
+    #[test]
     fn save_and_load_roundtrip_without_password() -> Result<(), Box<dyn std::error::Error>> {
         let dir = std::env::temp_dir().join(format!("dbcraft-conns-{}", std::process::id()));
         let path = dir.join("connections.json");
@@ -130,6 +146,8 @@ mod tests {
                     port: "5432".into(),
                     database: "dw".into(),
                     user: "report".into(),
+                    tls: "verify-full".into(),
+                    ca_file: "C:/certs/ca.pem".into(),
                 },
             },
         ];

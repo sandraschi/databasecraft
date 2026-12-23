@@ -960,6 +960,11 @@ fn test_gui_connects_to_postgres_and_doltgres() -> Result<(), Box<dyn std::error
             app.current_db_label
         );
         assert!(
+            engine != "postgres" || app.status_message.ends_with("Not encrypted."),
+            "{}",
+            app.status_message
+        );
+        assert!(
             app.tables.iter().any(|t| t == "customers"),
             "{:?}",
             app.tables
