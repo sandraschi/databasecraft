@@ -423,7 +423,17 @@
 	Port	端口
 	User	用户
 	Password	密码
-	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	明文 TCP（无 TLS）：请在本机或受信任的网络中使用。密码不会保存在任何位置。
+	Without encryption, others on the network can read the data: use that only on localhost or a trusted network. The password is not stored anywhere.	未加密时，网络上的其他人可以读取数据：请仅在本机或受信任的网络中使用。密码不会保存在任何位置。
+	Encryption (TLS)	加密 (TLS)
+	If the server offers it	服务器支持时
+	Always	始终
+	Always, and check the certificate	始终，并检查证书
+	Never	从不
+	CA certificate file	CA 证书文件
+	optional: PEM file of a private CA	可选：私有 CA 的 PEM 文件
+	Browse...	浏览...
+	Encrypted (TLS).	已加密 (TLS)。
+	Not encrypted.	未加密。
 	Connect	连接
 	{path} already exists; VACUUM INTO will not overwrite a file	{path} 已存在；VACUUM INTO 不会覆盖文件
 	Saved a copy to {path}	已将副本保存到 {path}

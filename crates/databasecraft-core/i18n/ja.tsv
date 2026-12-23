@@ -423,7 +423,17 @@
 	Port	ポート
 	User	ユーザー
 	Password	パスワード
-	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	プレーン TCP (TLS なし): localhost または信頼できるネットワークで使用してください。パスワードはどこにも保存されません。
+	Without encryption, others on the network can read the data: use that only on localhost or a trusted network. The password is not stored anywhere.	暗号化しない場合、ネットワーク上の他の人がデータを読み取れます。localhost または信頼できるネットワークでのみ使用してください。パスワードはどこにも保存されません。
+	Encryption (TLS)	暗号化 (TLS)
+	If the server offers it	サーバーが対応している場合
+	Always	常に
+	Always, and check the certificate	常に (証明書も確認)
+	Never	しない
+	CA certificate file	CA 証明書ファイル
+	optional: PEM file of a private CA	任意: プライベート CA の PEM ファイル
+	Browse...	参照...
+	Encrypted (TLS).	暗号化されています (TLS)。
+	Not encrypted.	暗号化されていません。
 	Connect	接続
 	{path} already exists; VACUUM INTO will not overwrite a file	{path} は既に存在します。VACUUM INTO はファイルを上書きしません
 	Saved a copy to {path}	コピーを {path} に保存しました

@@ -423,7 +423,17 @@
 	Port	Port
 	User	Utilisateur
 	Password	Mot de passe
-	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	TCP simple (sans TLS) : à utiliser sur localhost ou un réseau de confiance. Le mot de passe n'est enregistré nulle part.
+	Without encryption, others on the network can read the data: use that only on localhost or a trusted network. The password is not stored anywhere.	Sans chiffrement, d'autres personnes sur le réseau peuvent lire les données : à réserver à localhost ou à un réseau de confiance. Le mot de passe n'est enregistré nulle part.
+	Encryption (TLS)	Chiffrement (TLS)
+	If the server offers it	Si le serveur le propose
+	Always	Toujours
+	Always, and check the certificate	Toujours, et vérifier le certificat
+	Never	Jamais
+	CA certificate file	Fichier de certificat CA
+	optional: PEM file of a private CA	facultatif : fichier PEM d'une CA privée
+	Browse...	Parcourir...
+	Encrypted (TLS).	Chiffré (TLS).
+	Not encrypted.	Non chiffré.
 	Connect	Se connecter
 	{path} already exists; VACUUM INTO will not overwrite a file	{path} existe déjà ; VACUUM INTO n'écrasera pas un fichier
 	Saved a copy to {path}	Copie enregistrée dans {path}

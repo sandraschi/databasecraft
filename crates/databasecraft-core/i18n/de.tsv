@@ -423,7 +423,17 @@
 	Port	Port
 	User	Benutzer
 	Password	Passwort
-	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	Reines TCP (kein TLS): nur auf localhost oder in einem vertrauenswürdigen Netzwerk verwenden. Das Passwort wird nirgends gespeichert.
+	Without encryption, others on the network can read the data: use that only on localhost or a trusted network. The password is not stored anywhere.	Ohne Verschlüsselung können andere im Netzwerk die Daten mitlesen: nur auf localhost oder in einem vertrauenswürdigen Netzwerk verwenden. Das Passwort wird nirgends gespeichert.
+	Encryption (TLS)	Verschlüsselung (TLS)
+	If the server offers it	Wenn der Server sie anbietet
+	Always	Immer
+	Always, and check the certificate	Immer, und Zertifikat prüfen
+	Never	Nie
+	CA certificate file	CA-Zertifikatsdatei
+	optional: PEM file of a private CA	optional: PEM-Datei einer privaten CA
+	Browse...	Durchsuchen...
+	Encrypted (TLS).	Verschlüsselt (TLS).
+	Not encrypted.	Nicht verschlüsselt.
 	Connect	Verbinden
 	{path} already exists; VACUUM INTO will not overwrite a file	{path} existiert bereits; VACUUM INTO überschreibt keine Datei
 	Saved a copy to {path}	Kopie in {path} gespeichert

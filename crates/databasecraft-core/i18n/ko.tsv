@@ -423,7 +423,17 @@
 	Port	포트
 	User	사용자
 	Password	비밀번호
-	Plain TCP (no TLS): use on localhost or a trusted network. The password is not stored anywhere.	일반 TCP (TLS 없음): localhost나 신뢰할 수 있는 네트워크에서 사용하세요. 비밀번호는 어디에도 저장되지 않습니다.
+	Without encryption, others on the network can read the data: use that only on localhost or a trusted network. The password is not stored anywhere.	암호화하지 않으면 네트워크의 다른 사람이 데이터를 읽을 수 있습니다. localhost나 신뢰할 수 있는 네트워크에서만 사용하세요. 비밀번호는 어디에도 저장되지 않습니다.
+	Encryption (TLS)	암호화 (TLS)
+	If the server offers it	서버가 지원하는 경우
+	Always	항상
+	Always, and check the certificate	항상, 인증서도 확인
+	Never	사용 안 함
+	CA certificate file	CA 인증서 파일
+	optional: PEM file of a private CA	선택 사항: 사설 CA의 PEM 파일
+	Browse...	찾아보기...
+	Encrypted (TLS).	암호화됨 (TLS).
+	Not encrypted.	암호화되지 않음.
 	Connect	연결
 	{path} already exists; VACUUM INTO will not overwrite a file	{path}이(가) 이미 있습니다. VACUUM INTO는 파일을 덮어쓰지 않습니다
 	Saved a copy to {path}	사본을 {path}에 저장했습니다
