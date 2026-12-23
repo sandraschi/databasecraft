@@ -4,6 +4,8 @@
 //! - Zero panics, zero unwraps (`clippy::deny(...)`)
 //! - Strict Command::dispatch bus
 //! - Complete separation from UI (egui) and CLI (clap) runtimes
+// The tool catalog in tools.rs is one large json! literal.
+#![recursion_limit = "256"]
 #![deny(clippy::unwrap_used)]
 #![deny(clippy::expect_used)]
 #![deny(clippy::panic)]
@@ -16,6 +18,7 @@ pub mod canvas;
 pub mod csv_export;
 pub mod error;
 pub mod export;
+pub mod history;
 pub mod i18n;
 pub mod llm;
 pub mod models;
@@ -49,6 +52,7 @@ pub const CMD_TRANSACTION: &str = "db.transaction";
 pub const CMD_TEXT_SEARCH: &str = "db.text_search";
 pub const CMD_TEXT_INDEX: &str = "db.text_index";
 pub const CMD_IMPORT_ACCESS: &str = "db.import_access";
+pub const CMD_HISTORY: &str = "db.history";
 pub const CMD_RECORD_UPDATE: &str = "db.record_update";
 pub const CMD_RECORD_DELETE: &str = "db.record_delete";
 pub const CMD_EXPORT_MERGE: &str = "db.export_merge";
@@ -132,6 +136,10 @@ pub enum Command {
         columns: Option<Vec<String>>,
         #[serde(default)]
         drop: bool,
+    },
+    /// Version history of a Doltgres server (read-only).
+    History {
+        query: history::HistoryQuery,
     },
     /// Import a Microsoft Access file into a new SQLite file (not the open database).
     ImportAccess {
@@ -490,6 +498,7 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
             columns,
             drop,
         } => table_search::index(store, &table, columns, drop),
+        Command::History { query } => history::run(store, query),
         Command::ImportAccess {
             path,
             target,
@@ -1129,6 +1138,12 @@ pub fn command_registry() -> Vec<CommandDescriptor> {
             label: "Index Table for Search".to_string(),
             description: "Build, rebuild or drop the FTS5 search index of an existing SQLite table (kept current by triggers)".to_string(),
             params: json!({ "table": "string", "columns": "array?", "drop": "boolean?" }),
+        },
+        CommandDescriptor {
+            id: CMD_HISTORY.to_string(),
+            label: "Version History".to_string(),
+            description: "Version history of a Doltgres server: branches, commits, differences, who last changed each cell, tables as they were (read-only)".to_string(),
+            params: json!({ "query": "object (op: branches | log | diff | row | as_of)" }),
         },
         CommandDescriptor {
             id: CMD_IMPORT_ACCESS.to_string(),

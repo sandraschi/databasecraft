@@ -8,6 +8,8 @@
 #![deny(clippy::unimplemented)]
 #![deny(clippy::todo)]
 
+mod history_cli;
+
 use clap::{Parser, Subcommand};
 use databasecraft_core::tools::{
     call_tool, parse_target, resource_read, resources_list, skill_read_tool, tools_list,
@@ -17,6 +19,7 @@ use databasecraft_core::{
     CONTROL_PORT,
 };
 use databasecraft_store::DatabaseStore;
+use history_cli::HistoryOp;
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 use std::path::Path;
@@ -113,6 +116,14 @@ enum Commands {
         #[arg(long)]
         drop: bool,
         #[arg(long)]
+        db: Option<String>,
+    },
+    /// Version history of a Doltgres server (read-only), as JSON
+    History {
+        #[command(subcommand)]
+        op: HistoryOp,
+        /// postgres:// URL of the Doltgres server
+        #[arg(long, global = true)]
         db: Option<String>,
     },
     /// Import a Microsoft Access file (.mdb / .accdb) into a new SQLite file; prints the report as JSON.
@@ -565,6 +576,21 @@ fn run() {
                 },
                 &store,
             ));
+            println!("{res}");
+            if res["success"] != true {
+                std::process::exit(1);
+            }
+        }
+        Commands::History { op, db } => {
+            let query = match op.into_query() {
+                Ok(q) => q,
+                Err(e) => {
+                    eprintln!("[databasecraft] {e}");
+                    std::process::exit(2);
+                }
+            };
+            let store = open_store(db.as_deref());
+            let res = rt.block_on(dispatch(Command::History { query }, &store));
             println!("{res}");
             if res["success"] != true {
                 std::process::exit(1);

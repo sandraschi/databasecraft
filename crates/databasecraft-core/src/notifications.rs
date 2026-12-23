@@ -12,7 +12,8 @@
 #![deny(clippy::todo)]
 
 use crate::error::{validate_identifier, DatabaseCraftError};
-use databasecraft_store::DatabaseStore;
+use crate::history;
+use databasecraft_store::{DatabaseStore, SqlDialect};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{HashMap, VecDeque};
@@ -359,7 +360,54 @@ impl NotificationBus {
             }
         }
 
-        // 2. Integrity and Foreign-Key Orphan Evaluation
+        // 2. On Dolt servers the commits say who changed a quiescent table, also from
+        // other programs. Each commit is reported once.
+        let known: Vec<String> = self.list(None, false).into_iter().map(|n| n.id).collect();
+        for rule in &config.quiescent_tables {
+            for c in history::commits_of_last_day(store, &rule.table)? {
+                let text = |k: &str| c[k].as_str().unwrap_or("?");
+                let id = format!("commit-{}-{}", rule.table, text("hash"));
+                if known.contains(&id) {
+                    continue;
+                }
+                new_alerts.push(CraftNotification {
+                    id,
+                    timestamp: ts.clone(),
+                    app: "databasecraft".to_string(),
+                    severity: NotificationSeverity::Warning,
+                    category: NotificationCategory::QuiescenceAnomaly,
+                    title: format!(
+                        "Quiescent Table '{}' Changed by {}",
+                        rule.table,
+                        text("author")
+                    ),
+                    message: format!(
+                        "Commit {} of {} by {} <{}>: {}",
+                        text("hash"),
+                        text("date"),
+                        text("author"),
+                        text("email"),
+                        text("message")
+                    ),
+                    source_entity: Some(format!("table:{}", rule.table)),
+                    metrics: json!({ "table": rule.table, "commit": c }),
+                    acknowledged: false,
+                    suggested_action: Some(
+                        "Open the commit in the History view and check its changes.".to_string(),
+                    ),
+                });
+            }
+        }
+
+        // Servers check their own storage; the rest is for SQLite files.
+        if store.dialect() != SqlDialect::Sqlite {
+            for alert in &new_alerts {
+                self.emit(alert.clone());
+            }
+            return Ok(new_alerts);
+        }
+
+        // 3. Integrity and Foreign-Key Orphan Evaluation
         let diag = store
             .diagnose()
             .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;

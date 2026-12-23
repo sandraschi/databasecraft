@@ -133,6 +133,24 @@ pub fn tools_list() -> Value {
             }
         },
         {
+            "name": "db_history",
+            "description": "Read the version history of a Doltgres (Dolt) server; other databases keep none. op=branches: branches, the current one, uncommitted tables. op=log: commits, newest first (optionally only those that changed `table`). op=diff: from/to are commits, branches or tags (HEAD~1 works, default HEAD to WORKING = uncommitted changes); without `table` the changed tables with row counts, with it the changed rows cell by cell. op=row: every change of the row with primary key `key`, and the commit that last set each cell. op=as_of: the table as it was `at` a commit, branch or date (YYYY-MM-DD means the end of that day). Never changes anything.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "op": { "type": "string", "enum": ["branches", "log", "diff", "row", "as_of"] },
+                    "table": { "type": "string", "description": "Table name (required for row and as_of)" },
+                    "at": { "type": "string", "description": "Commit, branch or tag; for as_of also a date" },
+                    "from": { "type": "string", "description": "diff: older side (default HEAD)" },
+                    "to": { "type": "string", "description": "diff: newer side (default WORKING)" },
+                    "key": { "type": "object", "description": "row: primary key, e.g. {\"id\": 4}" },
+                    "limit": { "type": "integer", "description": "Default 100, max 1000" },
+                    "offset": { "type": "integer", "description": "diff with table, as_of: skip rows, for paging" }
+                },
+                "required": ["op"]
+            }
+        },
+        {
             "name": "db_import_access",
             "description": "Import a Microsoft Access database (.mdb or .accdb, Access 97 to 2019) into a NEW SQLite file. The Access file is only read; the target must not exist yet; the open database is not changed. Tables, keys, indexes and enforced relationships are recreated. The report lists row counts, linked tables, saved queries, VBA modules, forms, and every issue: level error, changed or skipped. Afterwards open the target to query it.",
             "inputSchema": {
@@ -565,6 +583,10 @@ pub fn call_tool(rt: &Runtime, store: &DatabaseStore, name: &str, args: &Value) 
                 store,
             ))
         }
+        "db_history" => match serde_json::from_value(args.clone()) {
+            Ok(query) => rt.block_on(dispatch(Command::History { query }, store)),
+            Err(e) => json!({ "success": false, "error": format!("invalid arguments: {e}") }),
+        },
         "db_import_access" => rt.block_on(dispatch(
             Command::ImportAccess {
                 path: args["path"].as_str().unwrap_or("").to_string(),
