@@ -635,3 +635,27 @@
 	(scanned)	(recorrida)
 	Index for faster search	Indexar para buscar más rápido
 @plural	{n} hit|{n} hits	{n} resultado|{n} resultados
+	Import Access Database...	Importar base de datos de Access...
+	Import Access Database	Importar base de datos de Access
+	Access Import Report...	Informe de importación de Access...
+	Access Import Report	Informe de importación de Access
+	Copies the tables, keys and relationships of an .mdb or .accdb file into a new database. The Access file is not changed.	Copia las tablas, claves y relaciones de un archivo .mdb o .accdb en una base de datos nueva. El archivo de Access no se modifica.
+	Access file	Archivo de Access
+	New database file	Nuevo archivo de base de datos
+	only if the Access file has one	solo si el archivo de Access tiene una
+	Importing...	Importando...
+	the import stopped unexpectedly	la importación se detuvo inesperadamente
+	This database was not imported from Access.	Esta base de datos no se importó desde Access.
+	Imported: {tables}, {rows}, {relationships}	Importado: {tables}, {rows}, {relationships}
+	Everything in the tables was carried over exactly.	Todo el contenido de las tablas se copió con exactitud.
+	Problems	Problemas
+	Not imported	No importado
+	Imported in a changed form	Importado con cambios
+	Stays in Access	Se queda en Access
+	Forms	Formularios
+	Reports	Informes
+	Macros	Macros
+	Saved queries and VBA code	Consultas guardadas y código VBA
+	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	Se guardan como texto para leer y copiar. No se ejecutan aquí: el SQL de Access y VBA son distintos de SQLite.
+@plural	{n} row|{n} rows	{n} fila|{n} filas
+@plural	{n} relationship|{n} relationships	{n} relación|{n} relaciones

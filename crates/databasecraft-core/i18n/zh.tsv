@@ -635,3 +635,27 @@
 	(scanned)	（逐行扫描）
 	Index for faster search	建立索引以加快搜索
 @plural	{n} hit|{n} hits	{n} 条
+	Import Access Database...	导入 Access 数据库...
+	Import Access Database	导入 Access 数据库
+	Access Import Report...	Access 导入报告...
+	Access Import Report	Access 导入报告
+	Copies the tables, keys and relationships of an .mdb or .accdb file into a new database. The Access file is not changed.	将 .mdb 或 .accdb 文件的表、键和关系复制到新数据库。Access 文件不会被更改。
+	Access file	Access 文件
+	New database file	新数据库文件
+	only if the Access file has one	仅当 Access 文件设有密码时
+	Importing...	正在导入...
+	the import stopped unexpectedly	导入意外停止
+	This database was not imported from Access.	此数据库不是从 Access 导入的。
+	Imported: {tables}, {rows}, {relationships}	已导入：{tables}、{rows}、{relationships}
+	Everything in the tables was carried over exactly.	表中的所有内容均已准确导入。
+	Problems	问题
+	Not imported	未导入
+	Imported in a changed form	以更改后的形式导入
+	Stays in Access	保留在 Access 中
+	Forms	窗体
+	Reports	报表
+	Macros	宏
+	Saved queries and VBA code	已保存的查询和 VBA 代码
+	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	以文本形式保留，供阅读和复制。无法在此运行：Access SQL 和 VBA 与 SQLite 不同。
+@plural	{n} row|{n} rows	{n} 行
+@plural	{n} relationship|{n} relationships	{n} 个关系

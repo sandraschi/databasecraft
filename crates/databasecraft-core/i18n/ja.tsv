@@ -635,3 +635,27 @@
 	(scanned)	(全件走査)
 	Index for faster search	高速検索用にインデックス化
 @plural	{n} hit|{n} hits	{n} 件
+	Import Access Database...	Access データベースをインポート...
+	Import Access Database	Access データベースをインポート
+	Access Import Report...	Access インポートレポート...
+	Access Import Report	Access インポートレポート
+	Copies the tables, keys and relationships of an .mdb or .accdb file into a new database. The Access file is not changed.	.mdb または .accdb ファイルのテーブル、キー、リレーションシップを新しいデータベースにコピーします。Access ファイルは変更されません。
+	Access file	Access ファイル
+	New database file	新しいデータベースファイル
+	only if the Access file has one	Access ファイルに設定されている場合のみ
+	Importing...	インポート中...
+	the import stopped unexpectedly	インポートが予期せず停止しました
+	This database was not imported from Access.	このデータベースは Access からインポートされたものではありません。
+	Imported: {tables}, {rows}, {relationships}	インポート済み: {tables}、{rows}、{relationships}
+	Everything in the tables was carried over exactly.	テーブルの内容はすべて正確に引き継がれました。
+	Problems	問題
+	Not imported	インポートされなかったもの
+	Imported in a changed form	形を変えてインポートされたもの
+	Stays in Access	Access に残るもの
+	Forms	フォーム
+	Reports	レポート
+	Macros	マクロ
+	Saved queries and VBA code	保存済みクエリと VBA コード
+	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	閲覧とコピー用にテキストとして保存されています。Access SQL と VBA は SQLite と異なるため、ここでは実行できません。
+@plural	{n} row|{n} rows	{n} 行
+@plural	{n} relationship|{n} relationships	{n} 件のリレーションシップ

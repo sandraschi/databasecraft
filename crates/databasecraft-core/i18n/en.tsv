@@ -635,3 +635,27 @@
 	(scanned)	(scanned)
 	Index for faster search	Index for faster search
 @plural	{n} hit|{n} hits	{n} hit|{n} hits
+	Import Access Database...	Import Access Database...
+	Import Access Database	Import Access Database
+	Access Import Report...	Access Import Report...
+	Access Import Report	Access Import Report
+	Copies the tables, keys and relationships of an .mdb or .accdb file into a new database. The Access file is not changed.	Copies the tables, keys and relationships of an .mdb or .accdb file into a new database. The Access file is not changed.
+	Access file	Access file
+	New database file	New database file
+	only if the Access file has one	only if the Access file has one
+	Importing...	Importing...
+	the import stopped unexpectedly	the import stopped unexpectedly
+	This database was not imported from Access.	This database was not imported from Access.
+	Imported: {tables}, {rows}, {relationships}	Imported: {tables}, {rows}, {relationships}
+	Everything in the tables was carried over exactly.	Everything in the tables was carried over exactly.
+	Problems	Problems
+	Not imported	Not imported
+	Imported in a changed form	Imported in a changed form
+	Stays in Access	Stays in Access
+	Forms	Forms
+	Reports	Reports
+	Macros	Macros
+	Saved queries and VBA code	Saved queries and VBA code
+	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.
+@plural	{n} row|{n} rows	{n} row|{n} rows
+@plural	{n} relationship|{n} relationships	{n} relationship|{n} relationships

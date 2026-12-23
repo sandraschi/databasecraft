@@ -635,3 +635,27 @@
 	(scanned)	(전체 검색)
 	Index for faster search	빠른 검색용 색인 만들기
 @plural	{n} hit|{n} hits	{n}건
+	Import Access Database...	Access 데이터베이스 가져오기...
+	Import Access Database	Access 데이터베이스 가져오기
+	Access Import Report...	Access 가져오기 보고서...
+	Access Import Report	Access 가져오기 보고서
+	Copies the tables, keys and relationships of an .mdb or .accdb file into a new database. The Access file is not changed.	.mdb 또는 .accdb 파일의 테이블, 키, 관계를 새 데이터베이스로 복사합니다. Access 파일은 변경되지 않습니다.
+	Access file	Access 파일
+	New database file	새 데이터베이스 파일
+	only if the Access file has one	Access 파일에 비밀번호가 있는 경우에만
+	Importing...	가져오는 중...
+	the import stopped unexpectedly	가져오기가 예기치 않게 중단되었습니다
+	This database was not imported from Access.	이 데이터베이스는 Access에서 가져온 것이 아닙니다.
+	Imported: {tables}, {rows}, {relationships}	가져옴: {tables}, {rows}, {relationships}
+	Everything in the tables was carried over exactly.	테이블의 모든 내용을 정확히 가져왔습니다.
+	Problems	문제
+	Not imported	가져오지 않음
+	Imported in a changed form	변경된 형태로 가져옴
+	Stays in Access	Access에 남음
+	Forms	폼
+	Reports	보고서
+	Macros	매크로
+	Saved queries and VBA code	저장된 쿼리와 VBA 코드
+	Kept as text to read and copy. They do not run here: Access SQL and VBA differ from SQLite.	읽고 복사할 수 있도록 텍스트로 보관됩니다. Access SQL과 VBA는 SQLite와 달라 여기서는 실행되지 않습니다.
+@plural	{n} row|{n} rows	행 {n}개
+@plural	{n} relationship|{n} relationships	관계 {n}개
