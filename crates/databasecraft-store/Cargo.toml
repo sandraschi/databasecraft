@@ -13,6 +13,9 @@ rusqlite = { workspace = true }
 # Native only: needs sockets and threads, which do not exist in the browser (wasm32).
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 postgres = "0.19"
+# TLS for server connections: Windows SChannel, macOS Security, OpenSSL on Linux.
+native-tls = "0.2"
+postgres-native-tls = "0.5"
 
 # Browser only: snapshot()/open_from_snapshot() use SQLite serialize so the page can keep the
 # in-memory database across reloads (the VFS crates for sqlite-wasm-rs 0.6+ only offer OPFS in

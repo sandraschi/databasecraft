@@ -14,6 +14,8 @@ pub mod pg;
 #[cfg(target_arch = "wasm32")]
 #[path = "pg_wasm.rs"]
 pub mod pg;
+#[cfg(not(target_arch = "wasm32"))]
+mod pg_conn;
 pub mod vector;
 
 pub use vector::{
@@ -159,8 +161,9 @@ pub struct DatabaseStore {
 }
 
 impl DatabaseStore {
-    /// Connect to a PostgreSQL-compatible server (Postgres, Doltgres) over plain TCP.
+    /// Connect to a PostgreSQL-compatible server (Postgres, Doltgres).
     /// Accepts `postgres://user:pass@host:port/db` or `host=.. user=.. dbname=..`.
+    /// `sslmode` (default `prefer`) and `sslrootcert` work as in libpq, including `verify-full`.
     pub fn connect_postgres(conn_str: &str) -> Result<Self, StoreError> {
         Ok(Self {
             backend: Backend::Postgres(pg::PgBackend::connect(conn_str)?),
@@ -186,12 +189,13 @@ impl DatabaseStore {
                 }))
             }
             Backend::Postgres(p) => {
-                let (version, dolt) = p.engine_info()?;
+                let (version, dolt, tls) = p.engine_info()?;
                 Ok(serde_json::json!({
                     "engine": if dolt.is_some() { "doltgres" } else { "postgres" },
                     "server_version": version,
                     "dolt_version": dolt,
                     "connection": p.label,
+                    "tls": tls,
                 }))
             }
         }
@@ -1244,7 +1248,7 @@ impl DatabaseStore {
     pub fn vacuum(&self) -> Result<(), StoreError> {
         if let Some(p) = self.postgres() {
             // Doltgres has no VACUUM; its space reclamation is Dolt garbage collection.
-            let (_, dolt) = p.engine_info()?;
+            let (_, dolt, _) = p.engine_info()?;
             if dolt.is_some() {
                 p.query("SELECT dolt_gc()")?;
             } else {

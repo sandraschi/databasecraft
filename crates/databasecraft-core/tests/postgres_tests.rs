@@ -4,6 +4,8 @@
 //! are `#[ignore]`d; run them with
 //!   DATABASECRAFT_TEST_PG_URL=postgres://user:pass@127.0.0.1:PORT/db \
 //!   DATABASECRAFT_TEST_DOLTGRES_URL=postgres://user:pass@127.0.0.1:PORT/db \
+//!   DATABASECRAFT_TEST_PG_TLS_URL=postgres://user:pass@localhost:PORT/db \
+//!   DATABASECRAFT_TEST_PG_CA=/path/to/ca.crt \
 //!   cargo test -p databasecraft-core --test postgres_tests -- --ignored --test-threads=1
 //! A missing URL makes the test fail loudly rather than pass silently.
 
@@ -286,4 +288,119 @@ async fn postgres_transaction_and_batch_insert() -> TestResult {
     assert_eq!(q["rows"], json!([["Ada", 70], ["Bob", 80]]), "{q}");
     store.execute("DROP TABLE dbc_tx_accounts;")?;
     Ok(())
+}
+
+/// Table search and bound-parameter queries on a real server (scan path, ILIKE).
+#[tokio::test]
+#[ignore]
+async fn postgres_text_search_and_query_params() -> TestResult {
+    let store = DatabaseStore::connect_postgres(&url("DATABASECRAFT_TEST_PG_URL")?)?;
+    store.execute(
+        "DROP TABLE IF EXISTS \"dbc Search Notes\";
+         CREATE TABLE \"dbc Search Notes\" (id SERIAL PRIMARY KEY, title TEXT, body VARCHAR(200), qty INTEGER, day DATE);
+         INSERT INTO \"dbc Search Notes\" (title, body, qty, day) VALUES
+           ('Invoice Graz', 'paid 100% in full', 5, '2026-01-02'),
+           ('Invoice Wien', 'open since march', 7, NULL),
+           ('Memo', 'nothing here', 9, NULL);",
+    )?;
+    let table = "dbc Search Notes".to_string();
+    let search = |q: &str, limit: usize, offset: usize| Command::TextSearch {
+        query: q.into(),
+        table: Some(table.clone()),
+        limit: Some(limit),
+        offset: Some(offset),
+    };
+    let both = dispatch(search("invoice GRAZ", 10, 0), &store).await;
+    assert_eq!(both["total_hits"], 1, "{both}");
+    let group = &both["results"][0];
+    assert_eq!(group["method"], "scan", "{both}");
+    assert_eq!(group["hits"][0]["row"]["qty"], json!(5), "{both}");
+    assert_eq!(
+        group["hits"][0]["row"]["day"],
+        json!("2026-01-02"),
+        "{both}"
+    );
+    // '%' is a literal, not a wildcard; a quote cannot break out.
+    let first = dispatch(search("inv*", 1, 0), &store).await;
+    assert_eq!(first["results"][0]["has_more"], true, "{first}");
+    let hostile = dispatch(
+        search("x'; DROP TABLE \"dbc Search Notes\"; --", 10, 0),
+        &store,
+    )
+    .await;
+    assert_eq!(hostile["success"], true, "{hostile}");
+    let index = dispatch(
+        Command::TextIndex {
+            table: table.clone(),
+            columns: None,
+            drop: false,
+        },
+        &store,
+    )
+    .await;
+    assert_eq!(index["success"], false, "index is SQLite only: {index}");
+
+    let q = store.query_params(
+        "SELECT title, qty FROM \"dbc Search Notes\" WHERE qty > ?1 AND title ILIKE ?2 ORDER BY id",
+        &[json!(5), json!("%wien%")],
+    )?;
+    assert_eq!(q.columns, vec!["title", "qty"]);
+    assert_eq!(q.rows, vec![vec![json!("Invoice Wien"), json!(7)]]);
+    store.execute("DROP TABLE \"dbc Search Notes\";")?;
+    Ok(())
+}
+
+/// Every sslmode against a TLS server (certificate for `localhost`, signed by a private CA)
+/// and a server without TLS. Needs:
+///   DATABASECRAFT_TEST_PG_URL      server without TLS
+///   DATABASECRAFT_TEST_PG_TLS_URL  server with TLS, host `localhost`, no query string
+///   DATABASECRAFT_TEST_PG_CA       PEM file of the CA that signed its certificate
+#[test]
+#[ignore]
+fn postgres_tls_modes() -> TestResult {
+    let plain = url("DATABASECRAFT_TEST_PG_URL")?;
+    let tls = url("DATABASECRAFT_TEST_PG_TLS_URL")?;
+    let ca = url("DATABASECRAFT_TEST_PG_CA")?;
+    let encrypted = |conn: &str| -> Result<serde_json::Value, Box<dyn std::error::Error>> {
+        Ok(DatabaseStore::connect_postgres(conn)?.engine_info()?["tls"].clone())
+    };
+    assert_eq!(
+        encrypted(&tls)?,
+        json!(true),
+        "default encrypts when offered"
+    );
+    assert_eq!(encrypted(&plain)?, json!(false), "default falls back");
+    assert_eq!(encrypted(&format!("{tls}?sslmode=disable"))?, json!(false));
+    assert_eq!(encrypted(&format!("{tls}?sslmode=require"))?, json!(true));
+    assert!(
+        encrypted(&format!("{plain}?sslmode=require")).is_err(),
+        "require must never fall back to plain TCP"
+    );
+    // The private CA is not in the system store.
+    assert!(encrypted(&format!("{tls}?sslmode=verify-full")).is_err());
+    let with_ca = |mode: &str, base: &str| format!("{base}?sslmode={mode}&sslrootcert={ca}");
+    assert_eq!(encrypted(&with_ca("verify-full", &tls))?, json!(true));
+    // Right CA, wrong host name: verify-full refuses, verify-ca accepts.
+    let by_ip = tls.replace("@localhost:", "@127.0.0.1:");
+    assert_ne!(by_ip, tls, "the TLS URL must use the host name localhost");
+    assert!(encrypted(&with_ca("verify-full", &by_ip)).is_err());
+    assert_eq!(encrypted(&with_ca("verify-ca", &by_ip))?, json!(true));
+    Ok(())
+}
+
+#[test]
+fn bad_tls_settings_are_refused_before_connecting() {
+    for (conn, needle) in [
+        ("postgres://u:p@127.0.0.1:9/x?sslmode=maybe", "sslmode"),
+        (
+            "host=127.0.0.1 port=9 sslmode=verify-full sslrootcert='/no/such ca.pem'",
+            "/no/such ca.pem",
+        ),
+    ] {
+        let err = DatabaseStore::connect_postgres(conn)
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_default();
+        assert!(err.contains(needle), "{conn}: {err}");
+    }
 }

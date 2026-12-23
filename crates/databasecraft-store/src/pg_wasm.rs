@@ -78,7 +78,7 @@ impl PgBackend {
         match self.never {}
     }
 
-    pub fn engine_info(&self) -> Result<(String, Option<String>), StoreError> {
+    pub fn engine_info(&self) -> Result<(String, Option<String>, Option<bool>), StoreError> {
         match self.never {}
     }
 }

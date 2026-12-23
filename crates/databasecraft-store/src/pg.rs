@@ -12,9 +12,10 @@
 #![deny(clippy::expect_used)]
 #![deny(clippy::panic)]
 
+pub use crate::pg_conn::redact;
 use crate::{ColumnInfo, ForeignKeyInfo, QueryResult, StoreError, TableSchema};
 use postgres::types::{ToSql, Type};
-use postgres::{Client, NoTls, SimpleQueryMessage};
+use postgres::{Client, SimpleQueryMessage};
 use std::sync::{mpsc, Mutex};
 
 type Job = Box<dyn FnOnce(&mut Client) + Send>;
@@ -23,32 +24,19 @@ pub struct PgBackend {
     tx: Mutex<mpsc::Sender<Job>>,
     /// Connection description without the password, for display.
     pub label: String,
+    /// TLS was required, so an open connection is an encrypted one.
+    always_encrypted: bool,
 }
 
 pub(crate) fn pg_err(e: postgres::Error) -> StoreError {
     match e.as_db_error() {
         Some(db) => StoreError::Postgres(format!("{} ({})", db.message(), db.code().code())),
-        None => StoreError::Postgres(e.to_string()),
-    }
-}
-
-/// Remove the password from a `postgres://` URL or a `key=value` connection string.
-pub fn redact(conn: &str) -> String {
-    if let Some(scheme_end) = conn.find("://") {
-        let rest = &conn[scheme_end + 3..];
-        let authority_end = rest.find('/').unwrap_or(rest.len());
-        let authority = &rest[..authority_end];
-        if let Some(at) = authority.rfind('@') {
-            let userinfo = &authority[..at];
-            let user = userinfo.split(':').next().unwrap_or("");
-            return format!("{}{}@{}", &conn[..scheme_end + 3], user, &rest[at + 1..]);
+        None => {
+            // The reason (untrusted certificate, no TLS on the server...) is in the source.
+            let cause = std::error::Error::source(&e).map(|s| format!(": {s}"));
+            StoreError::Postgres(format!("{e}{}", cause.unwrap_or_default()))
         }
-        return conn.to_string();
     }
-    conn.split_whitespace()
-        .filter(|kv| !kv.to_ascii_lowercase().starts_with("password="))
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 /// Rewrite `?N` / `$N` placeholders outside string literals and quoted identifiers.
@@ -173,15 +161,19 @@ pub(crate) fn looks_read_only(sql: &str) -> bool {
 }
 
 impl PgBackend {
-    /// Connect (plain TCP, no TLS) on a dedicated worker thread.
+    /// Connect on a dedicated worker thread, with TLS as `sslmode` asks (see `pg_conn`).
     pub fn connect(conn_str: &str) -> Result<Self, StoreError> {
+        let crate::pg_conn::PgConnect {
+            config,
+            connector,
+            always_encrypted,
+        } = crate::pg_conn::prepare(conn_str)?;
         let (tx, rx) = mpsc::channel::<Job>();
         let (ready_tx, ready_rx) = mpsc::channel::<Result<(), String>>();
-        let owned = conn_str.to_string();
         std::thread::Builder::new()
             .name("databasecraft-pg".to_string())
             .spawn(move || {
-                let mut client = match Client::connect(&owned, NoTls) {
+                let mut client = match config.connect(connector) {
                     Ok(c) => {
                         let _ = ready_tx.send(Ok(()));
                         c
@@ -207,6 +199,7 @@ impl PgBackend {
         Ok(Self {
             tx: Mutex::new(tx),
             label: redact(conn_str),
+            always_encrypted,
         })
     }
 
@@ -562,9 +555,11 @@ impl PgBackend {
             .collect())
     }
 
-    /// Server version and, for Dolt-family servers, the Dolt version.
-    pub fn engine_info(&self) -> Result<(String, Option<String>), StoreError> {
-        self.run(|c| {
+    /// Server version, the Dolt version for Dolt-family servers, and whether the
+    /// connection is encrypted (`None`: the server does not say).
+    pub fn engine_info(&self) -> Result<(String, Option<String>, Option<bool>), StoreError> {
+        let always_encrypted = self.always_encrypted;
+        self.run(move |c| {
             let version: String = c
                 .query_one("SELECT version()", &[])
                 .map_err(pg_err)?
@@ -574,7 +569,17 @@ impl PgBackend {
                 .query_one("SELECT dolt_version()::text", &[])
                 .ok()
                 .and_then(|r| r.try_get::<_, String>(0).ok());
-            Ok((version, dolt))
+            let tls = if always_encrypted {
+                Some(true)
+            } else {
+                c.query_one(
+                    "SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()",
+                    &[],
+                )
+                .ok()
+                .and_then(|r| r.try_get::<_, bool>(0).ok())
+            };
+            Ok((version, dolt, tls))
         })
     }
 }
@@ -589,18 +594,6 @@ mod tests {
         assert_eq!(
             map_placeholders(sql, '?', |n| format!("${n}")),
             "UPDATE \"a?1\" SET x = $1, note = 'what?2' WHERE id = $2"
-        );
-    }
-
-    #[test]
-    fn redact_hides_passwords() {
-        assert_eq!(
-            redact("postgres://admin:secret@localhost:5432/shop"),
-            "postgres://admin@localhost:5432/shop"
-        );
-        assert_eq!(
-            redact("host=db user=admin password=secret dbname=shop"),
-            "host=db user=admin dbname=shop"
         );
     }
 
