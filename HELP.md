@@ -58,6 +58,21 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
   by one.
 - **Check builds without a GPU**: `cargo run -p databasecraft-app -- --smoke`.
 
+## Importing a Microsoft Access Database
+
+File > **Import Access Database...** copies an `.mdb` or `.accdb` file into a new database file and opens it. The Access file is only read. If it has a password, type it in the dialog; it is used once and not stored.
+
+Afterwards a report shows what did not carry over exactly. It is saved inside the new file: File > **Access Import Report...** opens it again.
+
+- **Imported:** tables, primary keys, unique and other indexes, relationships that Access enforces (with their cascade rules), simple default values.
+- **Imported in a changed form:** calculated columns (the values, not the formula), multi-value fields (a JSON list), attachments (the files go to a table named `<Table>_<Column>`), Currency or Decimal columns with a value too long for a SQLite number (kept as text, so sorting and sums on them need a CAST).
+- **Not imported:** linked tables (the report says which file or server they point to; import that file as well), validation rules, relationships Access does not enforce, forms, reports and macros.
+- **To read and copy only:** saved queries and VBA code. They do not run here.
+
+Old `.mdb` files with a database password open without asking: that format does not encrypt the data.
+
+CLI: `databasecraft-cli import-access old.accdb --to new.dbcraft` prints the report as JSON. A password is read from the environment variable `DATABASECRAFT_ACCESS_PASSWORD`.
+
 ## 5. Common Pitfalls & Safety
 
 - **Zero-Unwrap Policy**: Workspace compiles under `#![deny(clippy::unwrap_used)]`; every failure returns a typed `DatabaseCraftError`.
@@ -67,7 +82,7 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
 ## 6. Planned Extensions
 
 - **Dolt History workspace**: commit log, diffs, per-cell blame and as-of views on Doltgres targets (detection already ships; the workspace does not).
-- **DuckDB analytics** over Parquet/CSV, **MySQL/Dolt** on demand, and **Access (`.mdb`/`.accdb`) import** (read-only source, import report per table).
+- **DuckDB analytics** over Parquet/CSV and **MySQL/Dolt** on demand.
 - **Real semantic embeddings** via a local Ollama model next to the lexical hashed vectors.
 - An **OS keychain** option for server passwords.
 - **Chat tool calling** with confirm cards for writes (the chat dock answers questions today and never changes data).

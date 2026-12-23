@@ -94,7 +94,7 @@ Last reviewed: 2026-12-23. Detail for every row lives in [`docs/gaps.md`](docs/g
 | TLS for server connections | Implemented | Connect dialog "Encryption (TLS)", or `sslmode` (`disable`, `prefer`, `require`, `verify-ca`, `verify-full`) and `sslrootcert` in the connection string, as in libpq; default `prefer`: encrypts if the server offers it, without checking the certificate; Status reports `tls`; tested on PostgreSQL 16, not yet on Doltgres |
 | DuckDB file analytics | Planned | Tier 5.4 |
 | MySQL / Dolt connector | Planned | On demand only, Tier 5.5 |
-| Access (`.mdb` / `.accdb`) import | Planned | Tier 5.2b, read-only source |
+| Access (`.mdb` / `.accdb`) import | Implemented | File > Import Access Database, MCP `db_import_access`, CLI `import-access`: tables, keys, indexes, enforced relationships, attachments and multi-value fields into a new SQLite file; the Access file is only read. Saved queries and VBA source are kept as text to read, not run; forms, reports and macros are listed, not converted. A report names everything changed or skipped. Checked against Access itself for Access 2000 and 2007+ files, not yet for Access 97; no Postgres target |
 | Real semantic embeddings | Planned | Ollama option next to hashed vectors |
 | Chat tool calling | Planned | dock answers questions today, writes stay in the NLQ console with confirmation |
 
@@ -177,7 +177,7 @@ cargo run -p databasecraft-app -- --control 14113
 - 10-item Help menu with a tabbed Help Center (Get Started, Usage, Tips, Pitfalls, Planned Extensions, Bundled Skills, Docs) and one embedded skill served over MCP `skill://` URIs.
 - Natural-language to SQL through a local Ollama model (`DATABASECRAFT_OLLAMA_URL`, `DATABASECRAFT_NLQ_MODEL`, `DATABASECRAFT_NLQ_ENGINE=auto|llm|keyword`), keyword fallback clearly labelled.
 - All write paths use bound parameters; database salvage copies BLOBs losslessly.
-- 120 automated tests passing (2026-12-23, `cargo test --workspace`), plus live tests run on demand: Ollama (`cargo test -p databasecraft-core --test nlq_llm_tests -- --ignored live_ollama`) and Postgres/Doltgres servers (`DATABASECRAFT_TEST_PG_URL` / `DATABASECRAFT_TEST_DOLTGRES_URL`, see `crates/databasecraft-core/tests/postgres_tests.rs`).
+- 132 automated tests passing (2026-12-23, `cargo test --workspace`), plus live tests run on demand: Ollama (`cargo test -p databasecraft-core --test nlq_llm_tests -- --ignored live_ollama`) and Postgres/Doltgres servers (`DATABASECRAFT_TEST_PG_URL` / `DATABASECRAFT_TEST_DOLTGRES_URL`, see `crates/databasecraft-core/tests/postgres_tests.rs`).
 
 - PostgreSQL and Doltgres (Dolt's Postgres-compatible server): File > Connect to PostgreSQL / Doltgres, or `--db postgres://user:pass@host:port/db` on the CLI/MCP binary. Browse, query, edit cells and records, Relational Canvas (nested relations via `json_agg`), NLQ in PostgreSQL dialect. Dolt is detected (`dolt_version()`); Vacuum runs `dolt_gc()` there. Tested against Postgres 17 and Doltgres containers. Plain TCP only (no TLS yet); the password is never stored.
 

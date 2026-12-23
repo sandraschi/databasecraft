@@ -88,19 +88,22 @@ Background: `mcp-central-docs/research/2026-12-08-dolt-doltlite-evaluation.md` (
 - [x] Doltgres works through this connector (Postgres wire protocol); smoke test against `dolthub/doltgresql` container. (Full end-to-end test passes on `dbcraft-test-doltgres`, port 11266; Doltgres lacks `lastval()` and `VACUUM`, handled via `RETURNING` and `dolt_gc()`.)
 - [x] TLS connections and saved connections without passwords. (2026-12-23: `postgres-native-tls`, libpq `sslmode` incl. `verify-full` and `sslrootcert` in `pg_conn.rs`; live test `postgres_tls_modes`. OS keychain still open.)
 
-### 5.2b Access import: get your data out of `.mdb` / `.accdb` (2-3 days, planned 2026-12-09)
+### 5.2b Access import: get your data out of `.mdb` / `.accdb` (planned 2026-12-09, built 2026-12-23)
 
 Decision 2026-12-09: DatabaseCraft imports from Microsoft Access, it does not become an Access clone. Access is still shipped and supported by Microsoft but in maintenance mode, and the installed base (departmental tools with forms, reports and VBA over a shared `.accdb`) is stuck on it. An import path gives those users a way out and costs little; rebuilding forms, reports and a VBA runtime would swallow the app. Scheduled before 5.3 because it needs only a reader crate.
 
-- [ ] File > Import > Access Database: read `.mdb` / `.accdb` with the `jetdb` crate (crates.io; pure Rust, no ODBC or C dependencies, read-only, documented for Jet3 / Access 97 through ACE17 / Access 2019). Re-check version, licence and maintenance state on crates.io at implementation time. The source file is opened read-only and never modified.
-- [ ] Import tables, column types, primary keys, indexes and relationships into a new SQLite file (default) or the connected Postgres database, so the Relational Canvas and Schema ERD show the Access relationships straight away.
-- [ ] Type mapping with tests per type: Text, Memo, Byte/Integer/Long, Single/Double, Currency, Date/Time, Yes/No, GUID, OLE Object (as BLOB). Import report lists every column or table that was converted lossily or skipped. Unverified until tested against real files: attachment fields, multi-value fields, calculated columns, files written by Access 2021 / Microsoft 365.
-- [ ] Linked tables (split front end / back end, ODBC links): report the link target instead of failing; offer to import the back-end file if it is reachable.
-- [ ] Password-protected files: prompt for the password, never store it.
-- [ ] Saved queries: show the recovered Access SQL read-only in a "Legacy objects" panel. No automatic translation promise; Access SQL differs from SQLite and Postgres (`IIf`, `Nz`, `#date#` literals, `*` wildcards, crosstab queries).
-- [ ] VBA modules: show extracted source read-only in the same panel so the person migrating can see which logic has to be ported. No execution.
-- [ ] Tests against real `.mdb` (Jet4) and `.accdb` files from Access itself, including the Access Northwind sample, not only generated fixtures. Row counts and a per-table checksum compared against a reference export.
-- [ ] CLI and MCP parity: `databasecraft-cli import-access <file> --to <target>` and the matching tool, with the import report as JSON.
+- [x] File > Import Access Database: read `.mdb` / `.accdb` with the `jetdb` crate (crates.io; pure Rust, no ODBC or C dependencies, read-only, documented for Jet3 / Access 97 through ACE17 / Access 2019). Re-check version, licence and maintenance state on crates.io at implementation time. The source file is opened read-only and never modified.
+- [ ] Postgres as import target. Not built.
+- [x] Import tables, column types, primary keys, indexes and relationships into a new SQLite file, so the Relational Canvas and Schema ERD show the Access relationships straight away.
+- [x] Type mapping with tests per type: Text, Memo, Byte/Integer/Long, Single/Double, Currency, Date/Time, Yes/No, GUID, OLE Object (as BLOB). Import report lists every column or table that was converted lossily or skipped. Attachment fields, multi-value fields and calculated columns are tested on files written by the Office 16 engine.
+- [x] Linked tables (split front end / back end, ODBC links): report the link target instead of failing. (ODBC links: only the password removal is tested.)
+- [ ] Linked tables: offer to import the back-end file if it is reachable.
+- [x] Password-protected files: prompt for the password, never store it.
+- [x] Saved queries: show the recovered Access SQL read-only (in the import report window, stored in the new file). No automatic translation promise; Access SQL differs from SQLite and Postgres (`IIf`, `Nz`, `#date#` literals, `*` wildcards, crosstab queries).
+- [x] VBA modules: show extracted source read-only in the same window so the person migrating can see which logic has to be ported. No execution.
+- [x] Tests against `.mdb` (Jet4) and `.accdb` files written by Access itself; every value compared with what Access reads back.
+- [ ] Tests against the Northwind sample and Access 97 (Jet3) files.
+- [x] CLI and MCP parity: `databasecraft-cli import-access <file> --to <target>` and the matching tool, with the import report as JSON.
 
 Non-goals: writing `.mdb` / `.accdb`, Access forms, reports and macros, a VBA interpreter. A VBA runtime would be useful across the office crafts (GridCraft above all, for Excel VBA "apps") but is a project for a larger team, not for this repo.
 

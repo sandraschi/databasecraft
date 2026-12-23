@@ -33,9 +33,14 @@ Last reviewed: 2026-12-23.
 - **Dolt History workspace is not built.** Connect probes `dolt_version()` and
   Status reports it, but there is no commit log, diff, blame, as-of view, or
   branch switcher yet (Tier 5.3).
-- **DuckDB, MySQL/Dolt, and Access import are planned, not built.**
-  DuckDB analytics (5.4), MySQL/Dolt on demand (5.5), and `.mdb`/`.accdb`
-  import (5.2b) have no code yet.
+- **DuckDB and MySQL/Dolt are planned, not built.**
+  DuckDB analytics (5.4) and MySQL/Dolt on demand (5.5) have no code yet.
+- **Access import (Tier 5.2b), what is open.** Target is a new SQLite file
+  only, not Postgres. Not tested: Access 97 files, the Northwind sample,
+  `.mdb` files with a password (Jet does not encrypt them; the reader ignores
+  the password). Linked back-end files are named in the report, not imported
+  along. The issue texts in the report are English only. Saved queries, VBA,
+  forms, reports, macros and validation rules are not converted.
 - **Desktop click automation (2026-12-20).** Clicks injected by the
   computer-use tool did not register while keys did. A headless test
   (`test_mouse_clicks_reach_menus_and_sidebar`) feeds real pointer events
