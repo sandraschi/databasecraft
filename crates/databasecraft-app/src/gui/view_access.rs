@@ -101,6 +101,8 @@ impl DatabaseCraftGui {
         let mut picked = None;
         egui::Window::new(tl!("Import Access Database"))
             .id(egui::Id::unique("access_import_window"))
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(ctx.content_rect().center())
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
@@ -180,6 +182,8 @@ impl DatabaseCraftGui {
         let mut open = true;
         egui::Window::new(tl!("Access Import Report"))
             .id(egui::Id::unique("access_report_window"))
+            .pivot(egui::Align2::CENTER_CENTER)
+            .default_pos(ctx.content_rect().center())
             .open(&mut open)
             .default_width(640.0)
             .default_height(480.0)

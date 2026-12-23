@@ -29,6 +29,7 @@ mod view_canvas;
 mod view_connections;
 mod view_data;
 mod view_doctor;
+pub(crate) mod view_history;
 mod view_ops;
 mod view_search;
 mod view_settings;
@@ -96,6 +97,7 @@ pub enum ActiveTab {
     Canvas,
     Query,
     Search,
+    History,
     Schema,
     AiWorkflows,
     Rag,
@@ -201,6 +203,7 @@ pub struct DatabaseCraftGui {
     pub search_text: String,
     pub search_table: Option<String>,
     pub search_result: Option<Value>,
+    pub history: view_history::HistoryState,
     pub constructor_blueprint: String,
     pub constructor_seed: bool,
     pub constructor_search: bool,
@@ -351,6 +354,7 @@ impl DatabaseCraftGui {
             search_text: String::new(),
             search_table: None,
             search_result: None,
+            history: Default::default(),
             constructor_blueprint: "small_business".to_string(),
             constructor_seed: true,
             constructor_search: true,

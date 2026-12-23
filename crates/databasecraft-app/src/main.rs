@@ -54,6 +54,8 @@ mod tests_doctor;
 #[cfg(test)]
 mod tests_export;
 #[cfg(test)]
+mod tests_history;
+#[cfg(test)]
 mod tests_schema;
 #[cfg(test)]
 mod tests_search;

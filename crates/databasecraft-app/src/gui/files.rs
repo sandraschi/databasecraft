@@ -60,6 +60,7 @@ impl DatabaseCraftGui {
         self.schema_diff_result = None;
         self.search_result = None;
         self.search_table = None;
+        self.history = Default::default();
         self.constructor_result = None;
         self.rag_results = None;
         self.export_preview = None;
@@ -147,7 +148,7 @@ impl DatabaseCraftGui {
         self.switch_store(Arc::new(store), label.clone());
         self.status_message = match info["dolt_version"].as_str() {
             Some(v) => tlf!(
-                "Connected to {label} (Dolt {version}): version history available via dolt_log / dolt_diff. {count} tables",
+                "Connected to {label} (Dolt {version}): version history is in the History view. {count} tables",
                 "label" => label,
                 "version" => v,
                 "count" => self.tables.len()
