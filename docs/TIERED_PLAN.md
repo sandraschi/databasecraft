@@ -86,7 +86,7 @@ Background: `mcp-central-docs/research/2026-12-08-dolt-doltlite-evaluation.md` (
 - [x] Schema introspection (information_schema / pg_catalog), FK sprouting, canvas queries, in-place edit with primary-key write-back. (information_schema only, current schema only.)
 - [x] Integration tests against a throwaway Postgres in Docker on Goliath. (`tests/postgres_tests.rs`, container `dbcraft-test-pg` on registered port 11265.)
 - [x] Doltgres works through this connector (Postgres wire protocol); smoke test against `dolthub/doltgresql` container. (Full end-to-end test passes on `dbcraft-test-doltgres`, port 11266; Doltgres lacks `lastval()` and `VACUUM`, handled via `RETURNING` and `dolt_gc()`.)
-- [ ] TLS connections (`postgres-native-tls` or rustls) and saved connections without passwords.
+- [x] TLS connections and saved connections without passwords. (2026-12-23: `postgres-native-tls`, libpq `sslmode` incl. `verify-full` and `sslrootcert` in `pg_conn.rs`; live test `postgres_tls_modes`. OS keychain still open.)
 
 ### 5.2b Access import: get your data out of `.mdb` / `.accdb` (2-3 days, planned 2026-12-09)
 

@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gui.rs` split: views live in `gui/view_*.rs`; MCP tool catalog moved to `databasecraft-core::tools`; control channel moved to `control.rs`.
 
 ### Added
+- TLS for PostgreSQL / Doltgres connections: "Encryption (TLS)" in the connect dialog and in saved connections, `sslmode` (`disable`, `prefer`, `require`, `verify-ca`, `verify-full`) and `sslrootcert` in connection strings, as in libpq. The default is now `prefer`: encrypt when the server offers it. After connecting, the status bar says whether the connection is encrypted; `engine_info` / Status has `tls`.
 - Full-text search over existing tables: "Search Tables" view, MCP tools `db_text_search` and `db_text_index`, CLI `text-search` and `text-index`. Any table can be searched without setup; SQLite tables can get an FTS5 index (hidden `_dbcraft_fts_<table>`, external content, triggers) for ranked, accent-insensitive search with snippets. `DatabaseStore::query_params` runs a SELECT with bound values on SQLite and Postgres.
 - Transactions and batch insert: MCP tools `db_transaction` and `db_batch_insert`, CLI `transaction` and `batch-insert` (JSON inline or `@file`, exit code 1 on failure), commands `db.transaction` / `db.batch_insert`. All or nothing on SQLite and Postgres (BEGIN/COMMIT, ROLLBACK on the first failure), values bound, failing index reported, at most 10000 per call.
 - Schema diff: Schema view "Compare with another database", MCP tool `db_schema_diff`, engine in `databasecraft-core::schema_diff` (columns incl. NOT NULL/default/PK, foreign keys, SQLite indexes; names case-insensitive; other side read-only).
@@ -33,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Test: the shell menu bar, Help suite, nav modes, language list and menu parity/tofu check.
 
 ### Fixed
+- A server password containing a space was partly shown in the connection label and in "could not connect" messages (`key=value` strings and the connect dialog). Labels now go through a real parser; `?password=` in a URL is hidden too.
+- Server connection errors name the cause (untrusted certificate, server without TLS, connection refused).
 - SQLite tables whose names contain spaces or other punctuation ("Order Items") could not be inspected: `table_schema` refused the name, so the Schema view, schema diff and anything calling `inspect_all` failed on such databases. The name is now bound to `pragma_table_info` instead of pasted into the SQL.
 - Unused dependencies (`clap` in app, `chrono` in store; `uuid` moved to core dev-dependencies).
 

@@ -1,12 +1,13 @@
 # DatabaseCraft - Known gaps
 
 Dated, specific, and removed only when the item is fixed and tested.
-Last reviewed: 2026-12-20.
+Last reviewed: 2026-12-23.
 
 ## Open gaps (2026-12-12)
 
-- **No TLS for server connections.** PostgreSQL and Doltgres work over plain TCP
-  only. There is no `postgres-native-tls` or rustls option yet (Tier 5.2).
+- **TLS is not tested on Doltgres.** Every `sslmode` is tested against PostgreSQL 16
+  (with and without TLS), none against a Doltgres server since TLS was added. Client
+  certificates (`sslcert` / `sslkey`) are not supported.
 - **Saved server entries still ask for the password.** Connections (File >
   Saved Connections) keeps files and servers by name, but never a password, so
   opening a server re-asks and Check only reaches servers that allow a login

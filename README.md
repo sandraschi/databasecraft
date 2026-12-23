@@ -57,7 +57,7 @@ Inspired by the MIT CSAIL *Relational Canvas* research (*SIEUFERD*) and commerci
 
 ## Feature matrix
 
-Last reviewed: 2026-12-20. Detail for every row lives in [`docs/gaps.md`](docs/gaps.md) and [`docs/TIERED_PLAN.md`](docs/TIERED_PLAN.md).
+Last reviewed: 2026-12-23. Detail for every row lives in [`docs/gaps.md`](docs/gaps.md) and [`docs/TIERED_PLAN.md`](docs/TIERED_PLAN.md).
 
 | Feature | Status | Notes |
 |---|---|---|
@@ -82,7 +82,7 @@ Last reviewed: 2026-12-20. Detail for every row lives in [`docs/gaps.md`](docs/g
 | Cross-craft export payloads | Implemented | DesignCraft, DeckCraft, WordCraft, GridCraft, PdfCraft |
 | Deterministic seed datasets | Implemented | Northwind, ecommerce, film, KPI |
 | CTO watchdog + notification bus | Implemented | Quiescence anomaly detection, ring buffer |
-| PostgreSQL / Doltgres connector | Partial | Browse, query, edit, canvas and NLQ work; no vectors, FTS5, profiler, doctor, salvage, CSV/JSON import or saved perspectives; plain TCP, no TLS; password never stored |
+| PostgreSQL / Doltgres connector | Partial | Browse, query, edit, canvas and NLQ work; no vectors, FTS5, profiler, doctor, salvage, CSV/JSON import or saved perspectives; password never stored |
 | Canvas SQL dialects | Partial | SQLite emitter plus `sqlite_to_postgres` rewrite; no per-dialect emitters yet |
 | Vector + keyword search | Partial | Lexical hashed word vectors + FTS5 BM25; no model embeddings yet |
 | Dolt History workspace | Planned | Only the `dolt_version()` detection probe exists |
@@ -91,7 +91,7 @@ Last reviewed: 2026-12-20. Detail for every row lives in [`docs/gaps.md`](docs/g
 | Schema diff | Implemented | Schema view "Compare with another database" (file, saved connection or postgres:// URL, read-only), MCP `db_schema_diff`, CLI `diff --db1 --db2`: tables, columns (type, NOT NULL, default, PK), foreign keys, SQLite indexes |
 | Transactions and batch insert | Implemented | MCP `db_transaction` (statements with bound params) and `db_batch_insert` (records into one table), CLI `transaction` / `batch-insert` (inline JSON or @file): all or nothing, failing index reported, up to 10000 per call; SQLite tested, Postgres test needs a server |
 | Full-text search over existing tables | Implemented | "Search Tables" view, MCP `db_text_search` / `db_text_index`, CLI `text-search` / `text-index`: every word in any text column, prefix with `*`, all tables or one; works on any table without setup (scan; Postgres too), SQLite tables can get an FTS5 index (ranked, accents ignored, snippets, kept current by triggers) |
-| TLS for server connections | Planned | Plain TCP today |
+| TLS for server connections | Implemented | Connect dialog "Encryption (TLS)", or `sslmode` (`disable`, `prefer`, `require`, `verify-ca`, `verify-full`) and `sslrootcert` in the connection string, as in libpq; default `prefer`: encrypts if the server offers it, without checking the certificate; Status reports `tls`; tested on PostgreSQL 16, not yet on Doltgres |
 | DuckDB file analytics | Planned | Tier 5.4 |
 | MySQL / Dolt connector | Planned | On demand only, Tier 5.5 |
 | Access (`.mdb` / `.accdb`) import | Planned | Tier 5.2b, read-only source |
@@ -177,12 +177,12 @@ cargo run -p databasecraft-app -- --control 14113
 - 10-item Help menu with a tabbed Help Center (Get Started, Usage, Tips, Pitfalls, Planned Extensions, Bundled Skills, Docs) and one embedded skill served over MCP `skill://` URIs.
 - Natural-language to SQL through a local Ollama model (`DATABASECRAFT_OLLAMA_URL`, `DATABASECRAFT_NLQ_MODEL`, `DATABASECRAFT_NLQ_ENGINE=auto|llm|keyword`), keyword fallback clearly labelled.
 - All write paths use bound parameters; database salvage copies BLOBs losslessly.
-- 115 automated tests passing (2026-12-20, `cargo test --workspace`), plus live tests run on demand: Ollama (`cargo test -p databasecraft-core --test nlq_llm_tests -- --ignored live_ollama`) and Postgres/Doltgres servers (`DATABASECRAFT_TEST_PG_URL` / `DATABASECRAFT_TEST_DOLTGRES_URL`, see `crates/databasecraft-core/tests/postgres_tests.rs`).
+- 120 automated tests passing (2026-12-23, `cargo test --workspace`), plus live tests run on demand: Ollama (`cargo test -p databasecraft-core --test nlq_llm_tests -- --ignored live_ollama`) and Postgres/Doltgres servers (`DATABASECRAFT_TEST_PG_URL` / `DATABASECRAFT_TEST_DOLTGRES_URL`, see `crates/databasecraft-core/tests/postgres_tests.rs`).
 
 - PostgreSQL and Doltgres (Dolt's Postgres-compatible server): File > Connect to PostgreSQL / Doltgres, or `--db postgres://user:pass@host:port/db` on the CLI/MCP binary. Browse, query, edit cells and records, Relational Canvas (nested relations via `json_agg`), NLQ in PostgreSQL dialect. Dolt is detected (`dolt_version()`); Vacuum runs `dolt_gc()` there. Tested against Postgres 17 and Doltgres containers. Plain TCP only (no TLS yet); the password is never stored.
 
 **Does not do yet** (see [`docs/TIERED_PLAN.md`](docs/TIERED_PLAN.md), Tier 5):
-- On Postgres/Doltgres: no vector store, FTS5 search, data profiler, doctor/repair, salvage, CSV/JSON import or saved perspectives (they are SQLite features; they say so instead of failing oddly). No TLS connections.
+- On Postgres/Doltgres: no vector store, FTS5 search, data profiler, doctor/repair, salvage, CSV/JSON import or saved perspectives (they are SQLite features; they say so instead of failing oddly). TLS: see `sslmode` in the table above.
 - Dolt History workspace (commit log, diffs, blame, as-of views) is planned, not built.
 - DuckDB and MySQL/Dolt are planned, not built.
 - The vector features are lexical (hashed words), so "similar" means shared words, not shared meaning.
