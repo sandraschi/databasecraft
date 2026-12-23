@@ -20,6 +20,8 @@
 *.db binary
 *.sqlite binary
 *.sqlite3 binary
+*.mdb binary
+*.accdb binary
 
 # Windows-only scripts keep CRLF (bat/cmd expect it)
 *.bat text eol=crlf
