@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The watchdog failed on every PostgreSQL / Doltgres server, because it asked for the SQLite-only doctor.
+- The Access import windows open in the middle instead of on top of the menu bar.
+
 ### Changed
 - CLI `diff --db1 --db2` now uses the same engine: also reports NOT NULL/default/PK, foreign key and index differences, matches names ignoring case, and fails on a missing file instead of creating an empty one. Its JSON output changed shape (`diff.tables_only_left` etc. instead of `tables_added`/`tables_removed`/`tables_modified`).
 - Doctor view reworked: plain-language check result and problem list, each repair says whether it changes no data, deletes rows, or writes a new file; "Delete broken rows" and "Repair all" ask before deleting; the last repair is summarised in words with the raw output under Details. Moved to `gui/view_doctor.rs`.
@@ -21,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gui.rs` split: views live in `gui/view_*.rs`; MCP tool catalog moved to `databasecraft-core::tools`; control channel moved to `control.rs`.
 
 ### Added
+- Version history on Doltgres servers: "History" view, MCP tool `db_history`, CLI `history branches|log|diff|row|as-of`. Commits, changed tables and rows between two versions, who last changed each cell (a merge names the original author), tables as of a commit or date. The view switches branches and commits after asking. The watchdog reports commits of the last 24 hours to quiescent tables, with their author.
 - Microsoft Access import: File > Import Access Database, MCP tool `db_import_access`, CLI `import-access <file> --to <target>`. Reads `.mdb` / `.accdb` (also password-protected `.accdb`) with the `jetdb` crate and writes a new SQLite file with tables, keys, indexes, enforced relationships, attachments and multi-value fields. The report (also as JSON) lists everything changed or skipped and stays in the new file with the saved queries and VBA source (hidden table `_dbcraft_access_import`). Tested against files written and read back by Access itself (`scripts/make_access_fixtures.ps1`, `scripts/make_access_vba_fixture.ps1`).
 - TLS for PostgreSQL / Doltgres connections: "Encryption (TLS)" in the connect dialog and in saved connections, `sslmode` (`disable`, `prefer`, `require`, `verify-ca`, `verify-full`) and `sslrootcert` in connection strings, as in libpq. The default is now `prefer`: encrypt when the server offers it. After connecting, the status bar says whether the connection is encrypted; `engine_info` / Status has `tls`.
 - Full-text search over existing tables: "Search Tables" view, MCP tools `db_text_search` and `db_text_index`, CLI `text-search` and `text-index`. Any table can be searched without setup; SQLite tables can get an FTS5 index (hidden `_dbcraft_fts_<table>`, external content, triggers) for ranked, accent-insensitive search with snippets. `DatabaseStore::query_params` runs a SELECT with bound values on SQLite and Postgres.

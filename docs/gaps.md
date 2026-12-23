@@ -30,9 +30,13 @@ Last reviewed: 2026-12-23.
 - **Vectors are lexical, not semantic.** Hashed word vectors plus FTS5 BM25;
   "similar" means shared words, not shared meaning. Real embeddings via Ollama
   `nomic-embed-text` need a vector-table dimension migration (Tier 5.0).
-- **Dolt History workspace is not built.** Connect probes `dolt_version()` and
-  Status reports it, but there is no commit log, diff, blame, as-of view, or
-  branch switcher yet (Tier 5.3).
+- **History on Doltgres (Tier 5.3), what is open.** No merging, no creating or
+  deleting of branches, no undo of a commit. Doltgres targets are not read-only
+  by default as the plan wants: edits go to the uncommitted state, as with any
+  SQL client. Tables outside the `public` schema are not covered. Rows of a table
+  without a primary key cannot be followed. Tested on Doltgres 1.6.0 with small
+  tables, not with long histories. The branch choice belongs to the connection:
+  after reconnecting it is the server's default again.
 - **DuckDB and MySQL/Dolt are planned, not built.**
   DuckDB analytics (5.4) and MySQL/Dolt on demand (5.5) have no code yet.
 - **Access import (Tier 5.2b), what is open.** Target is a new SQLite file

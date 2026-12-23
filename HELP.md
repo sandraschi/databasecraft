@@ -28,6 +28,7 @@ Pure-Rust relational database, Non-1NF **Relational Canvas** (MIT CSAIL *SIEUFER
   - View > Sidebar / Button bar / None switches the navigation; View > Interface Theme picks a skin; View > Language picks English, Deutsch, Francais, Espanol, Japanese, Korean or Chinese (CJK only when a CJK font is installed)
   - Window menu lists every view with its F-key (F2 Canvas, F3 Table Data, F4 SQL Console, F6 RAG, F7 Profiler, F8 Doctor, F9 Constructor, F10 Export, F11 Alerts, F12 Schema); `Ctrl+J` toggles the chat dock
   - Search Tables (sidebar): type words to find the rows that contain all of them, in every table or one. Results show where each word matched; "Index for faster search" gives a SQLite table a search index (faster, ranked, accents ignored: "muller" finds "Müller"), "Remove index" takes it away. CLI: `databasecraft-cli text-search "muller wien" --db shop.dbcraft`, `databasecraft-cli text-index --table customers --db shop.dbcraft`
+  - History (sidebar; Doltgres servers only): click a commit to see which tables it changed, a table to see the rows, "Who changed this row?" to see who last set each cell. Compare any two commits or branches, or show a table as it was on a date (the end of that day, in the server's clock). Changes made here or elsewhere stay "not committed yet" until somebody commits them; Commit... takes all of them, with your message, after asking. CLI (read-only, JSON): `databasecraft-cli history log --db postgres://...`, `history diff --from HEAD~1 --to HEAD --table customers`, `history row customers --key id=4`, `history as-of customers 2026-12-23`
   - Many changes at once, all or none (CLI and MCP): `databasecraft-cli batch-insert --table people --records @people.json` inserts every record or none; `databasecraft-cli transaction --statements '[{"sql":"UPDATE accounts SET balance = balance - ?1 WHERE id = ?2","params":[30,1]}, ...]'` runs the statements together and rolls all of them back if one fails
   - Schema view, "Compare with another database": pick a file, a saved connection or type a postgres:// URL to see which tables, columns, foreign keys and indexes differ ("here" is the open database, "there" the other one, which is only read). Same from the CLI: `databasecraft-cli diff --db1 a.dbcraft --db2 b.dbcraft`
   - SQL console: "Export CSV..." next to a result (also File > Export > Export Query Result as CSV) saves every row of the last result as CSV (UTF-8 with BOM, so Excel shows umlauts; NULL is an empty field)
@@ -81,7 +82,6 @@ CLI: `databasecraft-cli import-access old.accdb --to new.dbcraft` prints the rep
 
 ## 6. Planned Extensions
 
-- **Dolt History workspace**: commit log, diffs, per-cell blame and as-of views on Doltgres targets (detection already ships; the workspace does not).
 - **DuckDB analytics** over Parquet/CSV and **MySQL/Dolt** on demand.
 - **Real semantic embeddings** via a local Ollama model next to the lexical hashed vectors.
 - An **OS keychain** option for server passwords.

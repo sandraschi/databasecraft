@@ -108,10 +108,12 @@ Decision 2026-12-09: DatabaseCraft imports from Microsoft Access, it does not be
 Non-goals: writing `.mdb` / `.accdb`, Access forms, reports and macros, a VBA interpreter. A VBA runtime would be useful across the office crafts (GridCraft above all, for Excel VBA "apps") but is a project for a larger team, not for this repo.
 
 ### 5.3 Dolt family detection and History workspace (3 days)
-- [x] On connect, probe `SELECT dolt_version()`; only then show the History workspace. (Probe done 2026-12-09: Status reports `engine: doltgres` and `dolt_version`; the workspace itself is not built yet.)
-- [ ] History workspace: commit log (`dolt_log`), diff between two commits or branches (`dolt_diff_<table>`), per-cell blame, table "as of" a commit or date, branch switcher.
-- [ ] Watchdog integration: unexpected mutations on quiescent tables shown with the commit and author that made them.
-- [ ] Read-only by default on Dolt targets; commits and merges from the UI only after explicit confirmation.
+- [x] On connect, probe `SELECT dolt_version()`; only then show the History workspace. (Probe done 2026-12-09: Status reports `engine: doltgres` and `dolt_version`; workspace built 2026-12-23.)
+- [x] History workspace: commit log (`dolt_log`), diff between two commits or branches (`dolt_diff_<table>`), per-cell blame, table "as of" a commit or date, branch switcher.
+- [x] Watchdog integration (commits of the last 24 hours): unexpected mutations on quiescent tables shown with the commit and author that made them.
+- [x] Commits from the UI only after explicit confirmation; MCP and CLI only read the history.
+- [ ] Merges from the UI, with confirmation.
+- [ ] Read-only by default on Dolt targets.
 
 ### 5.4 DuckDB (2 days)
 - [ ] `duckdb` crate, file-based; analytics perspectives over Parquet/CSV via DuckDB.
