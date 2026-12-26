@@ -223,32 +223,46 @@ impl DatabaseCraftGui {
         self.run_canvas_query();
     }
 
+    pub fn start_cell_edit(
+        &mut self,
+        table: String,
+        pk_col: String,
+        pk_val: Value,
+        col: String,
+        shown: String,
+    ) {
+        if pk_val.is_null() {
+            let why = format!(
+                "the key column {pk_col} is not shown here, so the row cannot be identified"
+            );
+            self.status_message = tlf!("Cell update failed: {error}", "error" => why);
+            return;
+        }
+        self.active_cell_edit = Some(ActiveCellEdit {
+            table,
+            pk_col,
+            pk_val,
+            col,
+            initial_str: shown.clone(),
+            edit_str: shown,
+        });
+    }
+
     pub fn commit_cell_edit(&mut self) {
         if let Some(edit) = self.active_cell_edit.take() {
-            let parsed_val: Value = if edit.edit_str.eq_ignore_ascii_case("null") {
+            if edit.edit_str == edit.initial_str {
+                return; // nothing typed, nothing written
+            }
+            // NULL in capitals empties a cell of any type; all else follows the column.
+            let parsed_val = if edit.edit_str == "NULL" {
                 Value::Null
-            } else if let Ok(n) = edit.edit_str.parse::<i64>() {
-                Value::Number(n.into())
-            } else if let Ok(f) = edit.edit_str.parse::<f64>() {
-                serde_json::Number::from_f64(f)
-                    .map(Value::Number)
-                    .unwrap_or_else(|| Value::String(edit.edit_str.clone()))
-            } else if let Ok(b) = edit.edit_str.parse::<bool>() {
-                Value::Bool(b)
             } else {
-                Value::String(edit.edit_str.clone())
-            };
-
-            let old_val: Value = if let Ok(n) = edit.initial_str.parse::<i64>() {
-                Value::Number(n.into())
-            } else if let Ok(f) = edit.initial_str.parse::<f64>() {
-                serde_json::Number::from_f64(f)
-                    .map(Value::Number)
-                    .unwrap_or_else(|| Value::String(edit.initial_str.clone()))
-            } else if let Ok(b) = edit.initial_str.parse::<bool>() {
-                Value::Bool(b)
-            } else {
-                Value::String(edit.initial_str.clone())
+                databasecraft_core::cell_text::typed_value(
+                    &self.store,
+                    &edit.table,
+                    &edit.col,
+                    &edit.edit_str,
+                )
             };
 
             let res = self.runtime.block_on(dispatch(
@@ -268,7 +282,7 @@ impl DatabaseCraftGui {
                     pk_col: edit.pk_col,
                     pk_val: edit.pk_val,
                     col: edit.col,
-                    old_val,
+                    old_val: res["old_val"].clone(),
                     new_val: parsed_val,
                 });
                 self.cell_redo_stack.clear();

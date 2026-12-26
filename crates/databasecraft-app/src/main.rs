@@ -56,12 +56,16 @@ mod tests_export;
 #[cfg(test)]
 mod tests_history;
 #[cfg(test)]
+mod tests_safety;
+#[cfg(test)]
 mod tests_schema;
 #[cfg(test)]
 mod tests_search;
 
 use craft_biz_ui::app::{Args as ShellArgs, Shell};
-use databasecraft_core::{dispatch, Command, CONTROL_PORT};
+#[cfg(test)]
+use databasecraft_core::CONTROL_PORT;
+use databasecraft_core::{dispatch, Command};
 use databasecraft_store::DatabaseStore;
 use eframe::egui;
 use std::path::PathBuf;
@@ -92,12 +96,17 @@ impl AppState {
 const USAGE: &str = "DatabaseCraft window
 
   -f, --file PATH    open this .dbcraft / .sqlite file (default: an in-memory database)
-  --control PORT     live control channel port (default: 14113)";
+  --control PORT     let local programs work on the open database through this port
+                     (usual: 14113; default: closed). They need the token that the window
+                     writes to the settings folder; databasecraft-cli mcp --attach reads it";
+
+/// File to open, control port to listen on (none: closed), options for the shared shell.
+type OwnArgs = (Option<PathBuf>, Option<u16>, Vec<String>);
 
 /// Split DatabaseCraft's own options off; the rest go to the shared shell.
-fn split_args(raw: Vec<String>) -> Result<(Option<PathBuf>, u16, Vec<String>), String> {
+fn split_args(raw: Vec<String>) -> Result<OwnArgs, String> {
     let mut file = None;
-    let mut control = CONTROL_PORT;
+    let mut control = None;
     let mut rest = Vec::new();
     let mut it = raw.into_iter();
     while let Some(arg) = it.next() {
@@ -108,10 +117,8 @@ fn split_args(raw: Vec<String>) -> Result<(Option<PathBuf>, u16, Vec<String>), S
                 ));
             }
             "--control" => {
-                control = it
-                    .next()
-                    .and_then(|v| v.parse().ok())
-                    .ok_or("--control takes a port number")?;
+                let port = it.next().and_then(|v| v.parse().ok());
+                control = Some(port.ok_or("--control takes a port number")?);
             }
             _ => rest.push(arg),
         }
@@ -236,7 +243,9 @@ fn main() -> ExitCode {
         };
     }
 
-    control::spawn(&rt, shared, control);
+    if let Some(port) = control {
+        control::spawn(&rt, shared, port);
+    }
     run(Window { shell }, args.size)
 }
 

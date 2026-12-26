@@ -359,14 +359,7 @@ impl DatabaseCraftGui {
                         self.cancel_cell_edit();
                     }
                     if let Some((table, pk_col, pk_val, col, val_str)) = a.start_cell_edit {
-                        self.active_cell_edit = Some(ActiveCellEdit {
-                            table,
-                            pk_col,
-                            pk_val,
-                            col,
-                            initial_str: val_str.clone(),
-                            edit_str: val_str,
-                        });
+                        self.start_cell_edit(table, pk_col, pk_val, col, val_str);
                     }
                     if let Some(col) = a.toggle_sort_col {
                         self.toggle_canvas_sort(&col);

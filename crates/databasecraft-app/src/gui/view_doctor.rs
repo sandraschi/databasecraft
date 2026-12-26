@@ -276,6 +276,9 @@ impl DatabaseCraftGui {
             if let Some(p) = report["salvage_path"].as_str() {
                 ui.label(tlf!("• Readable data copied to {path}", "path" => p));
             }
+            for loss in report["losses"].as_array().into_iter().flatten() {
+                ui.colored_label(RED, format!("• {}", loss.as_str().unwrap_or("?")));
+            }
         }
         egui::CollapsingHeader::new(tl!("Details"))
             .id_salt("doctor_repair_details")

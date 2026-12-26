@@ -3,6 +3,12 @@
 use super::canvas_grid::{GridActions, GridCtx};
 use super::*;
 
+/// The key value of one record; null when the key column is not in the result (hidden, or
+/// the table has none). The row number is never a stand-in: it may be the key of another row.
+pub(crate) fn row_key(obj: &serde_json::Map<String, Value>, pk_col: &str) -> Value {
+    obj.get(pk_col).cloned().unwrap_or(Value::Null)
+}
+
 pub(super) fn grid_row(
     ui: &mut egui::Ui,
     g: &GridCtx,
@@ -48,12 +54,7 @@ pub(super) fn grid_row(
                                                                 });
 
                                                             // Root columns with interactive cell editing & selection ring
-                                                            let row_pk_val = obj
-                                                                .get(&g.pk_col)
-                                                                .cloned()
-                                                                .unwrap_or(Value::Number(
-                                                                    (row_idx as i64).into(),
-                                                                ));
+                                                            let row_pk_val = row_key(obj, &g.pk_col);
 
                                                             for col in &g.root_cols {
                                                                 let col_width = g.col_widths_map.get(col).copied().unwrap_or(135.0);

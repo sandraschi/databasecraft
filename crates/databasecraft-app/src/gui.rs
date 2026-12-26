@@ -16,6 +16,8 @@ mod canvas_edit;
 mod canvas_grid;
 mod canvas_headers;
 mod canvas_row;
+#[cfg(test)]
+pub(crate) use canvas_row::row_key;
 mod canvas_state;
 mod cells;
 mod files;
@@ -39,7 +41,7 @@ use databasecraft_core::canvas::{
     CanvasInlinedLookup, CanvasNestedRelation, CanvasSort, CanvasSpec, FilterOp, TableRelations,
 };
 use databasecraft_core::notifications::{CraftNotification, NotificationSeverity};
-use databasecraft_core::{dispatch, models::ExportTarget, Command, APP_VERSION, CONTROL_PORT};
+use databasecraft_core::{dispatch, models::ExportTarget, Command, APP_VERSION};
 use databasecraft_store::DatabaseStore;
 use eframe::egui::{self, Color32, Vec2};
 use serde_json::Value;
@@ -364,11 +366,7 @@ impl DatabaseCraftGui {
             rag_results: None,
             export_target: ExportTarget::DesignCraft,
             export_preview: None,
-            status_message: tlf!(
-                "DatabaseCraft v{version} initialized on Port {port} [Ready]",
-                "version" => APP_VERSION,
-                "port" => CONTROL_PORT
-            ),
+            status_message: format!("DatabaseCraft v{APP_VERSION}"),
             canvas_root_table: first_table.clone(),
             canvas_spec: None,
             canvas_result: None,
