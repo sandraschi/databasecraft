@@ -179,7 +179,7 @@ DatabaseCraft exposes the entire Watchdog subsystem over Model Context Protocol 
 * **`db_notifications_list`**: Returns filtered active notifications (`severity`, `unacknowledged_only`).
 * **`db_notification_ack`**: Marks resolved incidents as acknowledged.
 
-An autonomous site reliability agent running on Claude or Gemini can poll or subscribe to control port `14113`, detect quiescent churn or disk starvation, invoke `Command::Vacuum` or alert the human on-call engineer, and log the incident to Jira or Slack automatically.
+An autonomous site reliability agent running on Claude or Gemini can poll or subscribe to control port `14113` (when the window was started with `--control 14113`), detect quiescent churn or disk starvation, invoke `Command::Vacuum` or alert the human on-call engineer, and log the incident to Jira or Slack automatically.
 
 ---
 

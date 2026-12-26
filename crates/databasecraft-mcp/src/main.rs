@@ -398,6 +398,18 @@ enum Commands {
     },
 }
 
+/// A cell value from the command line: `null` for no value, a quoted JSON string for exactly
+/// that text, anything else as the column's own type.
+fn cell_arg(store: &DatabaseStore, table: &str, col: &str, arg: &str) -> Value {
+    if arg == "null" {
+        return Value::Null;
+    }
+    match serde_json::from_str(arg) {
+        Ok(Value::String(s)) => Value::String(s),
+        _ => databasecraft_core::cell_text::typed_value(store, table, col, arg),
+    }
+}
+
 /// Parse a JSON argument given inline or as `@path` to a file.
 fn json_arg(arg: &str) -> Result<Value, String> {
     let text = match arg.strip_prefix('@') {
@@ -1036,7 +1048,11 @@ fn run() {
             if json {
                 println!("{res}");
             } else if res["success"] == true {
-                println!("Repair Action Succeeded: {}", res["action"]);
+                if res["report"]["final_health_status"] == "INCOMPLETE" {
+                    println!("Repair Action Incomplete, see losses: {}", res["action"]);
+                } else {
+                    println!("Repair Action Succeeded: {}", res["action"]);
+                }
                 if !res["report"].is_null() {
                     println!(
                         "{}",
@@ -1180,9 +1196,8 @@ fn run() {
             json,
         } => {
             let store = open_store(db.as_deref());
-            let parsed_pk: Value = serde_json::from_str(&pk_val).unwrap_or(Value::String(pk_val));
-            let parsed_new: Value =
-                serde_json::from_str(&new_val).unwrap_or(Value::String(new_val));
+            let parsed_pk = cell_arg(&store, &table, &pk_col, &pk_val);
+            let parsed_new = cell_arg(&store, &table, &col, &new_val);
             let res = rt.block_on(dispatch(
                 Command::UpdateCell {
                     table,
@@ -1599,7 +1614,6 @@ fn run_mcp_attach(port: u16) {
             std::process::exit(1);
         }
     };
-    eprintln!("[databasecraft-mcp] Attached to live control channel. Relaying MCP stdio.");
 
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout();
@@ -1610,6 +1624,26 @@ fn run_mcp_attach(port: u16) {
             std::process::exit(1);
         }
     });
+
+    // The window wrote its token to this user's settings folder; show that we can read it.
+    let token = databasecraft_core::control_auth::token_file(port)
+        .and_then(|f| std::fs::read_to_string(f).ok())
+        .unwrap_or_default();
+    let mut answer = String::new();
+    let _ = writeln!(
+        tcp_stream,
+        "{}",
+        databasecraft_core::control_auth::hello(&token)
+    );
+    let _ = tcp_reader.read_line(&mut answer);
+    let accepted = serde_json::from_str::<Value>(&answer).is_ok_and(|v| v["auth"] == "ok");
+    if !accepted {
+        eprintln!(
+            "[databasecraft-mcp] The window on port {port} did not accept the token of this user."
+        );
+        std::process::exit(1);
+    }
+    eprintln!("[databasecraft-mcp] Attached to live control channel. Relaying MCP stdio.");
 
     for line in stdin.lock().lines() {
         let text = match line {

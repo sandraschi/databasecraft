@@ -2,7 +2,7 @@
 
 **Status**: Active Standard (2026-11-01)  
 **Parent Standard**: [`mcp-central-docs/patterns/CRAFT_MULTI_APP_FLOWS.md`](../../mcp-central-docs/patterns/CRAFT_MULTI_APP_FLOWS.md)  
-**Registered Control Channel**: `databasecraft --control 14113`
+**Registered Control Channel**: `databasecraft --control 14113` (closed by default). The first line must be `{"method":"auth","token":"..."}` with the token from `%APPDATA%\DatabaseCraft\control-14113.token` (elsewhere `~/.config/DatabaseCraft/`); `databasecraft-cli mcp --attach 14113` does this itself.
 
 ---
 

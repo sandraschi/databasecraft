@@ -9,7 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- The live control port ran any SQL for anyone who could reach it, probably including web pages. It is now closed unless the window is started with `--control PORT`, and a client must first send a token that the window writes to the user's settings folder. `databasecraft-cli mcp --attach` does this itself; other clients must be changed (`docs/CROSS_CRAFT_FLOWS.md`).
+
 ### Fixed
+- **Data loss:** editing a cell in a table with a two-part key changed every row that shared the first part. An edit now changes exactly one row or fails.
+- **Data loss:** with the key column hidden, an edit used the row number as key and could change another record. It is now refused.
+- An edit that found no row reported success. It now fails.
+- Edits in the window and in `update-cell` guessed types: "007" became 7, "+43..." lost its plus, "1e5" became 100000.0, "null" became empty. Text columns now keep what was typed. In the window, NULL in capitals empties a cell; on the command line `null` does, and `'"null"'` is the word.
+- Pressing Enter on an unchanged cell writes nothing. Undo restores the exact old value, also NULL.
+- Cells with binary data can no longer be overwritten with text.
+- `transaction` could report a rollback that did not happen when a statement ended the transaction itself. Statements such as COMMIT are now refused before anything runs.
+- Salvage reported HEALTHY after losing tables. It now copies all tables, rows, indexes, views, triggers and search indexes, lists what it could not copy, and then reports INCOMPLETE. It no longer writes into an existing file.
+- A failed CSV or JSON import left a transaction open, so later work was lost on closing. It is now rolled back.
+- CSV import keeps codes, phone numbers and very long numbers as text.
 - The watchdog failed on every PostgreSQL / Doltgres server, because it asked for the SQLite-only doctor.
 - The Access import windows open in the middle instead of on top of the menu bar.
 

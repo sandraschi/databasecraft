@@ -137,8 +137,13 @@ cargo run -p databasecraft-mcp -- mcp
 # Run desktop app in headless smoke verification mode
 cargo run -p databasecraft-app -- --smoke
 
-# Launch native GPU desktop application on control port 14113
+# Launch native GPU desktop application
+cargo run -p databasecraft-app
+
+# The same, and let local programs of this user work on the open database
+# (closed by default; needs the token the window writes to the settings folder)
 cargo run -p databasecraft-app -- --control 14113
+databasecraft-cli mcp --attach 14113
 ```
 
 ---
@@ -185,7 +190,7 @@ cargo run -p databasecraft-app -- --control 14113
 - On Postgres/Doltgres: no vector store, FTS5 search, data profiler, doctor/repair, salvage, CSV/JSON import or saved perspectives (they are SQLite features; they say so instead of failing oddly). TLS: see `sslmode` in the table above.
 - DuckDB and MySQL/Dolt are planned, not built.
 - The vector features are lexical (hashed words), so "similar" means shared words, not shared meaning.
-- MCP stdio framing (`MCP 2026-07-28`) + TCP Plane 2 on control port `14113`.
+- MCP stdio framing (`MCP 2026-07-28`) + TCP Plane 2 on control port `14113` (off unless started with `--control`, token required).
 
 **Lineage:**  
 Storytold ArtCraft ([storytold/artcraft](https://github.com/storytold/artcraft) - *"the IDE for artists"*) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both human CLI and agent MCP server (stdio), headless-first, with `run.json` and report artifacts. DatabaseCraft provides the relational keystone for this ecosystem.
