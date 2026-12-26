@@ -109,6 +109,20 @@ async fn exercise_backend(store: &DatabaseStore) -> TestResult {
     store.update_cell("customers", "id", &json!(2), "city", &json!("Linz"))?;
     let city = store.query("SELECT city FROM customers WHERE id = 2;")?;
     assert_eq!(city.rows[0][0], json!("Linz"));
+    // One cell means one row here too, and the old value comes back for undo.
+    let old = store.replace_cell("orders", "id", &json!(3), "total", &json!("8.25"))?;
+    assert_eq!(old, json!(7.75));
+    store.replace_cell("orders", "id", &json!(3), "total", &old)?;
+    let two = store.replace_cell("orders", "customer_id", &json!(1), "note", &json!("x"));
+    assert!(two.is_err(), "{two:?}");
+    let none = store.replace_cell("orders", "id", &json!(99), "note", &json!("x"));
+    assert!(none.is_err(), "{none:?}");
+    assert_eq!(
+        store
+            .query("SELECT COUNT(*) FROM orders WHERE note = 'x'")?
+            .rows[0][0],
+        json!(0)
+    );
     assert_eq!(
         store.query("SELECT COUNT(*) FROM customers;")?.rows[0][0],
         json!(3)

@@ -15,6 +15,8 @@
 pub mod ai;
 pub mod blueprints;
 pub mod canvas;
+pub mod cell_text;
+pub mod control_auth;
 pub mod csv_export;
 pub mod error;
 pub mod export;
@@ -981,8 +983,8 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
             validate_identifier(&pk_col)?;
             validate_identifier(&col)?;
 
-            let affected = store
-                .update_cell(&table, &pk_col, &pk_val, &col, &new_val)
+            let old_val = store
+                .replace_cell(&table, &pk_col, &pk_val, &col, &new_val)
                 .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
 
             // Record mutation for quiescence tracker
@@ -1008,7 +1010,7 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                     "pk_val": pk_val,
                     "col": col,
                     "new_val": new_val,
-                    "rows_affected": affected,
+                    "rows_affected": 1,
                 }),
                 acknowledged: false,
                 suggested_action: None,
@@ -1021,8 +1023,9 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
                 "pk_col": pk_col,
                 "pk_val": pk_val,
                 "col": col,
+                "old_val": old_val,
                 "new_val": new_val,
-                "rows_affected": affected,
+                "rows_affected": 1,
             }))
         }
         Command::NotificationsList {

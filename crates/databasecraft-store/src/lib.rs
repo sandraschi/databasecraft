@@ -19,7 +19,9 @@ pub mod pg;
 pub mod pg;
 #[cfg(not(target_arch = "wasm32"))]
 mod pg_conn;
+mod salvage;
 pub mod vector;
+mod write_guard;
 
 pub use vector::{
     cosine_similarity, dot_product, generate_text_embedding, l2_distance, pack_vector,
@@ -31,6 +33,7 @@ use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
+use write_guard::{controls_transaction, in_transaction, is_number};
 
 #[derive(Debug)]
 pub enum StoreError {
@@ -157,6 +160,9 @@ pub struct RepairReport {
     pub vacuum_succeeded: bool,
     pub salvage_path: Option<String>,
     pub final_health_status: String,
+    /// What a salvage could not copy, one line each. Empty when everything was copied.
+    #[serde(default)]
+    pub losses: Vec<String>,
 }
 
 pub struct DatabaseStore {
@@ -403,7 +409,8 @@ impl DatabaseStore {
         })
     }
 
-    /// Update a single cell identifying the target row by its primary key column.
+    /// Update a single cell of the one row with `pk_col = pk_val`; see
+    /// [`replace_cell`](Self::replace_cell).
     pub fn update_cell(
         &self,
         table: &str,
@@ -412,36 +419,8 @@ impl DatabaseStore {
         col: &str,
         new_val: &serde_json::Value,
     ) -> Result<usize, StoreError> {
-        if !table.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-            return Err(StoreError::InvalidInput(format!(
-                "invalid table name '{table}'"
-            )));
-        }
-        if !pk_col
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '_')
-        {
-            return Err(StoreError::InvalidInput(format!(
-                "invalid primary key column '{pk_col}'"
-            )));
-        }
-        if !col.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-            return Err(StoreError::InvalidInput(format!(
-                "invalid target column '{col}'"
-            )));
-        }
-
-        let sql = format!("UPDATE \"{table}\" SET \"{col}\" = ?1 WHERE \"{pk_col}\" = ?2;");
-        if let Some(p) = self.postgres() {
-            return p.execute_params(&sql, &[new_val.clone(), pk_val.clone()]);
-        }
-        let conn = self.sqlite()?;
-        let mut stmt = conn.prepare(&sql)?;
-        let val_param = json_to_sqlite_value(new_val);
-        let pk_param = json_to_sqlite_value(pk_val);
-
-        let rows = stmt.execute(rusqlite::params![val_param, pk_param])?;
-        Ok(rows)
+        self.replace_cell(table, pk_col, pk_val, col, new_val)?;
+        Ok(1)
     }
 
     /// Execute one statement with bound parameters (`?1`, `?2`, ...). Values are never
@@ -491,11 +470,24 @@ impl DatabaseStore {
 
     /// Run `statements` (SQL, bound values) in one transaction: all of them take effect
     /// or none do. Returns the rows changed by each. On failure everything is rolled back
-    /// and the error carries the 0-based index of the statement that failed.
+    /// and the error carries the 0-based index of the statement that failed. A statement that
+    /// begins or ends a transaction is refused before anything runs.
     pub fn transaction(
         &self,
         statements: &[(String, Vec<serde_json::Value>)],
     ) -> Result<Vec<usize>, (usize, StoreError)> {
+        if let Some(i) = statements
+            .iter()
+            .position(|(sql, _)| controls_transaction(sql))
+        {
+            return Err((
+                i,
+                StoreError::InvalidInput(
+                    "a transaction may not contain BEGIN, COMMIT, ROLLBACK, SAVEPOINT or RELEASE"
+                        .to_string(),
+                ),
+            ));
+        }
         if let Some(p) = self.postgres() {
             return p.transaction(statements);
         }
@@ -726,13 +718,13 @@ impl DatabaseStore {
         if non_empty.is_empty() {
             return "TEXT";
         }
+        if !non_empty.iter().all(|s| is_number(s)) {
+            return "TEXT";
+        }
         if non_empty.iter().all(|s| s.parse::<i64>().is_ok()) {
             return "INTEGER";
         }
-        if non_empty.iter().all(|s| s.parse::<f64>().is_ok()) {
-            return "REAL";
-        }
-        "TEXT"
+        "REAL"
     }
 
     /// Import a CSV string into a SQLite table, inferring column types and inserting in a transaction.
@@ -787,7 +779,6 @@ impl DatabaseStore {
                 col_defs.join(", ")
             )
         };
-        conn.execute(&create_sql, [])?;
 
         let quoted_cols: Vec<String> = col_names.iter().map(|c| format!("\"{c}\"")).collect();
         let placeholders: Vec<String> = (1..=col_names.len()).map(|i| format!("?{i}")).collect();
@@ -797,28 +788,25 @@ impl DatabaseStore {
             placeholders.join(", ")
         );
 
-        conn.execute("BEGIN IMMEDIATE;", [])?;
-        let mut inserted = 0usize;
-        for row in &data_rows {
-            let mut params: Vec<rusqlite::types::Value> = Vec::with_capacity(col_names.len());
-            for idx in 0..col_names.len() {
-                let raw = row.get(idx).map(|s| s.as_str()).unwrap_or("");
-                if raw.is_empty() {
-                    params.push(rusqlite::types::Value::Null);
-                } else if let Ok(n) = raw.parse::<i64>() {
-                    params.push(rusqlite::types::Value::Integer(n));
-                } else if let Ok(f) = raw.parse::<f64>() {
-                    params.push(rusqlite::types::Value::Real(f));
-                } else {
-                    params.push(rusqlite::types::Value::Text(raw.to_string()));
+        in_transaction(&conn, || {
+            conn.execute(&create_sql, [])?;
+            let mut inserted = 0usize;
+            for row in &data_rows {
+                let mut params: Vec<rusqlite::types::Value> = Vec::with_capacity(col_names.len());
+                for idx in 0..col_names.len() {
+                    let raw = row.get(idx).map(|s| s.as_str()).unwrap_or("");
+                    params.push(if raw.is_empty() {
+                        rusqlite::types::Value::Null
+                    } else {
+                        // SQLite makes it a number where the column has a number type.
+                        rusqlite::types::Value::Text(raw.to_string())
+                    });
                 }
+                conn.execute(&insert_sql, rusqlite::params_from_iter(params.iter()))?;
+                inserted += 1;
             }
-            conn.execute(&insert_sql, rusqlite::params_from_iter(params.iter()))?;
-            inserted += 1;
-        }
-        conn.execute("COMMIT;", [])?;
-
-        Ok(inserted)
+            Ok(inserted)
+        })
     }
 
     /// Import a JSON array of objects into a SQLite table in a single transaction.
@@ -909,7 +897,6 @@ impl DatabaseStore {
                 col_defs.join(", ")
             )
         };
-        conn.execute(&create_sql, [])?;
 
         let quoted_cols: Vec<String> = col_names.iter().map(|c| format!("\"{c}\"")).collect();
         let placeholders: Vec<String> = (1..=col_names.len()).map(|i| format!("?{i}")).collect();
@@ -919,37 +906,37 @@ impl DatabaseStore {
             placeholders.join(", ")
         );
 
-        conn.execute("BEGIN IMMEDIATE;", [])?;
-        let mut inserted = 0usize;
-        for item in arr {
-            let mut params: Vec<rusqlite::types::Value> = Vec::with_capacity(raw_keys.len());
-            for raw_key in &raw_keys {
-                let val = item.get(raw_key).unwrap_or(&serde_json::Value::Null);
-                let sql_val = match val {
-                    serde_json::Value::Null => rusqlite::types::Value::Null,
-                    serde_json::Value::Bool(b) => {
-                        rusqlite::types::Value::Integer(if *b { 1 } else { 0 })
-                    }
-                    serde_json::Value::Number(n) => {
-                        if let Some(i) = n.as_i64() {
-                            rusqlite::types::Value::Integer(i)
-                        } else if let Some(f) = n.as_f64() {
-                            rusqlite::types::Value::Real(f)
-                        } else {
-                            rusqlite::types::Value::Text(n.to_string())
+        in_transaction(&conn, || {
+            conn.execute(&create_sql, [])?;
+            let mut inserted = 0usize;
+            for item in arr {
+                let mut params: Vec<rusqlite::types::Value> = Vec::with_capacity(raw_keys.len());
+                for raw_key in &raw_keys {
+                    let val = item.get(raw_key).unwrap_or(&serde_json::Value::Null);
+                    let sql_val = match val {
+                        serde_json::Value::Null => rusqlite::types::Value::Null,
+                        serde_json::Value::Bool(b) => {
+                            rusqlite::types::Value::Integer(if *b { 1 } else { 0 })
                         }
-                    }
-                    serde_json::Value::String(s) => rusqlite::types::Value::Text(s.clone()),
-                    other => rusqlite::types::Value::Text(other.to_string()),
-                };
-                params.push(sql_val);
+                        serde_json::Value::Number(n) => {
+                            if let Some(i) = n.as_i64() {
+                                rusqlite::types::Value::Integer(i)
+                            } else if let Some(f) = n.as_f64() {
+                                rusqlite::types::Value::Real(f)
+                            } else {
+                                rusqlite::types::Value::Text(n.to_string())
+                            }
+                        }
+                        serde_json::Value::String(s) => rusqlite::types::Value::Text(s.clone()),
+                        other => rusqlite::types::Value::Text(other.to_string()),
+                    };
+                    params.push(sql_val);
+                }
+                conn.execute(&insert_sql, rusqlite::params_from_iter(params.iter()))?;
+                inserted += 1;
             }
-            conn.execute(&insert_sql, rusqlite::params_from_iter(params.iter()))?;
-            inserted += 1;
-        }
-        conn.execute("COMMIT;", [])?;
-
-        Ok(inserted)
+            Ok(inserted)
+        })
     }
 
     /// Inspect columns and foreign keys for a specific table.
@@ -1489,69 +1476,7 @@ impl DatabaseStore {
             vacuum_succeeded: vacuum_ok,
             salvage_path: None,
             final_health_status: final_diag.status,
-        })
-    }
-
-    /// Salvage database: dump surviving table definitions and records into a fresh clean database file.
-    pub fn salvage_to(&self, target_path: &str) -> Result<RepairReport, StoreError> {
-        self.sqlite_only("salvage")?;
-        let clean_store = DatabaseStore::open(target_path)?;
-        let full_schema = self.inspect_all()?;
-        let mut total_recovered_rows = 0;
-
-        for tbl in &full_schema.tables {
-            // Re-create table schema in clean store
-            let mut col_defs = Vec::new();
-            for col in &tbl.columns {
-                let pk_str = if col.pk { " PRIMARY KEY" } else { "" };
-                let notnull_str = if col.notnull { " NOT NULL" } else { "" };
-                col_defs.push(format!(
-                    "\"{}\" {}{}{}",
-                    col.name, col.data_type, pk_str, notnull_str
-                ));
-            }
-            let ddl = format!(
-                "CREATE TABLE IF NOT EXISTS \"{}\" ({});",
-                tbl.name,
-                col_defs.join(", ")
-            );
-            let _ = clean_store.execute(&ddl);
-
-            // Copy rows row-by-row with native values and bound parameters, so BLOBs,
-            // REALs and quotes survive (the display-oriented `query` turns BLOBs into hex text).
-            if let Ok((columns, rows)) = self.query_raw(&format!("SELECT * FROM \"{}\";", tbl.name))
-            {
-                if columns.is_empty() {
-                    continue;
-                }
-                let col_names: Vec<String> = columns.iter().map(|c| format!("\"{c}\"")).collect();
-                let placeholders: Vec<String> =
-                    (1..=columns.len()).map(|i| format!("?{i}")).collect();
-                let ins = format!(
-                    "INSERT OR IGNORE INTO \"{}\" ({}) VALUES ({});",
-                    tbl.name,
-                    col_names.join(", "),
-                    placeholders.join(", ")
-                );
-                for row in &rows {
-                    if let Ok(changed) = clean_store.execute_raw_params(&ins, row) {
-                        total_recovered_rows += changed;
-                    }
-                }
-            }
-        }
-
-        let final_diag = clean_store.diagnose()?;
-
-        Ok(RepairReport {
-            action_taken: format!(
-                "salvage_dump (recovered {total_recovered_rows} rows to new file)"
-            ),
-            indexes_rebuilt: true,
-            orphans_purged: 0,
-            vacuum_succeeded: true,
-            salvage_path: Some(target_path.to_string()),
-            final_health_status: final_diag.status,
+            losses: Vec::new(),
         })
     }
 }
