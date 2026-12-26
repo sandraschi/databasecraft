@@ -408,16 +408,30 @@ fn csv_numbers_stay_numbers_in_a_column_without_a_type() -> TestResult {
 
 #[tokio::test]
 async fn a_view_is_refused_before_a_trigger_can_write() -> TestResult {
+    for temp in ["", "TEMP"] {
+        let store = DatabaseStore::open_in_memory()?;
+        store.execute(&format!(
+            "CREATE TABLE t (id INTEGER PRIMARY KEY, n TEXT); INSERT INTO t VALUES (1, 'a');
+         CREATE {temp} VIEW v AS SELECT id, n FROM t;
+         CREATE {temp} TRIGGER tv INSTEAD OF UPDATE ON v
+         BEGIN UPDATE t SET n = new.n WHERE id = old.id; END;"
+        ))?;
+        let res = update(&store, "v", ("id", json!(1)), "n", json!("b")).await;
+        assert_eq!(res["success"], false, "{res}");
+        assert!(res.to_string().contains("view"), "{res}");
+        assert_eq!(rows(&store, "SELECT n FROM t")?, json!([["a"]]));
+    }
+    Ok(())
+}
+
+#[test]
+fn csv_codes_stay_text_in_a_column_without_a_type() -> TestResult {
     let store = DatabaseStore::open_in_memory()?;
-    store.execute(
-        "CREATE TABLE t (id INTEGER PRIMARY KEY, n TEXT); INSERT INTO t VALUES (1, 'a');
-         CREATE VIEW v AS SELECT id, n FROM t;
-         CREATE TRIGGER tv INSTEAD OF UPDATE ON v
-         BEGIN UPDATE t SET n = new.n WHERE id = old.id; END;",
-    )?;
-    let res = update(&store, "v", ("id", json!(1)), "n", json!("b")).await;
-    assert_eq!(res["success"], false, "{res}");
-    assert!(res.to_string().contains("view"), "{res}");
-    assert_eq!(rows(&store, "SELECT n FROM t")?, json!([["a"]]));
+    store.execute("CREATE TABLE ex (id INTEGER PRIMARY KEY, code)")?;
+    store.import_csv_str("ex", "code\n12E4\n1e999\n0.12345678901234567890\n-2.5\n")?;
+    assert_eq!(
+        rows(&store, "SELECT code FROM ex ORDER BY id")?,
+        json!([["12E4"], ["1e999"], ["0.12345678901234567890"], [-2.5]])
+    );
     Ok(())
 }

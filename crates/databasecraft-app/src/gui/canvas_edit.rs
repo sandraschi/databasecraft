@@ -327,7 +327,10 @@ impl DatabaseCraftGui {
                     self.load_table_data(t);
                 }
             } else {
-                self.cell_undo_stack.push(mutation);
+                // Only a busy file is worth another try. Kept otherwise, it would block earlier ones.
+                if res.to_string().contains("locked") {
+                    self.cell_undo_stack.push(mutation);
+                }
                 self.status_message = tlf!("Cell update failed: {error}", "error" => res["error"]);
             }
         }
@@ -353,7 +356,10 @@ impl DatabaseCraftGui {
                     self.load_table_data(t);
                 }
             } else {
-                self.cell_redo_stack.push(mutation);
+                // Only a busy file is worth another try. Kept otherwise, it would block earlier ones.
+                if res.to_string().contains("locked") {
+                    self.cell_redo_stack.push(mutation);
+                }
                 self.status_message = tlf!("Cell update failed: {error}", "error" => res["error"]);
             }
         }

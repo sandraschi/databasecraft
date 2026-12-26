@@ -33,7 +33,7 @@ use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
-use write_guard::{controls_transaction, in_transaction, is_number};
+use write_guard::{controls_transaction, in_transaction, is_number, is_plain_number};
 
 #[derive(Debug)]
 pub enum StoreError {
@@ -809,13 +809,13 @@ impl DatabaseStore {
                     } else if let Some(n) = raw
                         .parse::<i64>()
                         .ok()
-                        .filter(|_| *untyped && is_number(raw))
+                        .filter(|_| *untyped && is_plain_number(raw))
                     {
                         rusqlite::types::Value::Integer(n)
                     } else if let Some(n) = raw
                         .parse::<f64>()
                         .ok()
-                        .filter(|_| *untyped && is_number(raw))
+                        .filter(|_| *untyped && is_plain_number(raw))
                     {
                         rusqlite::types::Value::Real(n)
                     } else {

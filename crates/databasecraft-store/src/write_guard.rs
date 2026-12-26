@@ -24,7 +24,9 @@ impl DatabaseStore {
         if sqlite {
             // A trigger behind a view writes without reporting how many rows it changed.
             let view = self.query_params(
-                "SELECT 1 FROM sqlite_master WHERE type = 'view' AND name = ?1 COLLATE NOCASE",
+                "SELECT 1 FROM (SELECT type, name FROM sqlite_master
+                 UNION ALL SELECT type, name FROM sqlite_temp_master)
+                 WHERE type = 'view' AND name = ?1 COLLATE NOCASE",
                 &[Value::from(table)],
             )?;
             if !view.rows.is_empty() {
@@ -184,6 +186,14 @@ pub(crate) fn is_number(text: &str) -> bool {
         } else {
             text.parse::<f64>().is_ok()
         }
+}
+
+/// A number that is surely one: no exponent, and no more digits than a real number can hold.
+/// For columns whose type does not say whether they hold numbers or codes.
+pub(crate) fn is_plain_number(text: &str) -> bool {
+    let digits = text.chars().filter(char::is_ascii_digit).count();
+    let plain = |c: char| c.is_ascii_digit() || "-.".contains(c);
+    is_number(text) && text.chars().all(plain) && (digits <= 15 || !text.contains('.'))
 }
 
 #[cfg(test)]

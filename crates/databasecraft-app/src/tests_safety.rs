@@ -210,16 +210,30 @@ fn a_changed_key_can_be_undone_and_redone() -> TestResult {
 }
 
 #[test]
-fn an_undo_that_fails_says_so_and_can_be_tried_again() -> TestResult {
-    let mut gui = window(TABLE, "t")?;
-    edit(&mut gui, "txt", "x", "y");
-    gui.store.execute("DELETE FROM t")?;
+fn an_undo_that_cannot_work_says_so_and_does_not_block_earlier_ones() -> TestResult {
+    let mut gui = window(
+        "CREATE TABLE t (id INTEGER PRIMARY KEY, txt TEXT);
+         INSERT INTO t VALUES (1, 'one'), (2, 'two');",
+        "t",
+    )?;
+    for (id, old) in [(1, "one"), (2, "two")] {
+        gui.start_cell_edit("t".into(), "id".into(), json!(id), "txt".into(), old.into());
+        if let Some(edit) = gui.active_cell_edit.as_mut() {
+            edit.edit_str = "new".to_string();
+        }
+        gui.commit_cell_edit();
+    }
+    gui.store.execute("DELETE FROM t WHERE id = 2")?;
     gui.undo_cell_mutation();
-    assert_eq!(gui.cell_undo_stack.len(), 1);
     assert!(
         gui.status_message.contains("failed"),
         "{}",
         gui.status_message
+    );
+    gui.undo_cell_mutation();
+    assert_eq!(
+        json!(gui.store.query("SELECT txt FROM t")?.rows),
+        json!([["one"]])
     );
     Ok(())
 }
