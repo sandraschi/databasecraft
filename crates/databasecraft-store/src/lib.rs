@@ -790,13 +790,34 @@ impl DatabaseStore {
 
         in_transaction(&conn, || {
             conn.execute(&create_sql, [])?;
+            // A column without a type keeps what it is given, so numbers must arrive as numbers.
+            let untyped = conn
+                .prepare("SELECT lower(name) FROM pragma_table_info(?1) WHERE upper(type) IN ('', 'BLOB')")?
+                .query_map([table_name], |r| r.get::<_, String>(0))?
+                .collect::<Result<Vec<_>, _>>()?;
+            let untyped: Vec<bool> = col_names
+                .iter()
+                .map(|c| untyped.contains(&c.to_ascii_lowercase()))
+                .collect();
             let mut inserted = 0usize;
             for row in &data_rows {
                 let mut params: Vec<rusqlite::types::Value> = Vec::with_capacity(col_names.len());
-                for idx in 0..col_names.len() {
+                for (idx, untyped) in untyped.iter().enumerate() {
                     let raw = row.get(idx).map(|s| s.as_str()).unwrap_or("");
                     params.push(if raw.is_empty() {
                         rusqlite::types::Value::Null
+                    } else if let Some(n) = raw
+                        .parse::<i64>()
+                        .ok()
+                        .filter(|_| *untyped && is_number(raw))
+                    {
+                        rusqlite::types::Value::Integer(n)
+                    } else if let Some(n) = raw
+                        .parse::<f64>()
+                        .ok()
+                        .filter(|_| *untyped && is_number(raw))
+                    {
+                        rusqlite::types::Value::Real(n)
                     } else {
                         // SQLite makes it a number where the column has a number type.
                         rusqlite::types::Value::Text(raw.to_string())

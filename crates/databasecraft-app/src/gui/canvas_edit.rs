@@ -303,11 +303,17 @@ impl DatabaseCraftGui {
 
     pub fn undo_cell_mutation(&mut self) {
         if let Some(mutation) = self.cell_undo_stack.pop() {
+            // An edit of the key itself: the row now goes by the new key.
+            let key = if mutation.col.eq_ignore_ascii_case(&mutation.pk_col) {
+                &mutation.new_val
+            } else {
+                &mutation.pk_val
+            };
             let res = self.runtime.block_on(dispatch(
                 Command::UpdateCell {
                     table: mutation.table.clone(),
                     pk_col: mutation.pk_col.clone(),
-                    pk_val: mutation.pk_val.clone(),
+                    pk_val: key.clone(),
                     col: mutation.col.clone(),
                     new_val: mutation.old_val.clone(),
                 },
@@ -320,6 +326,9 @@ impl DatabaseCraftGui {
                 if let Some(ref t) = self.selected_table.clone() {
                     self.load_table_data(t);
                 }
+            } else {
+                self.cell_undo_stack.push(mutation);
+                self.status_message = tlf!("Cell update failed: {error}", "error" => res["error"]);
             }
         }
     }
@@ -343,6 +352,9 @@ impl DatabaseCraftGui {
                 if let Some(ref t) = self.selected_table.clone() {
                     self.load_table_data(t);
                 }
+            } else {
+                self.cell_redo_stack.push(mutation);
+                self.status_message = tlf!("Cell update failed: {error}", "error" => res["error"]);
             }
         }
     }

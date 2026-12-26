@@ -1678,6 +1678,28 @@ fn run_mcp_attach(port: u16) {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_cell_value_from_the_command_line_follows_the_column() -> Result<(), String> {
+        let store = DatabaseStore::open_in_memory().map_err(|e| e.to_string())?;
+        store
+            .execute("CREATE TABLE t (code TEXT, n INTEGER); INSERT INTO t VALUES ('a', 1);")
+            .map_err(|e| e.to_string())?;
+        assert_eq!(cell_arg(&store, "t", "code", "007"), json!("007"));
+        assert_eq!(cell_arg(&store, "t", "code", "42"), json!("42"));
+        // A number column stores a number.
+        let new = cell_arg(&store, "t", "n", "42");
+        store
+            .replace_cell("t", "code", &json!("a"), "n", &new)
+            .map_err(|e| e.to_string())?;
+        let stored = store
+            .query("SELECT n, typeof(n) FROM t")
+            .map_err(|e| e.to_string())?;
+        assert_eq!(json!(stored.rows), json!([[42, "integer"]]));
+        assert_eq!(cell_arg(&store, "t", "code", "null"), Value::Null);
+        assert_eq!(cell_arg(&store, "t", "code", "\"null\""), json!("null"));
+        Ok(())
+    }
+
     fn tool_names() -> Vec<String> {
         tools_list()
             .as_array()

@@ -21,6 +21,18 @@ impl DatabaseStore {
         }
         // Qualified names: SQLite reads an unknown "name" on its own as a text value.
         let sqlite = self.dialect() == SqlDialect::Sqlite;
+        if sqlite {
+            // A trigger behind a view writes without reporting how many rows it changed.
+            let view = self.query_params(
+                "SELECT 1 FROM sqlite_master WHERE type = 'view' AND name = ?1 COLLATE NOCASE",
+                &[Value::from(table)],
+            )?;
+            if !view.rows.is_empty() {
+                return Err(StoreError::InvalidInput(format!(
+                    "'{table}' is a view, nothing was changed; edit the table it reads from"
+                )));
+            }
+        }
         let kind = if sqlite {
             format!(", typeof(\"{table}\".\"{col}\")")
         } else {
@@ -68,35 +80,76 @@ impl DatabaseStore {
         )?;
         if changed != 1 {
             return Err(StoreError::NotFound(format!(
-                "the row with {pk_col} = {pk_val} in '{table}' was changed by another program"
+                "nothing was changed: the row with {pk_col} = {pk_val} in '{table}' is gone, or a \
+                 trigger refused the edit"
             )));
         }
         Ok(old)
     }
 }
 
-/// Whether a statement would begin or end a transaction itself.
+/// Whether a statement would begin or end a transaction itself. Databases read comments
+/// differently, so a statement counts when any of them would see such a command.
 pub(crate) fn controls_transaction(sql: &str) -> bool {
+    [(false, false), (false, true), (true, false), (true, true)]
+        .iter()
+        .any(|(nested, cr_ends)| {
+            matches!(
+                first_word(sql, *nested, *cr_ends).as_str(),
+                "BEGIN"
+                    | "START"
+                    | "COMMIT"
+                    | "END"
+                    | "ROLLBACK"
+                    | "ABORT"
+                    | "SAVEPOINT"
+                    | "RELEASE"
+                    | "PREPARE"
+            )
+        })
+}
+
+/// The first word after comments. Postgres nests block comments (`nested`) and ends a line
+/// comment at a carriage return (`cr_ends`); SQLite does neither.
+fn first_word(sql: &str, nested: bool, cr_ends: bool) -> String {
     let mut rest = sql;
     loop {
         rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == ';' || c == '\u{feff}');
         rest = if let Some(comment) = rest.strip_prefix("--") {
-            comment.split_once('\n').map_or("", |(_, after)| after)
+            comment
+                .split_once(|c| c == '\n' || (cr_ends && c == '\r'))
+                .map_or("", |(_, after)| after)
         } else if let Some(comment) = rest.strip_prefix("/*") {
-            comment.split_once("*/").map_or("", |(_, after)| after)
+            after_block(comment, nested)
         } else {
             break;
         };
     }
-    let word: String = rest
-        .chars()
+    rest.chars()
         .take_while(char::is_ascii_alphabetic)
         .collect::<String>()
-        .to_ascii_uppercase();
-    matches!(
-        word.as_str(),
-        "BEGIN" | "START" | "COMMIT" | "END" | "ROLLBACK" | "ABORT" | "SAVEPOINT" | "RELEASE"
-    )
+        .to_ascii_uppercase()
+}
+
+fn after_block(comment: &str, nested: bool) -> &str {
+    let mut rest = comment;
+    let mut depth = 1;
+    while depth > 0 {
+        let Some(end) = rest.find("*/") else {
+            return "";
+        };
+        match rest.find("/*").filter(|start| nested && *start < end) {
+            Some(start) => {
+                depth += 1;
+                rest = &rest[start + 2..];
+            }
+            None => {
+                depth -= 1;
+                rest = &rest[end + 2..];
+            }
+        }
+    }
+    rest
 }
 
 /// Run `work` in one transaction: committed when it succeeds, rolled back when it fails.
@@ -131,4 +184,29 @@ pub(crate) fn is_number(text: &str) -> bool {
         } else {
             text.parse::<f64>().is_ok()
         }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::controls_transaction;
+
+    #[test]
+    fn a_comment_does_not_hide_the_end_of_a_transaction() {
+        // Postgres nests block comments and ends a line comment at a carriage return.
+        for sql in [
+            "/* /* */ */ COMMIT",
+            "--x\rCOMMIT",
+            "--x\rSELECT\nCOMMIT",
+            "PREPARE TRANSACTION 'x'",
+        ] {
+            assert!(controls_transaction(sql), "{sql:?}");
+        }
+        for sql in [
+            "/* COMMIT */ SELECT 1",
+            "-- COMMIT\nSELECT 1",
+            "UPDATE t SET a = 'COMMIT'",
+        ] {
+            assert!(!controls_transaction(sql), "{sql:?}");
+        }
+    }
 }

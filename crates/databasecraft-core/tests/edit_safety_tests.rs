@@ -296,3 +296,128 @@ async fn salvage_never_writes_into_an_existing_file() -> TestResult {
     assert_eq!(rows(&mine, "SELECT x FROM t")?, json!([[1]]));
     Ok(())
 }
+
+#[tokio::test]
+async fn salvage_says_when_the_source_has_damaged_pages() -> TestResult {
+    let scratch = Scratch::new()?;
+    let file = scratch.path("src.db");
+    let page = {
+        let src = DatabaseStore::open(&file)?;
+        src.execute(
+            "PRAGMA journal_mode = DELETE; CREATE TABLE t (id INTEGER PRIMARY KEY, x TEXT);
+             INSERT INTO t WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20)
+             SELECT i, 'row' || i FROM n;",
+        )?;
+        let r = rows(
+            &src,
+            "SELECT rootpage, (SELECT page_size FROM pragma_page_size)
+             FROM sqlite_master WHERE name = 't'",
+        )?;
+        (r[0][0].as_u64().ok_or("page")? - 1) * r[0][1].as_u64().ok_or("size")?
+    };
+    // The page now claims to hold 5 rows, which reads without any error.
+    let mut bytes = std::fs::read(&file)?;
+    let at = usize::try_from(page)? + 3;
+    bytes[at..at + 2].copy_from_slice(&[0, 5]);
+    std::fs::write(&file, bytes)?;
+
+    let src = DatabaseStore::open(&file)?;
+    let res = salvage(&src, &scratch.path("copy.db")).await;
+    assert_ne!(res["report"]["losses"], json!([]), "{res}");
+    assert_eq!(res["report"]["final_health_status"], "INCOMPLETE", "{res}");
+    Ok(())
+}
+
+#[tokio::test]
+async fn salvage_reads_the_table_and_not_a_stale_index() -> TestResult {
+    let scratch = Scratch::new()?;
+    let src = DatabaseStore::open(scratch.path("src.db"))?;
+    src.execute(
+        "CREATE TABLE t (id INTEGER PRIMARY KEY, a TEXT, g TEXT AS (a || 'x'));
+         INSERT INTO t (a) VALUES ('a'), ('b');
+         CREATE INDEX ix ON t (a);
+         PRAGMA writable_schema = ON;
+         UPDATE sqlite_master SET sql = 'CREATE INDEX ix ON t (a) WHERE id < 3' WHERE name = 'ix';
+         PRAGMA writable_schema = RESET;
+         INSERT INTO t (a) VALUES ('c'), ('d');
+         PRAGMA writable_schema = ON;
+         UPDATE sqlite_master SET sql = 'CREATE INDEX ix ON t (a)' WHERE name = 'ix';
+         PRAGMA writable_schema = RESET;",
+    )?;
+    let target = scratch.path("copy.db");
+    let res = salvage(&src, &target).await;
+    assert_eq!(res["report"]["losses"], json!([]), "{res}");
+    let copy = DatabaseStore::open(&target)?;
+    assert_eq!(
+        rows(&copy, "SELECT count(*) FROM t NOT INDEXED")?,
+        json!([[4]])
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn salvage_counts_rows_that_a_conflict_clause_would_drop() -> TestResult {
+    for clause in ["IGNORE", "ROLLBACK", "REPLACE"] {
+        let scratch = Scratch::new()?;
+        let src = DatabaseStore::open(scratch.path("src.db"))?;
+        src.execute(&format!(
+            "CREATE TABLE t (id INTEGER PRIMARY KEY, x TEXT);
+             INSERT INTO t VALUES (1, 'a'), (2, NULL), (3, 'c');
+             PRAGMA writable_schema = ON;
+             UPDATE sqlite_master SET sql =
+               'CREATE TABLE t (id INTEGER PRIMARY KEY, x TEXT NOT NULL ON CONFLICT {clause})'
+             WHERE name = 't';
+             PRAGMA writable_schema = RESET;"
+        ))?;
+        let target = scratch.path("copy.db");
+        let res = salvage(&src, &target).await;
+        assert_eq!(res["success"], true, "{clause}: {res}");
+        let losses = res["report"]["losses"].to_string();
+        assert!(losses.contains("1 rows not copied"), "{clause}: {res}");
+        let action = res["report"]["action_taken"].to_string();
+        assert!(action.contains("recovered 2 rows"), "{clause}: {res}");
+        let copy = DatabaseStore::open(&target)?;
+        assert_eq!(rows(&copy, "SELECT count(*) FROM t")?, json!([[2]]));
+    }
+    Ok(())
+}
+
+#[test]
+fn csv_numbers_stay_numbers_in_a_column_without_a_type() -> TestResult {
+    let store = DatabaseStore::open_in_memory()?;
+    store.execute(
+        "CREATE TABLE ex (id INTEGER PRIMARY KEY, amount, note TEXT);
+         INSERT INTO ex VALUES (1, 100, 'x');",
+    )?;
+    store.import_csv_str("ex", "amount,note\n9,007\n250,5\n007,a\n1.5,b\n")?;
+    assert_eq!(
+        rows(
+            &store,
+            "SELECT amount, typeof(amount), note FROM ex ORDER BY id"
+        )?,
+        json!([
+            [100, "integer", "x"],
+            [9, "integer", "007"],
+            [250, "integer", "5"],
+            ["007", "text", "a"],
+            [1.5, "real", "b"]
+        ])
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_view_is_refused_before_a_trigger_can_write() -> TestResult {
+    let store = DatabaseStore::open_in_memory()?;
+    store.execute(
+        "CREATE TABLE t (id INTEGER PRIMARY KEY, n TEXT); INSERT INTO t VALUES (1, 'a');
+         CREATE VIEW v AS SELECT id, n FROM t;
+         CREATE TRIGGER tv INSTEAD OF UPDATE ON v
+         BEGIN UPDATE t SET n = new.n WHERE id = old.id; END;",
+    )?;
+    let res = update(&store, "v", ("id", json!(1)), "n", json!("b")).await;
+    assert_eq!(res["success"], false, "{res}");
+    assert!(res.to_string().contains("view"), "{res}");
+    assert_eq!(rows(&store, "SELECT n FROM t")?, json!([["a"]]));
+    Ok(())
+}

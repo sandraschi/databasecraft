@@ -89,7 +89,7 @@ fn copy_all(src: &Connection, target: &Path) -> Result<(usize, Vec<String>), Sto
         .collect::<Result<HashMap<String, (String, bool)>, _>>()?;
     let kind_of = |name: &str| kinds.get(name).map_or("table", |k| k.0.as_str());
 
-    let mut losses = Vec::new();
+    let mut losses = page_damage(src);
     let mut total = 0;
     dst.execute_batch("BEGIN")?;
 
@@ -131,6 +131,45 @@ fn copy_all(src: &Connection, target: &Path) -> Result<(usize, Vec<String>), Sto
     }
     dst.execute_batch("COMMIT")?;
     Ok((total, losses))
+}
+
+/// Damage in the source that can hide rows without any error while reading. Rows are read from
+/// the tables themselves, so an index that does not match its table costs nothing.
+fn page_damage(src: &Connection) -> Vec<String> {
+    let found = src
+        .prepare("PRAGMA integrity_check(100000)")
+        .and_then(|mut stmt| {
+            stmt.query_map([], |r| r.get::<_, String>(0))?
+                .collect::<Result<Vec<_>, _>>()
+        });
+    let messages = match found {
+        Ok(messages) => messages.join("\n"),
+        Err(e) => e.to_string(),
+    };
+    const NO_LOSS: [&str; 8] = [
+        "missing from index",
+        "wrong # of entries in index",
+        "non-unique entry in index",
+        "values differ from index",
+        "imprecise floating-point",
+        " value in ",
+        "CHECK constraint failed",
+        "inverted index",
+    ];
+    let damage: Vec<&str> = messages
+        .lines()
+        .filter(|m| *m != "ok" && !m.starts_with("***") && !m.is_empty())
+        .filter(|m| !NO_LOSS.iter().any(|known| m.contains(known)))
+        .collect();
+    let mut out: Vec<String> = damage
+        .iter()
+        .take(5)
+        .map(|m| format!("the source file is damaged, rows may be missing: {m}"))
+        .collect();
+    if damage.len() > 5 {
+        out.push(format!("... and {} more damaged places", damage.len() - 5));
+    }
+    out
 }
 
 /// Copy the rows of one table byte for byte, as far as they can be read. `replace` empties
@@ -187,10 +226,14 @@ fn try_copy_rows(
     if replace {
         dst.execute(&format!("DELETE FROM {name}"), [])?;
     }
+    // OR ABORT: a conflict clause of the table may not drop a row unseen or end the transaction.
+    // NOT INDEXED: a stale index would hide rows that the table still has.
     let marks = vec!["?"; names.len()].join(", ");
     let names = names.join(", ");
-    let mut insert = dst.prepare(&format!("INSERT INTO {name} ({names}) VALUES ({marks})"))?;
-    let mut select = src.prepare(&format!("SELECT {names} FROM {name}"))?;
+    let mut insert = dst.prepare(&format!(
+        "INSERT OR ABORT INTO {name} ({names}) VALUES ({marks})"
+    ))?;
+    let mut select = src.prepare(&format!("SELECT {names} FROM {name} NOT INDEXED"))?;
     let width = select.column_count();
     let mut refused = 0;
     let mut first_refusal = String::new();

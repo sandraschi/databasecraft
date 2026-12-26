@@ -182,3 +182,44 @@ fn a_row_without_its_key_cannot_be_edited() -> TestResult {
     assert!(gui.active_cell_edit.is_none());
     Ok(())
 }
+
+#[test]
+fn a_changed_key_can_be_undone_and_redone() -> TestResult {
+    let mut gui = window(TABLE, "t")?;
+    let ids = |gui: &gui::DatabaseCraftGui| gui.store.query("SELECT id FROM t ORDER BY id");
+    let before = ids(&gui)?.rows;
+    let key = before[0][0].clone();
+    gui.start_cell_edit(
+        "t".into(),
+        "id".into(),
+        key.clone(),
+        "id".into(),
+        key.to_string(),
+    );
+    if let Some(edit) = gui.active_cell_edit.as_mut() {
+        edit.edit_str = "77".to_string();
+    }
+    gui.commit_cell_edit();
+    let changed = ids(&gui)?.rows;
+    assert!(changed.iter().any(|r| r[0] == json!(77)), "{changed:?}");
+    gui.undo_cell_mutation();
+    assert_eq!(ids(&gui)?.rows, before);
+    gui.redo_cell_mutation();
+    assert_eq!(ids(&gui)?.rows, changed);
+    Ok(())
+}
+
+#[test]
+fn an_undo_that_fails_says_so_and_can_be_tried_again() -> TestResult {
+    let mut gui = window(TABLE, "t")?;
+    edit(&mut gui, "txt", "x", "y");
+    gui.store.execute("DELETE FROM t")?;
+    gui.undo_cell_mutation();
+    assert_eq!(gui.cell_undo_stack.len(), 1);
+    assert!(
+        gui.status_message.contains("failed"),
+        "{}",
+        gui.status_message
+    );
+    Ok(())
+}
