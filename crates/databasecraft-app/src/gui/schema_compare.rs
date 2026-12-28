@@ -3,10 +3,6 @@
 use super::*;
 use crate::connections::Target;
 
-const RED: Color32 = Color32::from_rgb(239, 68, 68);
-const GREEN: Color32 = Color32::from_rgb(52, 211, 153);
-const AMBER: Color32 = Color32::from_rgb(245, 158, 11);
-
 impl DatabaseCraftGui {
     /// Compare with `other` (a database file path or a postgres:// URL).
     pub fn compare_schema_with(&mut self, other: &str) {
@@ -88,7 +84,7 @@ impl DatabaseCraftGui {
                 });
                 if let Some(res) = &self.schema_diff_result {
                     ui.add_space(4.0);
-                    show_diff(ui, res);
+                    show_diff(ui, res, &self.skin.palette());
                 }
             });
         match compare {
@@ -101,10 +97,10 @@ impl DatabaseCraftGui {
 }
 
 /// The result in words: this database is "here", the other one "there".
-fn show_diff(ui: &mut egui::Ui, res: &Value) {
+fn show_diff(ui: &mut egui::Ui, res: &Value, palette: &skins::SkinPalette) {
     if res["success"] != true {
         ui.colored_label(
-            RED,
+            palette.accent_b,
             tlf!("Could not compare: {error}", "error" => res["error"].as_str().unwrap_or("?")),
         );
         return;
@@ -122,14 +118,17 @@ fn show_diff(ui: &mut egui::Ui, res: &Value) {
     ui.weak(tlf!("Compared with {other}", "other" => res["other"].as_str().unwrap_or("")));
     let same = d["tables_same"].as_u64().unwrap_or(0);
     if res["identical"] == true {
-        ui.colored_label(
-            GREEN,
-            tln!(
-                "✅ Same schema: {n} table matches.",
-                "✅ Same schema: all {n} tables match.",
-                same
-            ),
-        );
+        ui.horizontal(|ui| {
+            skins::status_led(ui, palette.accent_ok);
+            ui.colored_label(
+                palette.accent_ok,
+                tln!(
+                    "✅ Same schema: {n} table matches.",
+                    "✅ Same schema: all {n} tables match.",
+                    same
+                ),
+            );
+        });
         return;
     }
     ui.label(tln!(
@@ -140,14 +139,14 @@ fn show_diff(ui: &mut egui::Ui, res: &Value) {
     let only_here = names(&d["tables_only_left"]);
     if !only_here.is_empty() {
         ui.colored_label(
-            AMBER,
+            palette.accent_warn,
             tlf!("Tables only here: {tables}", "tables" => only_here.join(", ")),
         );
     }
     let only_there = names(&d["tables_only_right"]);
     if !only_there.is_empty() {
         ui.colored_label(
-            AMBER,
+            palette.accent_warn,
             tlf!("Tables only there: {tables}", "tables" => only_there.join(", ")),
         );
     }

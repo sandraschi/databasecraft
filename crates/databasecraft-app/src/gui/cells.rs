@@ -45,6 +45,17 @@ pub(super) fn render_status_pill(
         });
 }
 
+pub(super) fn mix_color(a: Color32, b: Color32, t: f32) -> Color32 {
+    let t = t.clamp(0.0, 1.0);
+    let blend = |x: u8, y: u8| ((x as f32) * (1.0 - t) + (y as f32) * t).round() as u8;
+    Color32::from_rgba_unmultiplied(
+        blend(a.r(), b.r()),
+        blend(a.g(), b.g()),
+        blend(a.b(), b.b()),
+        255,
+    )
+}
+
 #[derive(Debug, Clone, Copy)]
 pub(super) struct CanvasPalette {
     pub(super) is_dark: bool,
@@ -61,6 +72,10 @@ pub(super) struct CanvasPalette {
     pub(super) text_header: Color32,
     pub(super) accent_primary: Color32,
     pub(super) accent_selection: Color32,
+    pub(super) accent_ok: Color32,
+    pub(super) accent_info: Color32,
+    pub(super) accent_warn: Color32,
+    pub(super) accent_danger: Color32,
     pub(super) tier1_root_bg: Color32,
     pub(super) tier1_root_border: Color32,
     pub(super) tier1_root_text: Color32,
@@ -83,87 +98,78 @@ pub(super) struct CanvasPalette {
 }
 
 impl CanvasPalette {
-    pub(super) fn from_ui(ui: &egui::Ui) -> Self {
-        if ui.visuals().dark_mode {
-            Self::dark()
+    pub(super) fn from_skin(p: &skins::SkinPalette) -> Self {
+        let is_dark = !p.is_light;
+        let bg_canvas = p.canvas;
+        let bg_zebra = mix_color(p.canvas, p.card_fill, 0.55);
+        let bg_sub_even = mix_color(p.canvas, p.chassis, 0.35);
+        let bg_sub_odd = mix_color(p.canvas, p.card_fill, 0.72);
+        let bg_header = p.card_fill;
+        let bg_header_drag = mix_color(p.card_fill, p.accent_a, 0.24);
+        let border_hairline = p.card_border;
+        let border_parent_sep = mix_color(p.card_border, p.text_secondary, 0.38);
+
+        let tier_bg_t = if is_dark { 0.22 } else { 0.14 };
+        let tier_border_t = if is_dark { 0.62 } else { 0.45 };
+        let tier_text_t = if is_dark { 0.75 } else { 0.65 };
+        let tier2_t = if is_dark { 0.10 } else { 0.08 };
+
+        let lookup_accent = mix_color(p.accent_a, p.accent_b, 0.55);
+
+        Self {
+            is_dark,
+            bg_canvas,
+            bg_zebra,
+            bg_sub_even,
+            bg_sub_odd,
+            bg_header,
+            bg_header_drag,
+            border_hairline,
+            border_parent_sep,
+            text_primary: p.text_primary,
+            text_muted: p.text_secondary,
+            text_header: if is_dark { p.accent_ok } else { p.text_primary },
+            accent_primary: p.accent_ok,
+            accent_selection: p.accent_a,
+            accent_ok: p.accent_ok,
+            accent_info: p.accent_a,
+            accent_warn: p.accent_warn,
+            accent_danger: p.accent_b,
+            tier1_root_bg: mix_color(p.card_fill, p.accent_ok, tier_bg_t),
+            tier1_root_border: mix_color(p.card_border, p.accent_ok, tier_border_t),
+            tier1_root_text: mix_color(p.text_primary, p.accent_ok, tier_text_t),
+            tier1_lookup_bg: mix_color(p.card_fill, lookup_accent, tier_bg_t),
+            tier1_lookup_border: mix_color(p.card_border, lookup_accent, tier_border_t),
+            tier1_lookup_text: mix_color(p.text_primary, lookup_accent, tier_text_t),
+            tier1_sub_bg: mix_color(p.card_fill, p.accent_a, tier_bg_t),
+            tier1_sub_border: mix_color(p.card_border, p.accent_a, tier_border_t),
+            tier1_sub_text: mix_color(p.text_primary, p.accent_a, tier_text_t),
+            tier1_rollup_bg: mix_color(p.card_fill, p.accent_warn, tier_bg_t),
+            tier1_rollup_border: mix_color(p.card_border, p.accent_warn, tier_border_t),
+            tier1_rollup_text: mix_color(p.text_primary, p.accent_warn, tier_text_t),
+            tier2_lookup_bg: mix_color(p.canvas, lookup_accent, tier2_t),
+            tier2_sub_bg: mix_color(p.canvas, p.accent_a, tier2_t),
+            tier2_rollup_bg: mix_color(p.canvas, p.accent_warn, tier2_t),
+            currency_text: p.accent_ok,
+            number_text: p.text_primary,
+            qty_text: mix_color(p.text_primary, p.accent_a, 0.55),
+            pct_text: p.accent_a,
+        }
+    }
+
+    pub(super) fn pill_colors(&self, accent: Color32) -> (Color32, Color32, Color32) {
+        if self.is_dark {
+            (
+                Color32::from_rgba_unmultiplied(accent.r(), accent.g(), accent.b(), 45),
+                accent,
+                mix_color(accent, self.text_primary, 0.55),
+            )
         } else {
-            Self::light()
-        }
-    }
-
-    fn light() -> Self {
-        Self {
-            is_dark: false,
-            bg_canvas: Color32::from_rgb(255, 255, 255),
-            bg_zebra: Color32::from_rgb(248, 250, 252),
-            bg_sub_even: Color32::from_rgb(255, 255, 255),
-            bg_sub_odd: Color32::from_rgb(248, 250, 252),
-            bg_header: Color32::from_rgb(241, 245, 249),
-            bg_header_drag: Color32::from_rgb(219, 234, 254),
-            border_hairline: Color32::from_rgb(226, 232, 240),
-            border_parent_sep: Color32::from_rgb(203, 213, 225),
-            text_primary: Color32::from_rgb(15, 23, 42),
-            text_muted: Color32::from_rgb(100, 116, 139),
-            text_header: Color32::from_rgb(51, 65, 85),
-            accent_primary: Color32::from_rgb(15, 118, 110),
-            accent_selection: Color32::from_rgb(37, 99, 235),
-            tier1_root_bg: Color32::from_rgb(236, 253, 245),
-            tier1_root_border: Color32::from_rgb(167, 243, 208),
-            tier1_root_text: Color32::from_rgb(6, 95, 70),
-            tier1_lookup_bg: Color32::from_rgb(245, 243, 255),
-            tier1_lookup_border: Color32::from_rgb(221, 214, 254),
-            tier1_lookup_text: Color32::from_rgb(91, 33, 182),
-            tier1_sub_bg: Color32::from_rgb(239, 246, 255),
-            tier1_sub_border: Color32::from_rgb(191, 219, 254),
-            tier1_sub_text: Color32::from_rgb(30, 64, 175),
-            tier1_rollup_bg: Color32::from_rgb(255, 251, 235),
-            tier1_rollup_border: Color32::from_rgb(253, 230, 138),
-            tier1_rollup_text: Color32::from_rgb(146, 64, 14),
-            tier2_lookup_bg: Color32::from_rgb(250, 245, 255),
-            tier2_sub_bg: Color32::from_rgb(248, 250, 252),
-            tier2_rollup_bg: Color32::from_rgb(254, 252, 232),
-            currency_text: Color32::from_rgb(4, 120, 87),
-            number_text: Color32::from_rgb(30, 41, 59),
-            qty_text: Color32::from_rgb(3, 105, 161),
-            pct_text: Color32::from_rgb(2, 132, 199),
-        }
-    }
-
-    fn dark() -> Self {
-        Self {
-            is_dark: true,
-            bg_canvas: Color32::from_rgb(17, 19, 23),
-            bg_zebra: Color32::from_rgb(24, 27, 33),
-            bg_sub_even: Color32::from_rgb(20, 23, 29),
-            bg_sub_odd: Color32::from_rgb(26, 30, 38),
-            bg_header: Color32::from_rgb(24, 27, 33),
-            bg_header_drag: Color32::from_rgb(30, 48, 64),
-            border_hairline: Color32::from_rgb(38, 42, 50),
-            border_parent_sep: Color32::from_rgb(55, 65, 81),
-            text_primary: Color32::from_rgb(241, 245, 249),
-            text_muted: Color32::from_rgb(148, 163, 184),
-            text_header: Color32::from_rgb(52, 211, 153),
-            accent_primary: Color32::from_rgb(16, 185, 129),
-            accent_selection: Color32::from_rgb(56, 189, 248),
-            tier1_root_bg: Color32::from_rgb(16, 75, 70),
-            tier1_root_border: Color32::from_rgb(13, 148, 136),
-            tier1_root_text: Color32::WHITE,
-            tier1_lookup_bg: Color32::from_rgb(58, 28, 92),
-            tier1_lookup_border: Color32::from_rgb(168, 85, 247),
-            tier1_lookup_text: Color32::from_rgb(233, 213, 255),
-            tier1_sub_bg: Color32::from_rgb(22, 50, 78),
-            tier1_sub_border: Color32::from_rgb(14, 165, 233),
-            tier1_sub_text: Color32::from_rgb(186, 230, 253),
-            tier1_rollup_bg: Color32::from_rgb(66, 48, 16),
-            tier1_rollup_border: Color32::from_rgb(245, 158, 11),
-            tier1_rollup_text: Color32::from_rgb(254, 243, 199),
-            tier2_lookup_bg: Color32::from_rgb(26, 20, 36),
-            tier2_sub_bg: Color32::from_rgb(20, 24, 32),
-            tier2_rollup_bg: Color32::from_rgb(28, 25, 20),
-            currency_text: Color32::from_rgb(52, 211, 153),
-            number_text: Color32::from_rgb(226, 232, 240),
-            qty_text: Color32::from_rgb(186, 230, 253),
-            pct_text: Color32::from_rgb(56, 189, 248),
+            (
+                mix_color(self.bg_canvas, accent, 0.14),
+                accent,
+                mix_color(accent, self.text_primary, 0.45),
+            )
         }
     }
 }
@@ -194,68 +200,20 @@ pub(super) fn render_formatted_cell(
             || s_lower == "active"
             || s_lower == "completed"
         {
-            let (bg, border, fg) = if palette.is_dark {
-                (
-                    Color32::from_rgba_unmultiplied(16, 185, 129, 45),
-                    Color32::from_rgb(52, 211, 153),
-                    Color32::from_rgb(167, 243, 208),
-                )
-            } else {
-                (
-                    Color32::from_rgb(236, 253, 245),
-                    Color32::from_rgb(16, 185, 129),
-                    Color32::from_rgb(6, 95, 70),
-                )
-            };
+            let (bg, border, fg) = palette.pill_colors(palette.accent_ok);
             render_status_pill(ui, s, bg, border, fg, font_size);
         } else if s_lower == "processing" || s_lower == "hold" || s_lower == "in_progress" {
-            let (bg, border, fg) = if palette.is_dark {
-                (
-                    Color32::from_rgba_unmultiplied(14, 165, 233, 45),
-                    Color32::from_rgb(56, 189, 248),
-                    Color32::from_rgb(186, 230, 253),
-                )
-            } else {
-                (
-                    Color32::from_rgb(239, 246, 255),
-                    Color32::from_rgb(59, 130, 246),
-                    Color32::from_rgb(30, 64, 175),
-                )
-            };
+            let (bg, border, fg) = palette.pill_colors(palette.accent_info);
             render_status_pill(ui, s, bg, border, fg, font_size);
         } else if s_lower == "pending" || s_lower == "review" {
-            let (bg, border, fg) = if palette.is_dark {
-                (
-                    Color32::from_rgba_unmultiplied(245, 158, 11, 45),
-                    Color32::from_rgb(251, 191, 36),
-                    Color32::from_rgb(254, 243, 199),
-                )
-            } else {
-                (
-                    Color32::from_rgb(255, 251, 235),
-                    Color32::from_rgb(245, 158, 11),
-                    Color32::from_rgb(146, 64, 14),
-                )
-            };
+            let (bg, border, fg) = palette.pill_colors(palette.accent_warn);
             render_status_pill(ui, s, bg, border, fg, font_size);
         } else if s_lower == "ng"
             || s_lower == "cancelled"
             || s_lower == "failed"
             || s_lower == "inactive"
         {
-            let (bg, border, fg) = if palette.is_dark {
-                (
-                    Color32::from_rgba_unmultiplied(239, 68, 68, 45),
-                    Color32::from_rgb(248, 113, 113),
-                    Color32::from_rgb(254, 202, 202),
-                )
-            } else {
-                (
-                    Color32::from_rgb(254, 242, 242),
-                    Color32::from_rgb(239, 68, 68),
-                    Color32::from_rgb(153, 27, 27),
-                )
-            };
+            let (bg, border, fg) = palette.pill_colors(palette.accent_danger);
             render_status_pill(ui, s, bg, border, fg, font_size);
         } else if col_name.contains("date") || col_name.contains("time") {
             let font_id = egui::FontId::new(font_size - 1.0, egui::FontFamily::Monospace);

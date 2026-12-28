@@ -201,9 +201,9 @@ impl DatabaseCraftGui {
     }
 
     /// One line saying which engine produced the SQL and whether it writes data.
-    pub(crate) fn nlq_engine_line(ui: &mut egui::Ui, res: &Value) {
-        let amber = Color32::from_rgb(180, 83, 9);
-        let red = Color32::from_rgb(185, 28, 28);
+    pub(crate) fn nlq_engine_line(ui: &mut egui::Ui, res: &Value, palette: &skins::SkinPalette) {
+        let amber = palette.accent_warn;
+        let red = palette.accent_b;
         if res["engine"] == "llm" {
             ui.label(tlf!(
                 "Engine: local model {model} - SQL compiled by SQLite, not executed",

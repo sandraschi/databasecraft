@@ -4,9 +4,6 @@
 use super::*;
 use crate::connections::{self, SavedConnection, Target};
 
-const RED: Color32 = Color32::from_rgb(239, 68, 68);
-const GREEN: Color32 = Color32::from_rgb(52, 211, 153);
-
 /// Result of the last check of one saved connection.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ConnCheck {
@@ -199,6 +196,7 @@ impl DatabaseCraftGui {
             return;
         }
 
+        let palette = self.skin.palette();
         let mut open: Option<String> = None;
         let mut check: Option<String> = None;
         let mut remove: Option<String> = None;
@@ -229,10 +227,18 @@ impl DatabaseCraftGui {
                         ui.label(conn.target.describe());
                         match self.conn_checks.get(&conn.name) {
                             Some(c) => {
-                                ui.colored_label(
-                                    if c.ok { GREEN } else { RED },
-                                    format!("{} {}", if c.ok { "✓" } else { "✗" }, c.summary),
-                                );
+                                let col = if c.ok {
+                                    palette.accent_ok
+                                } else {
+                                    palette.accent_b
+                                };
+                                ui.horizontal(|ui| {
+                                    skins::status_led(ui, col);
+                                    ui.colored_label(
+                                        col,
+                                        format!("{} {}", if c.ok { "✓" } else { "✗" }, c.summary),
+                                    );
+                                });
                             }
                             None => {
                                 ui.weak(tl!("not checked"));

@@ -4,7 +4,7 @@ use super::*;
 
 impl DatabaseCraftGui {
     pub(crate) fn canvas_toolbar(&mut self, ui: &mut egui::Ui) {
-        let palette = CanvasPalette::from_ui(ui);
+        let palette = CanvasPalette::from_skin(&self.skin.palette());
         let current_table = self
             .canvas_root_table
             .clone()
@@ -132,7 +132,7 @@ impl DatabaseCraftGui {
     }
 
     pub(crate) fn canvas_chips(&mut self, ui: &mut egui::Ui) {
-        let palette = CanvasPalette::from_ui(ui);
+        let palette = CanvasPalette::from_skin(&self.skin.palette());
 
         // Sprout bar: Forward and reverse relationships discovered
         let mut sprout_action: Option<(String, bool)> = None;
@@ -426,8 +426,9 @@ impl DatabaseCraftGui {
     }
 
     pub(crate) fn canvas_sql_drawer(&mut self, ui: &mut egui::Ui) {
-        let amber = Color32::from_rgb(245, 158, 11);
-        let muted_gray = Color32::from_rgb(203, 213, 225);
+        let skin_palette = self.skin.palette();
+        let amber = skin_palette.accent_warn;
+        let muted_gray = skin_palette.text_secondary;
 
         ui.separator();
 
@@ -435,31 +436,26 @@ impl DatabaseCraftGui {
         if self.canvas_show_sql_drawer {
             if let Some(ref res) = self.canvas_result {
                 if let Some(sql) = res["result"]["compiled_sql"].as_str() {
-                    egui::Frame::group(ui.style())
-                        .fill(Color32::from_rgb(22, 24, 29))
-                        .show(ui, |ui| {
-                            ui.horizontal(|ui| {
+                    skins::skin_card(ui, &skin_palette, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.colored_label(amber, tl!("Compiled SQLite JSON Aggregation Query:"));
+                            if let Some(lat) = self.canvas_latency_ms {
                                 ui.colored_label(
-                                    amber,
-                                    tl!("Compiled SQLite JSON Aggregation Query:"),
+                                    muted_gray,
+                                    tlf!("• Execution Latency: {lat}ms", "lat" => lat),
                                 );
-                                if let Some(lat) = self.canvas_latency_ms {
-                                    ui.colored_label(
-                                        muted_gray,
-                                        tlf!("• Execution Latency: {lat}ms", "lat" => lat),
-                                    );
-                                }
-                            });
-                            egui::ScrollArea::vertical()
-                                .max_height(100.0)
-                                .show(ui, |ui| {
-                                    ui.add(
-                                        egui::TextEdit::multiline(&mut sql.to_string())
-                                            .font(egui::TextStyle::Monospace)
-                                            .desired_width(f32::INFINITY),
-                                    );
-                                });
+                            }
                         });
+                        egui::ScrollArea::vertical()
+                            .max_height(100.0)
+                            .show(ui, |ui| {
+                                ui.add(
+                                    egui::TextEdit::multiline(&mut sql.to_string())
+                                        .font(egui::TextStyle::Monospace)
+                                        .desired_width(f32::INFINITY),
+                                );
+                            });
+                    });
                     ui.separator();
                 }
             }

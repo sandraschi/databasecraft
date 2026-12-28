@@ -303,6 +303,19 @@ impl SuiteApp for DatabaseCraftGui {
         }
 
         self.skin.apply_to_ctx(ui.ctx());
+        let skin_palette = self.skin.palette();
+        let time_sec = ui.ctx().input(|i| i.time) as f32;
+        craft_biz_ui::skins::paint_backdrop(
+            ui,
+            &skin_palette,
+            self.skin.backdrop,
+            time_sec,
+            0.35,
+            self.skin.backdrop_intensity,
+        );
+        if self.skin.backdrop.animated() {
+            ui.ctx().request_repaint();
+        }
         let ctx = ui.ctx().clone();
         self.poll_nlq(&ctx);
         self.show_pg_connect_dialog(&ctx);
@@ -352,6 +365,8 @@ impl SuiteApp for DatabaseCraftGui {
     }
 
     fn top_actions(&mut self, ui: &mut Ui, f: &mut Frame) {
+        craft_biz_ui::skins::skin_toolbar_controls(ui, &mut self.skin);
+        ui.separator();
         let alerts = if self.unread_alerts_count > 0 {
             tlf!("Alerts ({n})", "n" => self.unread_alerts_count)
         } else {

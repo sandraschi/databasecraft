@@ -264,7 +264,7 @@ impl DatabaseCraftGui {
                     "Without encryption, others on the network can read the data: use that only on localhost or a trusted network. The password is not stored anywhere."
                 ));
                 if let Some(err) = &self.pg_error {
-                    ui.colored_label(Color32::from_rgb(185, 28, 28), err);
+                    ui.colored_label(self.skin.palette().accent_b, err);
                 }
                 if ui.button(tl!("Connect")).clicked() {
                     do_connect = true;

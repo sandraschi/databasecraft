@@ -140,7 +140,7 @@ impl DatabaseCraftGui {
     pub(crate) fn perspective_strip(&mut self, ui: &mut egui::Ui) {
         let mut load_persp: Option<String> = None;
         let mut del_persp: Option<String> = None;
-        let palette = CanvasPalette::from_ui(ui);
+        let palette = CanvasPalette::from_skin(&self.skin.palette());
         ui.horizontal_wrapped(|ui| {
             let active_perspective = self
                 .active_perspective_name
@@ -209,7 +209,7 @@ impl DatabaseCraftGui {
 
     /// The database's tables, filterable; a click opens the table on the canvas.
     pub(crate) fn data_sources(&mut self, ui: &mut egui::Ui) {
-        let palette = CanvasPalette::from_ui(ui);
+        let palette = CanvasPalette::from_skin(&self.skin.palette());
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.strong(tlf!("DATA SOURCES ({count})", "count" => self.tables.len()));
@@ -321,7 +321,7 @@ impl DatabaseCraftGui {
                     });
                     if let Some(ref st) = self.import_status {
                         ui.add_space(4.0);
-                        ui.colored_label(Color32::from_rgb(37, 99, 235), st);
+                        ui.colored_label(self.skin.palette().accent_a, st);
                     }
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {

@@ -53,11 +53,12 @@ pub(super) struct GridActions {
 
 impl DatabaseCraftGui {
     pub(crate) fn canvas_grid(&mut self, ui: &mut egui::Ui) {
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
-        let sky_blue = Color32::from_rgb(56, 189, 248);
-        let amber = Color32::from_rgb(245, 158, 11);
-        let muted_gray = Color32::from_rgb(203, 213, 225);
-        let palette = CanvasPalette::from_ui(ui);
+        let skin_palette = self.skin.palette();
+        let emerald_bright = skin_palette.accent_ok;
+        let sky_blue = skin_palette.accent_a;
+        let amber = skin_palette.accent_warn;
+        let muted_gray = skin_palette.text_secondary;
+        let palette = CanvasPalette::from_skin(&skin_palette);
         let current_table = self
             .canvas_root_table
             .clone()
@@ -286,7 +287,7 @@ impl DatabaseCraftGui {
                     };
                     egui::ScrollArea::both().show(ui, |ui| {
                         // Outer container with hairline borders
-                        egui::Frame::group(ui.style())
+                        egui::Frame::new()
                             .fill(g.palette.bg_canvas)
                             .stroke(egui::Stroke::new(1.0, g.palette.border_hairline))
                             .inner_margin(0.0)
@@ -323,7 +324,7 @@ impl DatabaseCraftGui {
                                             egui::Frame::popup(ui.style()).show(ui, |ui| {
                                                 ui.horizontal(|ui| {
                                                     ui.colored_label(
-                                                        Color32::from_rgb(148, 163, 184),
+                                                        g.palette.text_muted,
                                                         tl!("⇄ Reordering Column:"),
                                                     );
                                                     ui.colored_label(
