@@ -4,10 +4,11 @@ use super::*;
 
 impl DatabaseCraftGui {
     pub(crate) fn view_profiler(&mut self, ui: &mut egui::Ui) {
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
-        let sky_blue = Color32::from_rgb(56, 189, 248);
-        let amber = Color32::from_rgb(245, 158, 11);
-        let muted_gray = Color32::from_rgb(203, 213, 225);
+        let palette = self.skin.palette();
+        let emerald_bright = palette.accent_ok;
+        let sky_blue = palette.accent_a;
+        let amber = palette.accent_warn;
+        let muted_gray = palette.text_secondary;
         ui.horizontal(|ui| {
             ui.heading(tlf!(
                 "Data Profiler & Quality Metrics: {table}",

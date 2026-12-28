@@ -4,9 +4,11 @@ use super::*;
 
 impl DatabaseCraftGui {
     pub(crate) fn view_ai(&mut self, ui: &mut egui::Ui) {
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
-        let sky_blue = Color32::from_rgb(56, 189, 248);
-        let amber = Color32::from_rgb(245, 158, 11);
+        let palette = self.skin.palette();
+        let emerald_bright = palette.accent_ok;
+        let sky_blue = palette.accent_a;
+        let amber = palette.accent_warn;
+        let err_col = palette.accent_b;
         ui.heading(tl!("AI Copilot & Workflow Automation Engine"));
         ui.separator();
 
@@ -73,16 +75,13 @@ impl DatabaseCraftGui {
 
                 let mut run_exec = false;
                 if let Some(res) = self.nlq_result.clone() {
-                    egui::Frame::group(ui.style()).show(ui, |ui| {
+                    skins::skin_card(ui, &palette, |ui| {
                         if res["success"] != true {
                             let err = res["error"]
                                 .as_str()
                                 .map(str::to_string)
                                 .unwrap_or_else(|| tl!("unknown"));
-                            ui.colored_label(
-                                Color32::from_rgb(185, 28, 28),
-                                tlf!("Error: {error}", "error" => err),
-                            );
+                            ui.colored_label(err_col, tlf!("Error: {error}", "error" => err));
                             return;
                         }
                         ui.strong(tl!("Generated SQL Statement:"));
@@ -96,7 +95,7 @@ impl DatabaseCraftGui {
                             "Target Table: {table}",
                             "table" => res["target_table"].as_str().unwrap_or("")
                         ));
-                        Self::nlq_engine_line(ui, &res);
+                        Self::nlq_engine_line(ui, &res, &palette);
                         let writes = res["read_only"] == false;
                         if writes {
                             ui.checkbox(
@@ -157,7 +156,7 @@ impl DatabaseCraftGui {
                         egui::ScrollArea::both().show(ui, |ui| {
                             if let Some(clusters) = res["clusters"].as_array() {
                                 for c in clusters {
-                                    egui::Frame::group(ui.style()).show(ui, |ui| {
+                                    skins::skin_card(ui, &palette, |ui| {
                                         let sim = c["similarity"].as_f64().unwrap_or(0.0);
                                         ui.horizontal(|ui| {
                                             ui.colored_label(
@@ -255,10 +254,10 @@ impl DatabaseCraftGui {
                         egui::ScrollArea::both().show(ui, |ui| {
                             if let Some(recs) = res["recommendations"].as_array() {
                                 for r in recs {
-                                    egui::Frame::group(ui.style()).show(ui, |ui| {
+                                    skins::skin_card(ui, &palette, |ui| {
                                         let priority = r["priority"].as_str().unwrap_or("INFO");
                                         let color = match priority {
-                                            "HIGH" => Color32::from_rgb(239, 68, 68),
+                                            "HIGH" => err_col,
                                             "MEDIUM" => amber,
                                             _ => sky_blue,
                                         };
@@ -319,7 +318,8 @@ impl DatabaseCraftGui {
     }
 
     pub(crate) fn view_rag(&mut self, ui: &mut egui::Ui) {
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
+        let palette = self.skin.palette();
+        let emerald_bright = palette.accent_ok;
         ui.heading(tl!(
             "RAG & In-Process Retrieval Workbench (BM25 + hashed word vectors)"
         ));
@@ -346,7 +346,7 @@ impl DatabaseCraftGui {
                         ),
                     );
                     for (i, hit) in hits.iter().enumerate() {
-                        egui::Frame::group(ui.style()).show(ui, |ui| {
+                        skins::skin_card(ui, &palette, |ui| {
                             let score = hit
                                 .get("rrf_score")
                                 .or_else(|| hit.get("score"))

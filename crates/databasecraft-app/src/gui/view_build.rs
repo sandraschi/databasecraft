@@ -4,6 +4,7 @@ use super::*;
 
 impl DatabaseCraftGui {
     pub(crate) fn view_constructor(&mut self, ui: &mut egui::Ui) {
+        let palette = self.skin.palette();
         let mut do_construct = false;
         ui.horizontal(|ui| {
             ui.heading(tl!("🏗️ Turnkey Domain Database Constructor"));
@@ -25,47 +26,50 @@ impl DatabaseCraftGui {
                     tl!("🏢 Small Business"),
                     tl!("Commerce & Trade"),
                     tl!("Customers, Products, Invoices, Items, Payments + FTS5"),
-                    Color32::from_rgb(52, 211, 153),
+                    palette.accent_ok,
                 ),
                 (
                     "club",
                     tl!("🏆 Club & Society"),
                     tl!("Community & Sports"),
                     tl!("Tiers, Members, Teams, Dues, Events + FTS5"),
-                    Color32::from_rgb(96, 165, 250),
+                    palette.accent_a,
                 ),
                 (
                     "surgery",
                     tl!("🩺 Medical Clinic"),
                     tl!("Healthcare & Practice"),
                     tl!("Practitioners, Patients, Appointments, Notes, Vectors"),
-                    Color32::from_rgb(248, 113, 113),
+                    palette.accent_b,
                 ),
                 (
                     "creative_agency",
                     tl!("🎨 Creative Studio"),
                     tl!("Production & Media"),
                     tl!("Clients, Projects, Deliverables, Time Logs + FTS5"),
-                    Color32::from_rgb(251, 191, 36),
+                    palette.accent_warn,
                 ),
                 (
                     "real_estate",
                     tl!("🏡 Real Estate"),
                     tl!("Property & Leasing"),
                     tl!("Properties, Units, Tenants, Leases, Tickets + FTS5"),
-                    Color32::from_rgb(167, 139, 250),
+                    mix_color(palette.accent_a, palette.accent_b, 0.5),
                 ),
             ];
 
             for (i, (id, name, cat, desc, tint)) in archetypes_row1.iter().enumerate() {
-                cols[i].group(|ui| {
+                skins::skin_card(&mut cols[i], &palette, |ui| {
                     let is_sel = self.constructor_blueprint == *id;
                     if is_sel {
-                        ui.colored_label(*tint, tlf!("● ACTIVE: {name}", "name" => name));
+                        ui.horizontal(|ui| {
+                            skins::status_led(ui, *tint);
+                            ui.colored_label(*tint, tlf!("● ACTIVE: {name}", "name" => name));
+                        });
                     } else {
-                        ui.colored_label(ui.visuals().text_color(), name.as_str());
+                        ui.colored_label(palette.text_primary, name.as_str());
                     }
-                    ui.colored_label(Color32::from_rgb(148, 163, 184), cat.as_str());
+                    ui.colored_label(palette.text_secondary, cat.as_str());
                     ui.add_space(3.0);
                     ui.label(desc.as_str());
                     ui.add_space(4.0);
@@ -95,47 +99,50 @@ impl DatabaseCraftGui {
                     tl!("🔧 Field Service"),
                     tl!("Contractors & Trades"),
                     tl!("Accounts, Technicians, Work Orders, Parts, Invoices"),
-                    Color32::from_rgb(249, 115, 22),
+                    palette.accent_warn,
                 ),
                 (
                     "hospitality",
                     tl!("🍽️ Restaurant Dining"),
                     tl!("Hospitality & Tables"),
                     tl!("Sections, Tables, Guests, Reservations, Allergies"),
-                    Color32::from_rgb(236, 72, 153),
+                    palette.accent_b,
                 ),
                 (
                     "legal",
                     tl!("⚖️ Legal Practice"),
                     tl!("Law & Case Docket"),
                     tl!("Clients, Matters, Filings, Deadlines, Time Logs"),
-                    Color32::from_rgb(129, 140, 248),
+                    mix_color(palette.accent_a, palette.accent_b, 0.4),
                 ),
                 (
                     "automotive",
                     tl!("🚗 Auto Garage"),
                     tl!("Workshop & Fleet"),
                     tl!("Owners, Vehicles, Job Cards, Parts, MOT Tests"),
-                    Color32::from_rgb(45, 212, 191),
+                    palette.accent_a,
                 ),
                 (
                     "education",
                     tl!("🎓 Academy & School"),
                     tl!("Education & Tutoring"),
                     tl!("Instructors, Students, Courses, Cohorts, Roll Call"),
-                    Color32::from_rgb(163, 230, 53),
+                    palette.accent_ok,
                 ),
             ];
 
             for (i, (id, name, cat, desc, tint)) in archetypes_row2.iter().enumerate() {
-                cols[i].group(|ui| {
+                skins::skin_card(&mut cols[i], &palette, |ui| {
                     let is_sel = self.constructor_blueprint == *id;
                     if is_sel {
-                        ui.colored_label(*tint, tlf!("● ACTIVE: {name}", "name" => name));
+                        ui.horizontal(|ui| {
+                            skins::status_led(ui, *tint);
+                            ui.colored_label(*tint, tlf!("● ACTIVE: {name}", "name" => name));
+                        });
                     } else {
-                        ui.colored_label(ui.visuals().text_color(), name.as_str());
+                        ui.colored_label(palette.text_primary, name.as_str());
                     }
-                    ui.colored_label(Color32::from_rgb(148, 163, 184), cat.as_str());
+                    ui.colored_label(palette.text_secondary, cat.as_str());
                     ui.add_space(3.0);
                     ui.label(desc.as_str());
                     ui.add_space(4.0);
@@ -172,7 +179,7 @@ impl DatabaseCraftGui {
             if ui
                 .button(
                     egui::RichText::new(tl!("🚀 Construct Blueprint Now"))
-                        .color(Color32::from_rgb(16, 185, 129))
+                        .color(palette.accent_ok)
                         .strong(),
                 )
                 .clicked()
@@ -185,9 +192,10 @@ impl DatabaseCraftGui {
         if let Some(ref res) = self.constructor_result {
             if res["success"] == true {
                 let c = &res["construction"];
-                ui.group(|ui| {
+                skins::skin_card(ui, &palette, |ui| {
                     ui.horizontal(|ui| {
-                        ui.colored_label(Color32::from_rgb(52, 211, 153), tl!("✔ SUCCESS:"));
+                        skins::status_led(ui, palette.accent_ok);
+                        ui.colored_label(palette.accent_ok, tl!("✔ SUCCESS:"));
                         ui.strong(tlf!(
                             "Constructed Blueprint '{name}' ({id})",
                             "name" => c["blueprint_name"].as_str().unwrap_or(""),
@@ -214,20 +222,23 @@ impl DatabaseCraftGui {
                     if let Some(tbls) = c["tables_created"].as_array() {
                         let names: Vec<&str> = tbls.iter().filter_map(|v| v.as_str()).collect();
                         ui.colored_label(
-                            Color32::from_rgb(148, 163, 184),
+                            palette.text_secondary,
                             tlf!("Tables: {names}", "names" => names.join(", ")),
                         );
                     }
                 });
             } else {
-                ui.group(|ui| {
-                    ui.colored_label(
-                        Color32::from_rgb(239, 68, 68),
-                        tlf!(
-                            "✖ Construction Error: {error}",
-                            "error" => res["error"].as_str().map(String::from).unwrap_or_else(|| tl!("Unknown"))
-                        ),
-                    );
+                skins::skin_card(ui, &palette, |ui| {
+                    ui.horizontal(|ui| {
+                        skins::status_led(ui, palette.accent_b);
+                        ui.colored_label(
+                            palette.accent_b,
+                            tlf!(
+                                "✖ Construction Error: {error}",
+                                "error" => res["error"].as_str().map(String::from).unwrap_or_else(|| tl!("Unknown"))
+                            ),
+                        );
+                    });
                 });
             }
         } else {

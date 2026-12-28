@@ -5,11 +5,6 @@
 
 use super::*;
 
-const RED: Color32 = Color32::from_rgb(239, 68, 68);
-const AMBER: Color32 = Color32::from_rgb(245, 158, 11);
-const GREEN: Color32 = Color32::from_rgb(52, 211, 153);
-const BLUE: Color32 = Color32::from_rgb(56, 189, 248);
-
 /// What a repair does to the data in this file.
 #[derive(Clone, Copy)]
 enum Effect {
@@ -19,17 +14,21 @@ enum Effect {
 }
 
 impl Effect {
-    fn badge(self) -> (Color32, String) {
+    fn badge(self, palette: &skins::SkinPalette) -> (Color32, String) {
         match self {
-            Effect::NoDataChange => (GREEN, tl!("Changes no data")),
-            Effect::DeletesRows => (RED, tl!("Deletes rows")),
-            Effect::NewFile => (BLUE, tl!("Writes a new file; this one stays unchanged")),
+            Effect::NoDataChange => (palette.accent_ok, tl!("Changes no data")),
+            Effect::DeletesRows => (palette.accent_b, tl!("Deletes rows")),
+            Effect::NewFile => (
+                palette.accent_a,
+                tl!("Writes a new file; this one stays unchanged"),
+            ),
         }
     }
 }
 
 impl DatabaseCraftGui {
     pub(crate) fn view_doctor(&mut self, ui: &mut egui::Ui) {
+        let palette = self.skin.palette();
         ui.heading(tl!("Doctor"));
         ui.label(tl!(
             "Checks the open database for damage and for rows that point to records that no longer exist, and repairs what it finds."
@@ -48,7 +47,7 @@ impl DatabaseCraftGui {
         };
         if res["success"] != true {
             ui.colored_label(
-                RED,
+                palette.accent_b,
                 tlf!("The check failed: {error}", "error" => res["error"].as_str().unwrap_or("?")),
             );
             return;
@@ -58,7 +57,7 @@ impl DatabaseCraftGui {
         let file_ok = rep["integrity_ok"].as_bool().unwrap_or(false);
         let broken = rep["fk_violations"].as_array().cloned().unwrap_or_default();
         let tables = rep["total_tables"].as_u64().unwrap_or(0);
-        self.doctor_result(ui, rep, file_ok, &broken, tables);
+        self.doctor_result(ui, &palette, rep, file_ok, &broken, tables);
 
         ui.add_space(8.0);
         ui.heading(tl!("Repairs"));
@@ -66,11 +65,11 @@ impl DatabaseCraftGui {
         ui.horizontal_wrapped(|ui| {
             let card = |ui: &mut egui::Ui, title: String, what: String, effect: Effect, enabled: bool| {
                 let mut clicked = false;
-                egui::Frame::group(ui.style()).show(ui, |ui| {
+                skins::skin_card(ui, &palette, |ui| {
                     ui.set_width(250.0);
                     ui.strong(&title);
                     ui.label(what);
-                    let (color, text) = effect.badge();
+                    let (color, text) = effect.badge(&palette);
                     ui.colored_label(color, text);
                     ui.add_space(2.0);
                     clicked = ui.add_enabled(enabled, egui::Button::new(title)).clicked();
@@ -108,14 +107,14 @@ impl DatabaseCraftGui {
             ) {
                 chosen = Some("auto");
             }
-            egui::Frame::group(ui.style()).show(ui, |ui| {
+            skins::skin_card(ui, &palette, |ui| {
                 ui.set_width(250.0);
                 let title = tl!("Salvage to a new file");
                 ui.strong(&title);
                 ui.label(tl!(
                     "Copies every table and row that can still be read into a new file. Use it when the file is damaged."
                 ));
-                let (color, text) = Effect::NewFile.badge();
+                let (color, text) = Effect::NewFile.badge(&palette);
                 ui.colored_label(color, text);
                 ui.horizontal(|ui| {
                     ui.label(tl!("New file:"));
@@ -132,25 +131,26 @@ impl DatabaseCraftGui {
             Some(act) => self.run_repair(act),
             None => {}
         }
-        self.doctor_confirm_dialog(ui, broken.len());
-        self.doctor_last_repair(ui);
+        self.doctor_confirm_dialog(ui, &palette, broken.len());
+        self.doctor_last_repair(ui, &palette);
     }
 
     /// The result of the last check, in plain words.
     fn doctor_result(
         &self,
         ui: &mut egui::Ui,
+        palette: &skins::SkinPalette,
         rep: &Value,
         file_ok: bool,
         broken: &[Value],
         tables: u64,
     ) {
-        egui::Frame::group(ui.style()).show(ui, |ui| {
+        skins::skin_card(ui, palette, |ui| {
             let (color, headline) = if !file_ok {
-                (RED, tl!("🚨 The database file is damaged."))
+                (palette.accent_b, tl!("🚨 The database file is damaged."))
             } else if !broken.is_empty() {
                 (
-                    AMBER,
+                    palette.accent_warn,
                     tln!(
                         "⚠️ {n} row points to a record that no longer exists.",
                         "⚠️ {n} rows point to records that no longer exist.",
@@ -158,9 +158,12 @@ impl DatabaseCraftGui {
                     ),
                 )
             } else {
-                (GREEN, tl!("✅ No problems found."))
+                (palette.accent_ok, tl!("✅ No problems found."))
             };
-            ui.colored_label(color, egui::RichText::new(headline).size(18.0).strong());
+            ui.horizontal(|ui| {
+                skins::status_led(ui, color);
+                ui.colored_label(color, egui::RichText::new(headline).size(18.0).strong());
+            });
             ui.horizontal_wrapped(|ui| {
                 ui.label(if file_ok {
                     tl!("File structure: intact")
@@ -182,14 +185,14 @@ impl DatabaseCraftGui {
         if let Some(errs) = rep["integrity_errors"].as_array() {
             for err in errs {
                 ui.colored_label(
-                    RED,
+                    palette.accent_b,
                     tlf!("• File damage: {error}", "error" => err.as_str().unwrap_or("")),
                 );
             }
         }
         for v in broken.iter().take(50) {
             ui.colored_label(
-                AMBER,
+                palette.accent_warn,
                 tlf!(
                     "• Row {rowid} in '{table}' points to a missing row in '{target}'",
                     "rowid" => &v["rowid"],
@@ -208,7 +211,12 @@ impl DatabaseCraftGui {
     }
 
     /// Ask before a repair that deletes rows.
-    fn doctor_confirm_dialog(&mut self, ui: &mut egui::Ui, broken: usize) {
+    fn doctor_confirm_dialog(
+        &mut self,
+        ui: &mut egui::Ui,
+        palette: &skins::SkinPalette,
+        broken: usize,
+    ) {
         let Some(act) = self.doctor_confirm else {
             return;
         };
@@ -227,7 +235,7 @@ impl DatabaseCraftGui {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 if ui
-                    .button(egui::RichText::new(tl!("Delete rows")).color(RED))
+                    .button(egui::RichText::new(tl!("Delete rows")).color(palette.accent_b))
                     .clicked()
                 {
                     run = true;
@@ -247,7 +255,7 @@ impl DatabaseCraftGui {
     }
 
     /// What the last repair did, in plain words; raw output under Details.
-    fn doctor_last_repair(&self, ui: &mut egui::Ui) {
+    fn doctor_last_repair(&self, ui: &mut egui::Ui, palette: &skins::SkinPalette) {
         let Some(res) = &self.repair_report else {
             return;
         };
@@ -255,7 +263,7 @@ impl DatabaseCraftGui {
         ui.strong(tl!("Last repair"));
         if res["success"] != true {
             ui.colored_label(
-                RED,
+                palette.accent_b,
                 tlf!("The repair failed: {error}", "error" => res["error"].as_str().unwrap_or("?")),
             );
         } else {
@@ -277,7 +285,10 @@ impl DatabaseCraftGui {
                 ui.label(tlf!("• Readable data copied to {path}", "path" => p));
             }
             for loss in report["losses"].as_array().into_iter().flatten() {
-                ui.colored_label(RED, format!("• {}", loss.as_str().unwrap_or("?")));
+                ui.colored_label(
+                    palette.accent_b,
+                    format!("• {}", loss.as_str().unwrap_or("?")),
+                );
             }
         }
         egui::CollapsingHeader::new(tl!("Details"))

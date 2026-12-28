@@ -76,9 +76,10 @@ impl DatabaseCraftGui {
     }
 
     pub(crate) fn view_tables(&mut self, ui: &mut egui::Ui) {
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
-        let sky_blue = Color32::from_rgb(56, 189, 248);
-        let muted_gray = Color32::from_rgb(203, 213, 225);
+        let palette = self.skin.palette();
+        let emerald_bright = palette.accent_ok;
+        let sky_blue = palette.accent_a;
+        let muted_gray = palette.text_secondary;
         ui.horizontal(|ui| {
             ui.heading(tlf!(
                 "Table: {table}",
@@ -178,13 +179,15 @@ impl DatabaseCraftGui {
     }
 
     pub(crate) fn view_query(&mut self, ui: &mut egui::Ui) {
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
-        let muted_gray = Color32::from_rgb(203, 213, 225);
+        let palette = self.skin.palette();
+        let emerald_bright = palette.accent_ok;
+        let muted_gray = palette.text_secondary;
+        let err_col = palette.accent_b;
         ui.heading(tl!("SQL & Natural Language Query Console"));
         ui.separator();
 
         // NLQ Assist Bar
-        egui::Frame::group(ui.style()).show(ui, |ui| {
+        skins::skin_card(ui, &palette, |ui| {
             ui.horizontal(|ui| {
                 ui.strong(tl!("🤖 Ask in plain language:"));
                 ui.add(egui::TextEdit::singleline(&mut self.nlq_prompt).desired_width(450.0));
@@ -212,16 +215,13 @@ impl DatabaseCraftGui {
                             format!("• {}", res["explanation"].as_str().unwrap_or("")),
                         );
                     });
-                    Self::nlq_engine_line(ui, &res);
+                    Self::nlq_engine_line(ui, &res, &palette);
                 } else {
                     let err = res["error"]
                         .as_str()
                         .map(str::to_string)
                         .unwrap_or_else(|| tl!("unknown"));
-                    ui.colored_label(
-                        Color32::from_rgb(185, 28, 28),
-                        tlf!("Error: {error}", "error" => err),
-                    );
+                    ui.colored_label(err_col, tlf!("Error: {error}", "error" => err));
                 }
             }
         });
@@ -301,7 +301,7 @@ impl DatabaseCraftGui {
                 }
             } else {
                 ui.colored_label(
-                    Color32::from_rgb(239, 68, 68),
+                    err_col,
                     tlf!("Query Error: {error}", "error" => res["error"]),
                 );
             }
@@ -312,10 +312,11 @@ impl DatabaseCraftGui {
     }
 
     pub(crate) fn view_schema(&mut self, ui: &mut egui::Ui) {
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
-        let sky_blue = Color32::from_rgb(56, 189, 248);
-        let amber = Color32::from_rgb(245, 158, 11);
-        let muted_gray = Color32::from_rgb(203, 213, 225);
+        let palette = self.skin.palette();
+        let emerald_bright = palette.accent_ok;
+        let sky_blue = palette.accent_a;
+        let amber = palette.accent_warn;
+        let muted_gray = palette.text_secondary;
         ui.horizontal(|ui| {
             ui.heading(tl!("Database Schema Inspector & Visual ERD"));
             ui.separator();
@@ -337,7 +338,7 @@ impl DatabaseCraftGui {
             if let Some(tables_arr) = full_schema["schema"]["tables"].as_array() {
                 ui.horizontal_wrapped(|ui| {
                     for table in tables_arr {
-                        egui::Frame::group(ui.style()).show(ui, |ui| {
+                        skins::skin_card(ui, &palette, |ui| {
                             ui.set_min_width(280.0);
                             let table_name = table["name"].as_str().unwrap_or("unnamed");
                             ui.horizontal(|ui| {

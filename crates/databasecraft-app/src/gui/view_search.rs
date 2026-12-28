@@ -2,9 +2,6 @@
 
 use super::*;
 
-const AMBER: Color32 = Color32::from_rgb(245, 158, 11);
-const RED: Color32 = Color32::from_rgb(239, 68, 68);
-
 impl DatabaseCraftGui {
     /// Search for `search_text` in the chosen table, or in every table.
     pub fn run_text_search(&mut self) {
@@ -97,6 +94,7 @@ impl DatabaseCraftGui {
         }
         ui.separator();
 
+        let palette = self.skin.palette();
         let mut index_action: Option<(String, bool)> = None;
         let sqlite = self.store.dialect() == databasecraft_store::SqlDialect::Sqlite;
         egui::ScrollArea::vertical().show(ui, |ui| {
@@ -105,7 +103,7 @@ impl DatabaseCraftGui {
             };
             if res["success"] != true {
                 ui.colored_label(
-                    RED,
+                    palette.accent_b,
                     tlf!("Search failed: {error}", "error" => res["error"].as_str().unwrap_or("?")),
                 );
                 return;
@@ -133,7 +131,7 @@ impl DatabaseCraftGui {
                             index_action = Some((table.clone(), true));
                         }
                     } else if sqlite {
-                        ui.colored_label(AMBER, tl!("(scanned)"));
+                        ui.colored_label(palette.accent_warn, tl!("(scanned)"));
                         if ui.small_button(tl!("Index for faster search")).clicked() {
                             index_action = Some((table.clone(), false));
                         }

@@ -4,10 +4,12 @@ use super::*;
 
 impl DatabaseCraftGui {
     pub(crate) fn view_alerts(&mut self, ui: &mut egui::Ui) {
-        let emerald_bright = Color32::from_rgb(52, 211, 153);
-        let sky_blue = Color32::from_rgb(56, 189, 248);
-        let amber = Color32::from_rgb(245, 158, 11);
-        let muted_gray = Color32::from_rgb(203, 213, 225);
+        let palette = self.skin.palette();
+        let emerald_bright = palette.accent_ok;
+        let sky_blue = palette.accent_a;
+        let amber = palette.accent_warn;
+        let err_col = palette.accent_b;
+        let muted_gray = palette.text_secondary;
         ui.heading(tl!("🚨 CTO Operations Watchdog & Anomaly Alert Bus"));
         ui.colored_label(
                     muted_gray,
@@ -60,7 +62,7 @@ impl DatabaseCraftGui {
 
         // 3-Column Diagnostic Summary Banner
         ui.columns(3, |columns| {
-            columns[0].group(|ui| {
+            skins::skin_card(&mut columns[0], &palette, |ui| {
                 ui.strong(tl!("💽 Storage & WAL Health"));
                 if let Some(ref report) = self.watchdog_last_check {
                     if let Some(disk) = report.get("disk_stats") {
@@ -82,7 +84,7 @@ impl DatabaseCraftGui {
                 }
             });
 
-            columns[1].group(|ui| {
+            skins::skin_card(&mut columns[1], &palette, |ui| {
                 ui.strong(tl!("⚡ Quiescent Table Churn"));
                 ui.label(tl!("Monitored: employees, roles, config"));
                 ui.colored_label(emerald_bright, tl!("Threshold: ≤10 mut/min"));
@@ -108,16 +110,22 @@ impl DatabaseCraftGui {
                 }
             });
 
-            columns[2].group(|ui| {
+            skins::skin_card(&mut columns[2], &palette, |ui| {
                 ui.strong(tl!("🛡️ System & Integrity Health"));
                 let unack = self.unread_alerts_count;
                 if unack == 0 {
-                    ui.colored_label(emerald_bright, tl!("✓ Zero Active Anomalies"));
+                    ui.horizontal(|ui| {
+                        skins::status_led(ui, emerald_bright);
+                        ui.colored_label(emerald_bright, tl!("✓ Zero Active Anomalies"));
+                    });
                 } else {
-                    ui.colored_label(
-                        Color32::from_rgb(239, 68, 68),
-                        tlf!("🚨 {count} Unacknowledged Alerts", "count" => unack),
-                    );
+                    ui.horizontal(|ui| {
+                        skins::status_led(ui, err_col);
+                        ui.colored_label(
+                            err_col,
+                            tlf!("🚨 {count} Unacknowledged Alerts", "count" => unack),
+                        );
+                    });
                 }
                 if let Some(ref report) = self.watchdog_last_check {
                     let health = report["health"].as_str().unwrap_or("nominal");
@@ -154,9 +162,9 @@ impl DatabaseCraftGui {
             .collect();
 
         if filtered_notifications.is_empty() {
-            egui::Frame::group(ui.style()).show(ui, |ui| {
+            skins::skin_card(ui, &palette, |ui| {
                 ui.horizontal(|ui| {
-                    ui.colored_label(emerald_bright, "✅");
+                    skins::status_led(ui, emerald_bright);
                     ui.strong(tl!("Nominal Operating State:"));
                     ui.label(tl!(
                         "No active operational alerts or threshold violations detected."
@@ -167,8 +175,8 @@ impl DatabaseCraftGui {
             egui::ScrollArea::vertical().show(ui, |ui| {
                 for notif in filtered_notifications {
                     let border_color = match notif.severity {
-                        NotificationSeverity::Disaster => Color32::from_rgb(185, 28, 28),
-                        NotificationSeverity::Critical => Color32::from_rgb(239, 68, 68),
+                        NotificationSeverity::Disaster => err_col,
+                        NotificationSeverity::Critical => err_col,
                         NotificationSeverity::Warning => amber,
                         NotificationSeverity::Info => sky_blue,
                     };
@@ -179,78 +187,72 @@ impl DatabaseCraftGui {
                         NotificationSeverity::Info => tl!("ℹ️ INFO"),
                     };
 
-                    egui::Frame::group(ui.style())
-                        .stroke(egui::Stroke::new(1.5, border_color))
-                        .show(ui, |ui| {
+                    skins::skin_card(ui, &palette, |ui| {
+                        ui.horizontal(|ui| {
+                            skins::status_led(ui, border_color);
+                            ui.colored_label(border_color, sev_badge);
+                            ui.separator();
+                            ui.colored_label(muted_gray, format!("[{}]", notif.category.as_str()));
+                            ui.strong(&notif.title);
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if notif.acknowledged {
+                                        ui.colored_label(muted_gray, tl!("✓ Acknowledged"));
+                                    } else if ui.button(tl!("✓ Acknowledge")).clicked() {
+                                        to_ack = Some(notif.id.clone());
+                                    }
+                                    ui.colored_label(muted_gray, &notif.timestamp);
+                                },
+                            );
+                        });
+
+                        ui.label(&notif.message);
+
+                        if let Some(ref entity) = notif.source_entity {
                             ui.horizontal(|ui| {
-                                ui.colored_label(border_color, sev_badge);
-                                ui.separator();
-                                ui.colored_label(
-                                    muted_gray,
-                                    format!("[{}]", notif.category.as_str()),
-                                );
-                                ui.strong(&notif.title);
-                                ui.with_layout(
-                                    egui::Layout::right_to_left(egui::Align::Center),
-                                    |ui| {
-                                        if notif.acknowledged {
-                                            ui.colored_label(muted_gray, tl!("✓ Acknowledged"));
-                                        } else if ui.button(tl!("✓ Acknowledge")).clicked() {
-                                            to_ack = Some(notif.id.clone());
-                                        }
-                                        ui.colored_label(muted_gray, &notif.timestamp);
-                                    },
+                                ui.colored_label(muted_gray, tl!("Source Entity:"));
+                                ui.monospace(entity);
+                            });
+                        }
+
+                        if notif.metrics != Value::Null
+                            && !notif.metrics.as_object().is_none_or(|o| o.is_empty())
+                        {
+                            ui.collapsing(tl!("View Anomaly Metrics"), |ui| {
+                                ui.monospace(
+                                    serde_json::to_string_pretty(&notif.metrics)
+                                        .unwrap_or_else(|_| notif.metrics.to_string()),
                                 );
                             });
+                        }
 
-                            ui.label(&notif.message);
+                        if let Some(ref action) = notif.suggested_action {
+                            ui.horizontal(|ui| {
+                                ui.colored_label(sky_blue, tl!("Suggested Remediation:"));
+                                ui.strong(action);
 
-                            if let Some(ref entity) = notif.source_entity {
-                                ui.horizontal(|ui| {
-                                    ui.colored_label(muted_gray, tl!("Source Entity:"));
-                                    ui.monospace(entity);
-                                });
-                            }
-
-                            if notif.metrics != Value::Null
-                                && !notif.metrics.as_object().is_none_or(|o| o.is_empty())
-                            {
-                                ui.collapsing(tl!("View Anomaly Metrics"), |ui| {
-                                    ui.monospace(
-                                        serde_json::to_string_pretty(&notif.metrics)
-                                            .unwrap_or_else(|_| notif.metrics.to_string()),
-                                    );
-                                });
-                            }
-
-                            if let Some(ref action) = notif.suggested_action {
-                                ui.horizontal(|ui| {
-                                    ui.colored_label(sky_blue, tl!("Suggested Remediation:"));
-                                    ui.strong(action);
-
-                                    let act_lower = action.to_lowercase();
-                                    if act_lower.contains("vacuum") {
-                                        if ui.button(tl!("🧹 Run VACUUM Now")).clicked() {
-                                            run_vacuum_now = true;
-                                        }
-                                    } else if act_lower.contains("doctor")
-                                        || act_lower.contains("repair")
-                                    {
-                                        if ui
-                                            .button(tl!("🩺 Jump to Doctor & Auto-Repair"))
-                                            .clicked()
-                                        {
-                                            switch_to_doctor = true;
-                                        }
-                                    } else if (act_lower.contains("review")
-                                        || act_lower.contains("audit"))
-                                        && ui.button(tl!("📋 Open Table Viewer")).clicked()
-                                    {
-                                        switch_to_tables = true;
+                                let act_lower = action.to_lowercase();
+                                if act_lower.contains("vacuum") {
+                                    if ui.button(tl!("🧹 Run VACUUM Now")).clicked() {
+                                        run_vacuum_now = true;
                                     }
-                                });
-                            }
-                        });
+                                } else if act_lower.contains("doctor")
+                                    || act_lower.contains("repair")
+                                {
+                                    if ui.button(tl!("🩺 Jump to Doctor & Auto-Repair")).clicked()
+                                    {
+                                        switch_to_doctor = true;
+                                    }
+                                } else if (act_lower.contains("review")
+                                    || act_lower.contains("audit"))
+                                    && ui.button(tl!("📋 Open Table Viewer")).clicked()
+                                {
+                                    switch_to_tables = true;
+                                }
+                            });
+                        }
+                    });
                     ui.add_space(4.0);
                 }
             });

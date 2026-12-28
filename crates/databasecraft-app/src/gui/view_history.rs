@@ -5,10 +5,6 @@
 use super::*;
 use databasecraft_core::history::{self, HistoryQuery, WORKING};
 
-const RED: Color32 = Color32::from_rgb(239, 68, 68);
-const AMBER: Color32 = Color32::from_rgb(245, 158, 11);
-const GREEN: Color32 = Color32::from_rgb(52, 211, 153);
-
 /// What the right-hand side shows.
 #[derive(Default)]
 pub enum Detail {
@@ -99,13 +95,13 @@ fn key_text(key: &Value) -> String {
         .join(", ")
 }
 
-fn change_label(kind: &Value) -> (Color32, String) {
+fn change_label(kind: &Value, palette: &skins::SkinPalette) -> (Color32, String) {
     match text(kind) {
-        "added" => (GREEN, tl!("added")),
-        "removed" => (RED, tl!("deleted")),
-        "dropped" => (RED, tl!("table dropped")),
-        "modified" => (AMBER, tl!("changed")),
-        other => (AMBER, other.to_string()),
+        "added" => (palette.accent_ok, tl!("added")),
+        "removed" => (palette.accent_b, tl!("deleted")),
+        "dropped" => (palette.accent_b, tl!("table dropped")),
+        "modified" => (palette.accent_warn, tl!("changed")),
+        other => (palette.accent_warn, other.to_string()),
     }
 }
 
@@ -180,7 +176,7 @@ impl DatabaseCraftGui {
                     "The open database keeps no history. Connect to a Doltgres server with File > Connect to PostgreSQL / Doltgres."
                 ));
             } else if let Some(e) = &self.history.error {
-                ui.colored_label(RED, e);
+                ui.colored_label(self.skin.palette().accent_b, e);
                 if ui.button(tl!("Refresh")).clicked() {
                     act = Some(Act::Reload);
                 }
@@ -189,7 +185,7 @@ impl DatabaseCraftGui {
             self.history_top(ui, &mut act);
             ui.separator();
             if let Some(e) = &self.history.error {
-                ui.colored_label(RED, e);
+                ui.colored_label(self.skin.palette().accent_b, e);
             }
             ui.columns(2, |cols| {
                 let (left, right) = cols.split_at_mut(1);
@@ -235,7 +231,7 @@ impl DatabaseCraftGui {
                 ui.label(tl!("Everything is committed."));
             } else {
                 ui.colored_label(
-                    AMBER,
+                    self.skin.palette().accent_warn,
                     tlf!("Not committed yet: {tables}", "tables" => open.join(", ")),
                 );
                 if ui.button(tl!("Show changes")).clicked() {
@@ -349,7 +345,7 @@ impl DatabaseCraftGui {
                     short_hash(&c["hash"])
                 ));
                 if !text(&c["refs"]).is_empty() {
-                    ui.colored_label(GREEN, text(&c["refs"]));
+                    ui.colored_label(self.skin.palette().accent_ok, text(&c["refs"]));
                 }
             });
             ui.add_space(4.0);
@@ -380,9 +376,10 @@ impl DatabaseCraftGui {
                 if list(&tables["tables"]).is_empty() {
                     ui.label(tl!("No differences."));
                 }
+                let palette = self.skin.palette();
                 for t in list(&tables["tables"]) {
                     let name = text(&t["table"]);
-                    let (color, word) = change_label(&t["change"]);
+                    let (color, word) = change_label(&t["change"], &palette);
                     ui.horizontal(|ui| {
                         if ui.button(name).clicked() {
                             *act = Some(Act::OpenTable(name.to_string()));
@@ -396,12 +393,12 @@ impl DatabaseCraftGui {
                             ("modified", "rows_modified"),
                         ] {
                             if t[n] != 0 {
-                                let (color, word) = change_label(&kind.into());
+                                let (color, word) = change_label(&kind.into(), &palette);
                                 ui.colored_label(color, format!("{} {word}", t[n]));
                             }
                         }
                         if t["schema_change"] == true {
-                            ui.colored_label(AMBER, tl!("columns changed"));
+                            ui.colored_label(palette.accent_warn, tl!("columns changed"));
                         }
                     });
                 }
@@ -410,7 +407,7 @@ impl DatabaseCraftGui {
                     self.history_rows(ui, rows, act);
                 }
             }
-            Detail::Row(row) => row_detail(ui, row),
+            Detail::Row(row) => row_detail(ui, row, &self.skin.palette()),
             Detail::AsOf(res) => as_of_detail(ui, res),
         }
     }
@@ -419,7 +416,7 @@ impl DatabaseCraftGui {
         let table = text(&rows["table"]);
         ui.strong(table);
         for r in list(&rows["rows"]) {
-            let (color, word) = change_label(&r["change"]);
+            let (color, word) = change_label(&r["change"], &self.skin.palette());
             ui.horizontal(|ui| {
                 ui.colored_label(color, word);
                 ui.strong(key_text(&r["key"]));
@@ -517,7 +514,7 @@ impl DatabaseCraftGui {
     }
 }
 
-fn row_detail(ui: &mut egui::Ui, row: &Value) {
+fn row_detail(ui: &mut egui::Ui, row: &Value, palette: &skins::SkinPalette) {
     ui.strong(format!(
         "{}: {}",
         text(&row["table"]),
@@ -540,12 +537,12 @@ fn row_detail(ui: &mut egui::Ui, row: &Value) {
                 }
             });
     } else {
-        ui.colored_label(RED, tl!("This row no longer exists."));
+        ui.colored_label(palette.accent_b, tl!("This row no longer exists."));
     }
     ui.add_space(8.0);
     ui.strong(tl!("All changes, newest first"));
     for h in list(&row["history"]) {
-        let (color, word) = change_label(&h["change"]);
+        let (color, word) = change_label(&h["change"], palette);
         ui.horizontal(|ui| {
             ui.colored_label(color, word);
             ui.label(commit_text(&h["commit"]));
