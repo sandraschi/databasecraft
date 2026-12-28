@@ -4,6 +4,17 @@
 # Pure sh + git + grep/sed; no cargo needed, so it is fast. Bypass is --no-verify, which the
 # repo's AGENTS.md forbids.
 
+# >>> script contract
+# New .py and .ps1 scripts must keep the fleet's calling contract: --help changes nothing,
+# unknown options are errors. The check lives in the shared hook folder of this computer
+# (global core.hooksPath); without one, nothing happens here.
+shared=$(git config --global core.hooksPath 2>/dev/null)
+if [ -n "$shared" ] && [ -f "$shared/script-contract.sh" ]; then
+  sh "$shared/script-contract.sh"
+  [ $? -eq 1 ] && exit 1
+fi
+# <<< script contract
+
 fail=0
 for manifest in $(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)Cargo\.toml$'); do
   dir=$(dirname "$manifest")
