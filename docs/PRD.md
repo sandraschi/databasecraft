@@ -126,7 +126,7 @@ Following the **ArtCraft Containment Harness** ([`CONTAINMENT_AND_CRATES.md`](..
    * **Domain Constructor**: Turnkey blueprints (`small_business`, `billing`, `club`, `surgery`, `creative_agency`).
    * **Cross-Craft Export**: Live data merge generation for DesignCraft, DeckCraft, WordCraft, GridCraft, and PdfCraft.
    * **🚨 Alerts & Watchdog**: Proactive CTO operations dashboard with 3-column diagnostic metrics, quiescence churn violation feed, and 1-click remediation actions (Vacuum, Doctor, Table Review).
-4. **Zero-Glitch Performance**: Immediate-mode GPU rendering at 60–144 FPS with sub-10ms UI latency and sub-30MB baseline memory footprint.
+4. **Zero-Glitch Performance**: Immediate-mode GPU rendering at 60-144 FPS with sub-10ms UI latency and sub-30MB baseline memory footprint.
 5. **Craft Menu Bar Standard & Pattern 2 Separation**:
    - In accordance with [`CRAFT_MENU_BAR_STANDARD.md`](../../mcp-central-docs/standards/rust-artcraft/CRAFT_MENU_BAR_STANDARD.md):
    - **Pattern 2 (Viewport-Centric Workstation)**: Persistent Relational Canvas / Matrix Viewport. Workspace navigation buttons on the top row serve as accelerators into the `View` menu. To add a new inspector or perspective, expose it under `View` / `Window` toggles and sidebar toolbox, wired to `Command::dispatch`.

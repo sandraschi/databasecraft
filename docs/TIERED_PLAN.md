@@ -36,7 +36,7 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 - [x] Headless `--smoke` verification without window initialization.
 
 ### Tier 3 - Desktop Workstation UI (`databasecraft-app`)
-- [x] Immediate-mode `egui` 0.37 / `wgpu` GPU rendering at 60–144 FPS.
+- [x] Immediate-mode `egui` 0.37 / `wgpu` GPU rendering at 60-144 FPS.
 - [x] 11 integrated workspaces: Table Grid, Relational Canvas, SQL & NLQ Console, Schema ERD, RAG & Vectors, Alerts & Watchdog, etc.
 - [x] Continuous spanned spreadsheet matrix with smart typographic cell formatters.
 - [x] Double-click atomic in-place cell editing with multi-step Undo/Redo.

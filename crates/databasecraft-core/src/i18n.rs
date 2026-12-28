@@ -287,4 +287,115 @@ mod tests {
         set_active(Lang::En);
         assert_eq!(active(), Lang::En);
     }
+
+    #[test]
+    fn all_nine_tsvs_have_full_parity_native_scripts_and_ascii_hygiene() {
+        use std::collections::{HashMap, HashSet};
+
+        fn parse_rows(text: &str) -> Vec<(&str, &str)> {
+            text.lines()
+                .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+                .filter_map(|l| {
+                    let mut it = l.split('\t');
+                    let _ctx = it.next()?;
+                    let key = it.next()?;
+                    let val = it.next()?;
+                    Some((key, val))
+                })
+                .collect()
+        }
+
+        let all_nine: [(&str, &str); 9] = [
+            ("en", SOURCE),
+            ("de", include_str!("../i18n/de.tsv")),
+            ("fr", include_str!("../i18n/fr.tsv")),
+            ("es", include_str!("../i18n/es.tsv")),
+            ("ja", include_str!("../i18n/ja.tsv")),
+            ("ko", include_str!("../i18n/ko.tsv")),
+            ("zh", include_str!("../i18n/zh.tsv")),
+            ("en-XA", include_str!("../i18n/en-XA.tsv")),
+            ("ar-XB", include_str!("../i18n/ar-XB.tsv")),
+        ];
+
+        let en_rows = parse_rows(SOURCE);
+        let en_keys: HashSet<&str> = en_rows.iter().map(|(k, _)| *k).collect();
+        assert_eq!(en_rows.len(), en_keys.len(), "en.tsv has duplicate keys");
+
+        let placeholders = |s: &str| -> Vec<String> {
+            let mut v: Vec<String> = s
+                .split('{')
+                .skip(1)
+                .filter_map(|p| p.split_once('}').map(|(n, _)| n.to_string()))
+                .collect();
+            v.sort();
+            v.dedup();
+            v
+        };
+
+        let mut maps: HashMap<&str, HashMap<&str, &str>> = HashMap::new();
+
+        for (code, text) in all_nine {
+            assert!(
+                !text.contains('\u{2014}'),
+                "{code}.tsv contains an em dash (U+2014)"
+            );
+            let rows = parse_rows(text);
+            let keys: HashSet<&str> = rows.iter().map(|(k, _)| *k).collect();
+            assert_eq!(rows.len(), keys.len(), "{code}.tsv has duplicate keys");
+
+            let missing: Vec<&&str> = en_keys.difference(&keys).collect();
+            let extra: Vec<&&str> = keys.difference(&en_keys).collect();
+            assert!(missing.is_empty(), "{code}.tsv missing keys: {missing:?}");
+            assert!(extra.is_empty(), "{code}.tsv extra keys: {extra:?}");
+
+            for (k, v) in &rows {
+                assert!(!v.is_empty(), "{code}.tsv has empty translation for {k:?}");
+                assert_eq!(
+                    placeholders(k),
+                    placeholders(v),
+                    "{code}.tsv placeholder mismatch for {k:?} -> {v:?}"
+                );
+            }
+            maps.insert(code, rows.into_iter().collect());
+        }
+
+        // Native scripts in ja / ko / zh.
+        let is_ja = |c: char| {
+            ('\u{3040}'..='\u{30FF}').contains(&c) || ('\u{4E00}'..='\u{9FFF}').contains(&c)
+        };
+        let is_ko = |c: char| ('\u{AC00}'..='\u{D7AF}').contains(&c);
+        let is_zh = |c: char| ('\u{4E00}'..='\u{9FFF}').contains(&c);
+
+        for (code, pred) in [
+            ("ja", is_ja as fn(char) -> bool),
+            ("ko", is_ko as fn(char) -> bool),
+            ("zh", is_zh as fn(char) -> bool),
+        ] {
+            let m = &maps[code];
+            let native_count = m.values().filter(|v| v.chars().any(pred)).count();
+            let ratio = native_count as f64 / m.len() as f64;
+            assert!(
+                ratio >= 0.85,
+                "{code}.tsv native script coverage too low: {native_count}/{} ({:.1}%)",
+                m.len(),
+                ratio * 100.0
+            );
+        }
+
+        // Distinct idiomatic translations in de / fr / es (never copied English).
+        for code in ["de", "fr", "es"] {
+            let m = &maps[code];
+            let diff_from_en = m.iter().filter(|(k, v)| *k != *v).count();
+            let ratio = diff_from_en as f64 / m.len() as f64;
+            assert!(
+                ratio >= 0.90,
+                "{code}.tsv has too many untranslated English strings: {diff_from_en}/{} ({:.1}%)",
+                m.len(),
+                ratio * 100.0
+            );
+        }
+        assert_ne!(maps["de"], maps["fr"], "de and fr catalogs are identical");
+        assert_ne!(maps["de"], maps["es"], "de and es catalogs are identical");
+        assert_ne!(maps["fr"], maps["es"], "fr and es catalogs are identical");
+    }
 }

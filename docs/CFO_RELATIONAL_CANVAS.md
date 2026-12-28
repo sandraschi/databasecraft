@@ -1,5 +1,5 @@
 # The Executive & CFO 24/7 Relational Cockpit
-## How DatabaseCraft’s Relational Canvas Replaces Spreadsheet Chaos with Continuous Financial Intelligence
+## How DatabaseCraft's Relational Canvas Replaces Spreadsheet Chaos with Continuous Financial Intelligence
 
 > **Target Audience**: Chief Financial Officers (CFOs), Financial Controllers, Operations Directors, and Executive Decision Makers.  
 > **System Port**: `14113` | **Storage**: Local-First `.dbcraft` (SQLite WAL) | **Desktop Engine**: Pure-Rust GPU Canvas (`egui`)

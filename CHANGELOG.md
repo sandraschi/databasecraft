@@ -90,7 +90,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Universal Craft 8-Menu Bar & Help Suite Standard**:
-  - Implemented the full Storytold Craft Application Menu Bar Standard ([`CRAFT_MENU_BAR_STANDARD.md`](../../mcp-central-docs/standards/rust-artcraft/CRAFT_MENU_BAR_STANDARD.md)) under Pattern 2 (Viewport-Centric Workstation).
+  - Implemented the full Storytold Craft Application Menu Bar Standard (`CRAFT_MENU_BAR_STANDARD.md`) under Pattern 2 (Viewport-Centric Workstation).
   - Pinned `egui::Panel::top("top_menubar")` featuring the universal 8-menu structure:
     - **`File`**: New In-Memory Database (`Ctrl+N`), Open SQLite Database (`Ctrl+O`), Open Recent ▸ (with persistent list & clearing), Save Perspective Snapshot (`Ctrl+S`), Save Perspective As (`Ctrl+Shift+S`), Seed Presets ▸ (`Northwind`, `Ecommerce`, `Film`, `KPI`), Export Delivery Data ▸ (`DeckCraft`, `DesignCraft`, `WordCraft`, `GridCraft`), Close Perspective (`Ctrl+W`), Quit (`Ctrl+Q`).
     - **`Edit`**: Undo Cell Edit (`Ctrl+Z`), Redo Cell Edit (`Ctrl+Y`), Cut (`Ctrl+X`), Copy (`Ctrl+C`), Paste (`Ctrl+V`), Select All (`Ctrl+A`), Fields & Joins Palette (`Ctrl+K`), Preferences & Fences (`Ctrl+,`).
@@ -107,7 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `📜 Licenses & Open Source Notices`: Pure Rust `#![forbid(unsafe_code)]` compliance, offline sovereignty guarantee, dual MIT/Apache-2.0 notice, and third-party crate attributions.
     - `ℹ About DatabaseCraft`: Application version, architecture overview, registered control port `14113` [Plane 2 Active], and ecosystem role.
   - Added Workstation Preferences dialog (`Ctrl+,`) with theme switcher, density controls, dock visibility flags, and security fence monitors.
-  - Global hotkeys handler intercepting function keys (`F1`–`F11`), `Ctrl+K`, `Ctrl+Shift+P`, `Ctrl+,`, `Ctrl+Z`, `Ctrl+Y` with safe cell editing isolation.
+  - Global hotkeys handler intercepting function keys (`F1`-`F11`), `Ctrl+K`, `Ctrl+Shift+P`, `Ctrl+,`, `Ctrl+Z`, `Ctrl+Y` with safe cell editing isolation.
 - **Interactive Column Resizing & Pixel-Perfect 2D Grid Alignment**:
   - Implemented real-time drag divider handles (6px interactive hit zone) between column headers in Tier 2 with visual color highlights (emerald on hover, electric cyan while dragging).
   - Synchronized pixel-perfect widths enforced from Tier 2 column headers down to every data cell in the continuous spreadsheet matrix.
@@ -214,7 +214,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Full GPU-Accelerated Desktop UI (`databasecraft-app`)**:
-  - Implemented 5-view native immediate-mode desktop canvas using `egui 0.37` and `eframe` running at 60–144 FPS with zero WebView2.
+  - Implemented 5-view native immediate-mode desktop canvas using `egui 0.37` and `eframe` running at 60-144 FPS with zero WebView2.
   - **Top Bar**: Live control port indicator (`Port 14113 [Ready]`), quick deterministic demo seed triggers (`Ecommerce`, `Film`, `KPI`), and global Dark/Light theme toggle.
   - **Table Data Grid**: Virtualized high-fps cell grid rendering records, columns, and data types directly from SQLite.
   - **SQL Query Console**: Interactive query editor with execution telemetry, error reporting, and pretty-printed results.
