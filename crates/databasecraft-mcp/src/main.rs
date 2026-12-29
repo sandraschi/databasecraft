@@ -1678,6 +1678,14 @@ fn run_mcp_attach(port: u16) {
 mod tests {
     use super::*;
 
+    /// Without this the programs need VCRUNTIME140.dll, which a fresh Windows lacks.
+    #[test]
+    #[cfg(all(windows, target_env = "msvc"))]
+    fn the_c_runtime_is_built_in() {
+        let linked_in = std::hint::black_box(cfg!(target_feature = "crt-static"));
+        assert!(linked_in, "see .cargo/config.toml");
+    }
+
     #[test]
     fn a_cell_value_from_the_command_line_follows_the_column() -> Result<(), String> {
         let store = DatabaseStore::open_in_memory().map_err(|e| e.to_string())?;

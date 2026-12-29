@@ -38,6 +38,10 @@
       "description": "Execute a SQL query against the DatabaseCraft store and retrieve structured records"
     },
     {
+      "name": "db_schema_diff",
+      "description": "Compare the open database's schema with another database (file path or postgres:// URL, opened read-only): tables only on one side, and per table the columns, foreign keys and indexes that differ"
+    },
+    {
       "name": "db_schema_inspect",
       "description": "Inspect database schema, foreign keys, and column definitions across all tables or a specific table"
     },
@@ -46,8 +50,36 @@
       "description": "Insert a structured JSON record into a table"
     },
     {
+      "name": "db_batch_insert",
+      "description": "Insert many JSON records into one table in a single transaction: all are inserted or none (on any failure nothing is kept and the failing record's index is reported). At most 10000 records per call."
+    },
+    {
+      "name": "db_transaction",
+      "description": "Run several SQL statements in one transaction: all take effect or none (on the first failure everything is rolled back and the failing statement's index is reported). Each statement is one SQL statement with ?1, ?2... placeholders for its params."
+    },
+    {
+      "name": "db_text_search",
+      "description": "Full-text search over the database's existing tables: one table, or all. A row matches when every word appears in one of its text columns; a trailing * matches a prefix."
+    },
+    {
+      "name": "db_text_index",
+      "description": "Build or rebuild an FTS5 search index for an existing SQLite table so db_text_search on it is fast, ranked and accent-insensitive. The index mirrors the table's text columns (or the columns given) and triggers keep it current. drop=true removes it."
+    },
+    {
+      "name": "db_history",
+      "description": "Read the version history of a Doltgres (Dolt) server; other databases keep none. op=branches: branches, the current one, uncommitted tables. op=log: commits, newest first (optionally only those that changed `table`)."
+    },
+    {
+      "name": "db_import_access",
+      "description": "Import a Microsoft Access database (.mdb or .accdb, Access 97 to 2019) into a NEW SQLite file. The Access file is only read; the target must not exist yet; the open database is not changed. Tables, keys, indexes and enforced relationships are recreated."
+    },
+    {
       "name": "db_export_merge",
       "description": "Query database and format rows for another Craft family member (designcraft, deckcraft, wordcraft, gridcraft, pdfcraft)"
+    },
+    {
+      "name": "db_export_datasette",
+      "description": "Export a clean SQLite snapshot and Datasette (datasette.io) metadata.json with table metadata and canned queries from saved perspectives"
     },
     {
       "name": "db_seed_demo",
@@ -55,15 +87,15 @@
     },
     {
       "name": "db_vector_search",
-      "description": "Execute a dense vector similarity search (cosine, dot_product, l2) over an embedded vector table"
+      "description": "Nearest-neighbor search (cosine, dot_product, l2) over a stored vector table"
     },
     {
       "name": "db_hybrid_search",
-      "description": "Execute a hybrid RAG search combining dense vectors and sparse BM25 text keywords with Reciprocal Rank Fusion"
+      "description": "Hybrid search combining stored vectors and FTS5 BM25 keywords with Reciprocal Rank Fusion"
     },
     {
       "name": "db_rag_embed",
-      "description": "Generate deterministic in-process semantic float vector embedding from text string"
+      "description": "Generate a deterministic hashed word vector from text (lexical, not a language-model embedding)"
     },
     {
       "name": "db_semantic_search",
@@ -71,11 +103,11 @@
     },
     {
       "name": "db_nlq",
-      "description": "Translate natural language prompt into schema-aware SQLite query with explanation and safety fences"
+      "description": "Translate a natural-language question into one SQLite statement for the open database."
     },
     {
       "name": "db_semantic_dedupe",
-      "description": "Analyze text column to find near-duplicate records using vector similarity clustering"
+      "description": "Find near-duplicate records in a text column by word-overlap similarity (hashed word vectors)"
     },
     {
       "name": "db_schema_advisor",
@@ -148,10 +180,6 @@
     {
       "name": "db_skill_read",
       "description": "List bundled agent skills, or read one skill body (the same skills the in-app chat uses as its preprompt)"
-    },
-    {
-      "name": "db_export_datasette",
-      "description": "Export a clean SQLite snapshot and Datasette (datasette.io) metadata.json with table metadata and canned queries from saved perspectives"
     }
   ]
 }

@@ -5,6 +5,8 @@
 //! `Shell<SuiteApp>`, the same one every suite app uses; `suite.rs` plugs
 //! DatabaseCraft's views and actions into it. Views call
 //! `databasecraft_core::dispatch` in-process, the same path as CLI and MCP.
+// No console window beside the app. Debug builds keep it for messages.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used)]
 #![deny(clippy::expect_used)]

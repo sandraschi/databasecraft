@@ -7,7 +7,7 @@
     Display     = 'DatabaseCraft'
     AppPackage  = 'databasecraft-app'
     AppBin      = 'databasecraft'
-    AppSmoke    = @()
+    AppSmoke    = @('--smoke')
     CliPackage  = 'databasecraft-mcp'
     CliBin      = 'databasecraft-cli'
     CliSmoke    = @('status')
