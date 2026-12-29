@@ -285,36 +285,6 @@
 	Distinct Values	Eindeutige Werte
 	Min Bound	Untergrenze
 	Max Bound	Obergrenze
-	Database Health Inspector, Integrity Doctor & Repair Suite	Datenbank-Gesundheitsprüfung, Integritäts-Doktor & Reparatur
-	🩺 Run Full Diagnostic Scan	🩺 Vollständige Diagnose starten
-	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	KRITISCH: B-Tree-Seitenbeschädigung oder ungültige Zellzeiger erkannt! Sofortige Neuindizierung oder Rettung nötig.
-	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	EINGESCHRÄNKT: Relationale Inkonsistenz erkannt. Verwaiste Kindzeilen verletzen Fremdschlüssel-Constraints.
-	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	GESUND: Alle SQLite-B-Tree-Seiten, Indizes und Fremdschlüssel-Constraints sind zu 100 % konsistent.
-	{icon} Database Status:	{icon} Datenbankstatus:
-	B-Tree Integrity: {result}	B-Tree-Integrität: {result}
-	PASS (ok)	BESTANDEN (ok)
-	FAIL	FEHLER
-	Foreign Key Violations: {count} orphans	Fremdschlüsselverletzungen: {count} verwaiste Zeilen
-	Inspected Tables: {count}	Geprüfte Tabellen: {count}
-	Detected Anomalies & Inconsistencies:	Erkannte Auffälligkeiten & Inkonsistenzen:
-	• [B-Tree Corruption] {error}	• [B-Tree-Beschädigung] {error}
-	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [FK-Verwaisung] Tabelle '{table}' rowid {rowid} -> nicht vorhandene Zeile in '{target}' (Constraint fkid {fkid})
-	Automated Repair & Salvage Center	Automatische Reparatur & Rettung
-	⚡ Auto-Repair Sequence	⚡ Automatische Reparaturfolge
-	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	Führt Neuindizierung, Bereinigung verwaister FK-Zeilen und Vacuum-Defragmentierung sicher nacheinander aus.
-	🔧 Execute Auto-Repair	🔧 Auto-Reparatur ausführen
-	🔨 Rebuild B-Tree Indexes	🔨 B-Tree-Indizes neu aufbauen
-	Rebuilds all database indexes from table data without modifying rows.	Baut alle Datenbankindizes aus den Tabellendaten neu auf, ohne Zeilen zu ändern.
-	🔨 Execute REINDEX	🔨 REINDEX ausführen
-	🧹 Purge Orphaned FK Rows	🧹 Verwaiste FK-Zeilen bereinigen
-	Deletes orphaned child records that violate foreign key integrity.	Löscht verwaiste Kinddatensätze, die die Fremdschlüsselintegrität verletzen.
-	🧹 Purge FK Orphans	🧹 FK-Waisen bereinigen
-	🛡️ Salvage & Clean Clone	🛡️ Retten & sauberer Klon
-	Recovers surviving schemas and rows row-by-row into a brand new clean file.	Rettet erhaltene Schemas und Zeilen Zeile für Zeile in eine neue saubere Datei.
-	Path:	Pfad:
-	🛡️ Salvage to Clean Clone	🛡️ In sauberen Klon retten
-	Last Repair Execution Log:	Protokoll der letzten Reparatur:
-	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	Klicken Sie oben auf 'Vollständige Diagnose starten', um die B-Tree-Seiten und die relationale Integrität der Datenbank zu prüfen.
 	🏗️ Turnkey Domain Database Constructor	🏗️ Schlüsselfertiger Domänen-Datenbankbaukasten
 	⟳ Refresh Blueprints	⟳ Vorlagen aktualisieren
 	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	Erstellen Sie sofort bewährte relationale Schemas für gängige Organisationsmuster mit Fremdschlüsseln, mehrspaltigen Indizes, Volltextsuche (FTS5), Vektor-Embeddings und realistischen Startdaten.
@@ -408,7 +378,6 @@
 	🩺 Jump to Doctor & Auto-Repair	🩺 Zu Diagnose & Auto-Reparatur
 	📋 Open Table Viewer	📋 Tabellenansicht öffnen
 	Vacuum executed successfully from notification remediation action	Vacuum aus der Behebungsaktion der Benachrichtigung erfolgreich ausgeführt
-	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version} auf Port {port} gestartet [Bereit]
 	Warning: control port still on previous database ({error})	Warnung: Steuerport noch auf der vorherigen Datenbank ({error})
 	Could not open {path}: {error}	{path} konnte nicht geöffnet werden: {error}
 	Opened {path} ({count} tables)	{path} geöffnet ({count} Tabellen)
@@ -668,7 +637,7 @@
 	Show changes	Änderungen zeigen
 	Changes not committed yet	Noch nicht committete Änderungen
 	What was changed, and why	Was wurde geändert, und warum
-	Commit...	Commit...
+	Commit...	Committen...
 	Commit all changes in {tables} to branch {branch}?	Alle Änderungen in {tables} auf den Branch {branch} committen?
 	Yes, commit	Ja, committen
 	Compare versions	Versionen vergleichen
@@ -695,3 +664,206 @@
 	changed	geändert
 	deleted	gelöscht
 	table dropped	Tabelle gelöscht
+	in-memory database	Datenbank im Arbeitsspeicher
+	Nothing to save: open a table on the canvas first	Nichts zu speichern: Öffnen Sie zuerst eine Tabelle auf dem Canvas
+	the key column {column} is not shown here, so the row cannot be identified	die Schlüsselspalte {column} wird hier nicht angezeigt, daher lässt sich die Zeile nicht bestimmen
+	the tool failed	das Werkzeug ist fehlgeschlagen
+	automatic	automatisch
+	local model	lokales Modell
+	keywords	Stichwörter
+	Pure-Rust relational database workbench: relational canvas, SQL and natural-language console, schema tools, RAG, watchdog and cross-craft exports.	Relationale Datenbank-Werkbank in reinem Rust: relationaler Canvas, Konsole für SQL und natürliche Sprache, Schema-Werkzeuge, RAG, Watchdog und Exporte für andere Crafts.
+	No unsafe code in the window; no unwrap, expect or panic outside tests.	Kein unsicherer Code im Fenster; kein unwrap, expect oder panic außerhalb der Tests.
+	Clean Flat	Klar und flach
+	Bold Drop Shadow	Kräftiger Schlagschatten
+	Neon Outer Glow	Neonschein außen
+	Baroque Double Frame	Barocker Doppelrahmen
+	Pill Bracket	Pillenklammer
+	Sparkle Club	Glitzerclub
+	Solid	Einfarbig
+	Brushed Metal	Gebürstetes Metall
+	Carbon Weave	Kohlefasergewebe
+	Starfield Warp	Sternenfeld-Warp
+	Baroque Gold Damask	Barocker Golddamast
+	Robot Circuit & Gears	Roboterschaltkreis & Zahnräder
+	Battle Console	Gefechtskonsole
+	Cockpit Dark	Dunkles Cockpit
+	Club Midnight	Club Mitternacht
+	Carbon Deck	Kohlefaserdeck
+	Shocking Pink Club	Club Knallpink
+	Synthwave Outrun	Synthwave-Fahrt
+	Starship Console	Raumschiffkonsole
+	Baroque Velvet & Gold	Barocker Samt & Gold
+	Daylight Studio (Light)	Tageslichtstudio (hell)
+	Archive Paper (Light)	Archivpapier (hell)
+	Archive Paper Night	Archivpapier bei Nacht
+	Battle	Gefecht
+	Cockpit	Cockpit
+	Midnight	Mitternacht
+	Carbon	Kohlefaser
+	Pink	Pink
+	Synthwave	Synthwave
+	Starship	Raumschiff
+	Baroque	Barock
+	Daylight	Tageslicht
+	Paper	Papier
+	Paper Night	Papier Nacht
+core	invalid input: {error}	ungültige Eingabe: {error}
+core	storage error: {error}	Speicherfehler: {error}
+core	schema error: {error}	Schemafehler: {error}
+core	export error: {error}	Exportfehler: {error}
+core	operation timed out: {error}	Zeitüberschreitung: {error}
+core	sqlite error: {error}	SQLite-Fehler: {error}
+core	postgres error: {error}	Postgres-Fehler: {error}
+core	not found: {error}	nicht gefunden: {error}
+core	not supported: {error}	nicht unterstützt: {error}
+core	'{table}' is a view, nothing was changed; edit the table it reads from	'{table}' ist eine Sicht, nichts wurde geändert; bearbeiten Sie die Tabelle, aus der sie liest
+core	no row in '{table}' has {column} = {value}	keine Zeile in '{table}' hat {column} = {value}
+core	several rows in '{table}' have {column} = {value}, so nothing was changed; use an UPDATE statement that names the full key	mehrere Zeilen in '{table}' haben {column} = {value}, daher wurde nichts geändert; verwenden Sie eine UPDATE-Anweisung mit dem vollständigen Schlüssel
+core	'{column}' holds binary data here, which cannot be edited as text	'{column}' enthält hier Binärdaten, die sich nicht als Text bearbeiten lassen
+core	nothing was changed: the row with {column} = {value} in '{table}' is gone, or a trigger refused the edit	nichts wurde geändert: Die Zeile mit {column} = {value} in '{table}' gibt es nicht mehr, oder ein Trigger hat die Änderung abgelehnt
+core	'{path}' is not an existing database file or a postgres:// URL	'{path}' ist weder eine vorhandene Datenbankdatei noch eine postgres://-URL
+core	Access file '{path}' does not exist	Access-Datei '{path}' existiert nicht
+core	Access file: {error}	Access-Datei: {error}
+core	the Access file is protected: its password is needed	die Access-Datei ist geschützt: Ihr Passwort wird benötigt
+core	wrong password for the Access file	falsches Passwort für die Access-Datei
+core	cannot create '{path}': {error}	'{path}' kann nicht angelegt werden: {error}
+core	cannot create a new file '{path}': {error}	neue Datei '{path}' kann nicht angelegt werden: {error}
+core	database file '{path}' does not exist	Datenbankdatei '{path}' existiert nicht
+core	CSV content is empty	CSV-Inhalt ist leer
+core	CSV header row is empty	CSV-Kopfzeile ist leer
+core	JSON array contains no object keys	JSON-Array enthält keine Objektschlüssel
+core	JSON array is empty	JSON-Array ist leer
+core	JSON root must be an array of objects	JSON muss auf oberster Ebene ein Array von Objekten sein
+core	invalid JSON: {error}	ungültiges JSON: {error}
+core	Formula expression cannot contain semicolons or SQL comments	Der Formelausdruck darf keine Semikolons oder SQL-Kommentare enthalten
+core	Formula expression must be 1..=256 characters	Der Formelausdruck muss 1 bis 256 Zeichen lang sein
+core	Forbidden SQL keyword in formula expression: {word}	Verbotenes SQL-Schlüsselwort im Formelausdruck: {word}
+core	Natural language prompt cannot be empty	Die Frage darf nicht leer sein
+core	connect failed: {error}	Verbindung fehlgeschlagen: {error}
+core	connection closed	Verbindung geschlossen
+core	connection string is not valid key=value text	Verbindungszeichenfolge ist kein gültiger Text der Form Schlüssel=Wert
+core	CA certificate {path}: {error}	CA-Zertifikat {path}: {error}
+core	TLS setup failed: {error}	TLS-Einrichtung fehlgeschlagen: {error}
+core	identifier '{name}' must be non-empty alphanumeric/underscore	Bezeichner '{name}' darf nicht leer sein und nur Buchstaben, Ziffern und Unterstriche enthalten
+core	identifier '{name}' contains illegal characters (alphanumeric and _ only)	Bezeichner '{name}' enthält unzulässige Zeichen (nur Buchstaben, Ziffern und _)
+core	identifier cannot be empty	Bezeichner darf nicht leer sein
+core	identifier exceeds maximum length of 64 characters	Bezeichner ist länger als 64 Zeichen
+core	table name '{name}' contains illegal characters	Tabellenname '{name}' enthält unzulässige Zeichen
+core	no table named '{table}'	keine Tabelle namens '{table}'
+core	table '{table}' not found	Tabelle '{table}' nicht gefunden
+core	table '{table}' has no column '{column}'	Tabelle '{table}' hat keine Spalte '{column}'
+core	table '{table}' has no text columns to index; name the columns to index	Tabelle '{table}' hat keine Textspalten für den Index; geben Sie die Spalten an
+core	table '{table}' has no rowid (WITHOUT ROWID); it can be searched but not indexed	Tabelle '{table}' hat keine rowid (WITHOUT ROWID); sie lässt sich durchsuchen, aber nicht indizieren
+core	search indexes are for SQLite databases; Postgres tables are searched without one	Suchindizes gibt es für SQLite-Datenbanken; Postgres-Tabellen werden ohne Index durchsucht
+core	the search text has no words	der Suchtext enthält keine Wörter
+core	this feature is only available for SQLite / .dbcraft databases	diese Funktion gibt es nur für SQLite-/.dbcraft-Datenbanken
+core	{feature} is only available for SQLite / .dbcraft databases	{feature} gibt es nur für SQLite-/.dbcraft-Datenbanken
+core	'{version}' is not a commit, branch or tag	'{version}' ist kein Commit, Branch oder Tag
+core	'{table}' does not exist or has no primary key, so its rows cannot be followed	'{table}' existiert nicht oder hat keinen Primärschlüssel, daher lassen sich ihre Zeilen nicht verfolgen
+core	a commit needs a message	ein Commit braucht eine Nachricht
+core	no branch named '{branch}'	kein Branch namens '{branch}'
+core	the server did not switch to '{branch}'	der Server hat nicht zu '{branch}' gewechselt
+core	Ollama not reachable at {url}: {error}	Ollama unter {url} nicht erreichbar: {error}
+core	Ollama chat request failed: {error}	Anfrage an Ollama fehlgeschlagen: {error}
+core	Ollama chat HTTP {code}: {error}	Ollama antwortete mit HTTP {code}: {error}
+core	Ollama chat: no message content	Ollama hat eine leere Antwort geliefert
+core	configured model '{model}' is not installed in Ollama	das eingestellte Modell '{model}' ist in Ollama nicht installiert
+core	no local chat model installed in Ollama	in Ollama ist kein lokales Chatmodell installiert
+core	model SQL did not compile after a retry: {error}	das SQL des Modells ließ sich auch beim zweiten Versuch nicht übersetzen: {error}
+core	the database rejected `{sql}`: {error}	die Datenbank hat `{sql}` abgelehnt: {error}
+core	{what}: Access does not enforce it either	{what}: Auch Access erzwingt sie nicht
+core	{what}: one of the tables is not in this file	{what}: Eine der Tabellen ist nicht in dieser Datei
+core	{what}: the parent columns are not a unique key	{what}: Die übergeordneten Spalten sind kein eindeutiger Schlüssel
+core	relationship {from} ({columns}) to {to} ({targets})	Beziehung {from} ({columns}) zu {to} ({targets})
+core	linked table: its data is in '{source}', table '{table}'	verknüpfte Tabelle: Ihre Daten liegen in '{source}', Tabelle '{table}'
+core	imported as '{name}': SQLite reserves the original name	importiert als '{name}': SQLite reserviert den ursprünglichen Namen
+core	validation rule: {rule}	Gültigkeitsregel: {rule}
+core	default value: {value}	Standardwert: {value}
+core	multi-value field: the values are stored as a JSON array	mehrwertiges Feld: Die Werte sind als JSON-Array gespeichert
+core	column type not supported ({type})	Spaltentyp nicht unterstützt ({type})
+core	unknown column type {code}	unbekannter Spaltentyp {code}
+core	stored as text: some values have more digits than a SQLite number can hold	als Text gespeichert: Einige Werte haben mehr Stellen, als eine SQLite-Zahl fassen kann
+core	attachments: the files are in the table '{table}'	Anlagen: Die Dateien liegen in der Tabelle '{table}'
+core	marked as required in Access, but some rows have no value: NOT NULL left out	in Access als erforderlich markiert, aber einige Zeilen haben keinen Wert: NOT NULL weggelassen
+core	calculated column: values copied, the formula is not: {formula}	berechnete Spalte: Werte kopiert, die Formel nicht: {formula}
+core	OLE object: copied byte for byte, including the wrapper Access may add	OLE-Objekt: Byte für Byte kopiert, samt der Hülle, die Access eventuell hinzufügt
+core	{n} damaged rows could not be read	{n} beschädigte Zeilen konnten nicht gelesen werden
+core	{n} rows read, but the Access file counts {expected}	{n} Zeilen gelesen, laut Access-Datei sind es {expected}
+core	{n} rows refer to a missing row in '{parent}'	{n} Zeilen verweisen auf eine fehlende Zeile in '{parent}'
+core	the saved query may be incomplete: parts of it could not be read	die gespeicherte Abfrage ist eventuell unvollständig: Teile davon waren nicht lesbar
+core	could not be read: {error}	nicht lesbar: {error}
+core	no readable source; an .accde or .mde file holds only compiled code	kein lesbarer Quelltext; eine .accde- oder .mde-Datei enthält nur kompilierten Code
+core	saved queries	gespeicherte Abfragen
+core	VBA modules	VBA-Module
+core	{kind} '{name}': not created: {error}	{kind} '{name}': nicht angelegt: {error}
+core	table '{table}': reading stopped after {n} rows: {error}	Tabelle '{table}': Lesen nach {n} Zeilen abgebrochen: {error}
+core	table '{table}': {n} rows not copied: {error}	Tabelle '{table}': {n} Zeilen nicht kopiert: {error}
+core	the source file is damaged, rows may be missing: {detail}	die Quelldatei ist beschädigt, es können Zeilen fehlen: {detail}
+core	... and {n} more damaged places	... und {n} weitere beschädigte Stellen
+core	Quiescence Anomaly on Table '{table}'	Ungewöhnliche Änderungen an Tabelle '{table}'
+core	Table '{table}' is expected to be quiescent but received {n} mutations in the last 60 seconds (threshold: {max}/min).	Tabelle '{table}' sollte sich kaum ändern, erhielt aber {n} Änderungen in den letzten 60 Sekunden (Grenze: {max}/min).
+core	Inspect active write processes or review recent queries in SQL Console.	Prüfen Sie, welche Programme gerade schreiben, oder sehen Sie die letzten Abfragen in der SQL-Konsole durch.
+core	Quiescent Table '{table}' Changed by {author}	Ruhende Tabelle '{table}' von {author} geändert
+core	Commit {hash} of {date} by {author} <{email}>: {text}	Commit {hash} vom {date} von {author} <{email}>: {text}
+core	Open the commit in the History view and check its changes.	Öffnen Sie den Commit in der Ansicht Verlauf und prüfen Sie seine Änderungen.
+core	Database B-Tree Integrity Check Failed	Integritätsprüfung der Datenbank (B-Baum) fehlgeschlagen
+core	PRAGMA integrity_check failed with {n} error message(s). Risk of silent data corruption.	PRAGMA integrity_check meldet {n} Fehler. Es droht unbemerkter Datenverlust.
+core	Execute emergency repair: `databasecraft-cli repair --action auto` or salvage clone.	Notreparatur ausführen: `databasecraft-cli repair --action auto`, oder die Daten in eine neue Datei retten.
+core	Foreign Key Integrity: {n} Orphaned Rows	Fremdschlüssel: {n} verwaiste Zeilen
+core	Detected {n} orphaned child rows violating active foreign-key constraints.	{n} verwaiste Zeilen gefunden, die aktive Fremdschlüssel verletzen.
+core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	Führen Sie `databasecraft-cli repair --action purge_orphans` aus, um die referenzielle Integrität wiederherzustellen.
+core	Cell Updated in {table}	Zelle in {table} geändert
+core	Cell updated in '{column}' for row {key}={value}	Zelle in '{column}' für Zeile {key}={value} geändert
+core	disk_starvation	Speicherplatz knapp
+core	quiescence_anomaly	ungewöhnliche Änderungen
+core	integrity_degraded	Integrität gestört
+core	performance_stall	Leistungseinbruch
+core	security_fence	Sicherheitssperre
+core	mutation_audit	Änderungsprotokoll
+core	Table has no primary key defined	Tabelle hat keinen Primärschlüssel
+core	Add an 'id INTEGER PRIMARY KEY' column for ACID row identity and fast index lookups.	Fügen Sie eine Spalte 'id INTEGER PRIMARY KEY' hinzu, damit jede Zeile eindeutig ist und schnell gefunden wird.
+core	Foreign key column '{column}' referencing '{target}' is unindexed	Fremdschlüsselspalte '{column}' mit Verweis auf '{target}' hat keinen Index
+core	Create a covering index on this foreign key column to optimize joins and cascade checks.	Legen Sie einen Index auf dieser Fremdschlüsselspalte an, um Joins und Kaskadenprüfungen zu beschleunigen.
+core	Wide table with {n} columns	Breite Tabelle mit {n} Spalten
+core	Consider normalizing auxiliary attributes or media metadata into a separate 1:1 or 1:N table.	Lagern Sie Nebenattribute oder Medien-Metadaten eventuell in eine eigene 1:1- oder 1:N-Tabelle aus.
+core	Text column '{column}' does not have an SQLite FTS5 search index	Textspalte '{column}' hat keinen SQLite-FTS5-Suchindex
+core	Initialize an FTS5 full-text table for instantaneous sub-millisecond keyword retrieval.	Legen Sie eine FTS5-Volltexttabelle an, um Stichwörter in unter einer Millisekunde zu finden.
+core	Merge candidate: ID {b} ('{text_b}') matches ID {a} ('{text_a}') with {pct}% similarity	Kandidat zum Zusammenführen: ID {b} ('{text_b}') entspricht ID {a} ('{text_a}') mit {pct} % Ähnlichkeit
+core	Selects records from table '{table}' with standard limit {n}.	Wählt Datensätze aus Tabelle '{table}' mit der Standardgrenze {n}.
+core	Queries table '{table}', {parts}.	Fragt Tabelle '{table}' ab, {parts}.
+core	where {column} > {value}	wo {column} > {value}
+core	where {column} < {value}	wo {column} < {value}
+core	where {column} is '{value}'	wo {column} '{value}' ist
+core	counting records	Datensätze gezählt
+core	summing {column}	Summe über {column}
+core	averaging {column}	Durchschnitt über {column}
+core	sorted descending by {column}	absteigend nach {column} sortiert
+core	sorted ascending by {column}	aufsteigend nach {column} sortiert
+core	HEALTHY	GESUND
+core	DEGRADED	BEEINTRÄCHTIGT
+core	CORRUPTED	BESCHÄDIGT
+core	INCOMPLETE	UNVOLLSTÄNDIG
+core	NOMINAL	NORMAL
+core	WARNING	WARNUNG
+core	CRITICAL	KRITISCH
+core	DISASTER	KATASTROPHE
+core	HIGH	HOCH
+core	MEDIUM	MITTEL
+core	INFO	HINWEIS
+core	hybrid	hybrid
+	Skin: {skin}	Skin: {skin}
+	Cycle DJCraft-inspired cockpit skin (also in LLM & Settings)	Nächster Cockpit-Skin im DJCraft-Stil (auch unter LLM & Einstellungen)
+	Cockpit Skin & Visuals (DJCraft Engine)	Cockpit-Skin & Darstellung (DJCraft Engine)
+	Choose a studio palette and card frame style. Daylight Studio keeps >= 7:1 contrast.	Wählen Sie eine Farbpalette und einen Kartenrahmen. Daylight Studio hält einen Kontrast von mindestens 7:1.
+	Card frame:	Kartenrahmen:
+	Backdrop (DJCraft underlay):	Hintergrund (DJCraft-Unterlage):
+	Backdrop intensity:	Stärke des Hintergrunds:
+	Animate backdrop	Hintergrund animieren
+	Animated backdrops repaint the central panel on a loop. Uncheck to freeze one still frame.	Animierte Hintergründe zeichnen den mittleren Bereich laufend neu. Abwählen hält ein Standbild fest.
+	Picking a palette also applies its recommended frame and backdrop.	Eine Palette übernimmt auch den empfohlenen Rahmen und Hintergrund.
+core	table:{table}	Tabelle: {table}
+core	store:sqlite	Datenbankdatei
+core	store:foreign_keys	Fremdschlüssel
+	SELECT *	SELECT *
+	GROUP BY	GROUP BY
+	🔑 PK	🔑 Schlüssel

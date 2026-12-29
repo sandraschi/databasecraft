@@ -285,36 +285,6 @@
 	Distinct Values	異なる値の数
 	Min Bound	最小値
 	Max Bound	最大値
-	Database Health Inspector, Integrity Doctor & Repair Suite	データベースヘルスインスペクター、整合性ドクター、修復スイート
-	🩺 Run Full Diagnostic Scan	🩺 完全診断スキャンを実行
-	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	重大: B-Tree ページの破損または無効なセルポインターを検出しました。直ちに再インデックスまたは救出が必要です。
-	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	劣化: リレーショナルの不整合を検出しました。孤立した子行が外部キー制約に違反しています。
-	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	正常: すべての SQLite B-Tree ページ、インデックス、外部キー制約が 100% 整合していることを確認しました。
-	{icon} Database Status:	{icon} データベースの状態:
-	B-Tree Integrity: {result}	B-Tree の整合性: {result}
-	PASS (ok)	合格 (ok)
-	FAIL	不合格
-	Foreign Key Violations: {count} orphans	外部キー違反: 孤立行 {count} 件
-	Inspected Tables: {count}	検査したテーブル数: {count}
-	Detected Anomalies & Inconsistencies:	検出された異常と不整合:
-	• [B-Tree Corruption] {error}	• [B-Tree 破損] {error}
-	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [外部キー孤立違反] テーブル '{table}' の rowid {rowid} -> '{target}' に存在しない行 (制約 fkid {fkid})
-	Automated Repair & Salvage Center	自動修復・救出センター
-	⚡ Auto-Repair Sequence	⚡ 自動修復シーケンス
-	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	再インデックス、外部キー孤立行の削除、VACUUM によるデフラグを安全な順序で実行します。
-	🔧 Execute Auto-Repair	🔧 自動修復を実行
-	🔨 Rebuild B-Tree Indexes	🔨 B-Tree インデックスを再構築
-	Rebuilds all database indexes from table data without modifying rows.	行を変更せずに、テーブルのデータからすべてのインデックスを再構築します。
-	🔨 Execute REINDEX	🔨 REINDEX を実行
-	🧹 Purge Orphaned FK Rows	🧹 孤立した外部キー行を削除
-	Deletes orphaned child records that violate foreign key integrity.	外部キーの整合性に違反している孤立した子レコードを削除します。
-	🧹 Purge FK Orphans	🧹 外部キー孤立行を削除
-	🛡️ Salvage & Clean Clone	🛡️ 救出とクリーンなクローン
-	Recovers surviving schemas and rows row-by-row into a brand new clean file.	残っているスキーマと行を1行ずつ復元し、新しいクリーンなファイルに書き出します。
-	Path:	パス:
-	🛡️ Salvage to Clean Clone	🛡️ クリーンなクローンに救出
-	Last Repair Execution Log:	直近の修復実行ログ:
-	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	上の「完全診断スキャンを実行」をクリックすると、データベースの B-tree ページとリレーショナル整合性を検査します。
 	🏗️ Turnkey Domain Database Constructor	🏗️ ターンキー ドメインデータベースコンストラクター
 	⟳ Refresh Blueprints	⟳ ブループリントを更新
 	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	一般的な組織パターン向けの実績あるリレーショナルスキーマを、外部キー、複数列インデックス、全文検索 (FTS5)、ベクトル埋め込み、現実的な初期データ付きですぐに構築できます。
@@ -384,7 +354,7 @@
 	Monitored: employees, roles, config	監視対象: employees、roles、config
 	Threshold: ≤10 mut/min	しきい値: 10 mut/min 以下
 	All static tables quiescent (0 mut/min)	すべての静的テーブルが静止中 (0 mut/min)
-	{table}: {rate} mut/min	{table}: {rate} mut/min
+	{table}: {rate} mut/min	{table}: {rate} 件/分
 	No churn recorded	更新の記録なし
 	Sliding 60-second window active	60 秒スライディングウィンドウが有効
 	🛡️ System & Integrity Health	🛡️ システムと整合性の状態
@@ -408,7 +378,6 @@
 	🩺 Jump to Doctor & Auto-Repair	🩺 診断と自動修復へ移動
 	📋 Open Table Viewer	📋 テーブルビューアを開く
 	Vacuum executed successfully from notification remediation action	通知の修復アクションから VACUUM を正常に実行しました
-	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version} をポート {port} で初期化しました [準備完了]
 	Warning: control port still on previous database ({error})	警告: 制御ポートは前のデータベースのままです ({error})
 	Could not open {path}: {error}	{path} を開けませんでした: {error}
 	Opened {path} ({count} tables)	{path} を開きました (テーブル {count} 個)
@@ -695,3 +664,206 @@
 	changed	変更
 	deleted	削除
 	table dropped	テーブル削除
+	in-memory database	インメモリデータベース
+	Nothing to save: open a table on the canvas first	保存するものがありません。先にキャンバスでテーブルを開いてください
+	the key column {column} is not shown here, so the row cannot be identified	キー列 {column} がここに表示されていないため、行を特定できません
+	the tool failed	ツールが失敗しました
+	automatic	自動
+	local model	ローカルモデル
+	keywords	キーワード
+	Pure-Rust relational database workbench: relational canvas, SQL and natural-language console, schema tools, RAG, watchdog and cross-craft exports.	純粋な Rust 製のリレーショナルデータベース作業環境: リレーショナルキャンバス、SQL と自然言語のコンソール、スキーマツール、RAG、ウォッチドッグ、他の Craft へのエクスポート。
+	No unsafe code in the window; no unwrap, expect or panic outside tests.	ウィンドウに unsafe コードはなく、テスト以外で unwrap、expect、panic を使いません。
+	Clean Flat	すっきりフラット
+	Bold Drop Shadow	くっきりした影
+	Neon Outer Glow	ネオンの輝き
+	Baroque Double Frame	バロックの二重枠
+	Pill Bracket	カプセル型ブラケット
+	Sparkle Club	きらめきクラブ
+	Solid	無地
+	Brushed Metal	ヘアライン金属
+	Carbon Weave	カーボン織り
+	Starfield Warp	星空ワープ
+	Baroque Gold Damask	バロック金襴
+	Robot Circuit & Gears	ロボット回路と歯車
+	Battle Console	戦闘コンソール
+	Cockpit Dark	ダークコックピット
+	Club Midnight	真夜中のクラブ
+	Carbon Deck	カーボンデッキ
+	Shocking Pink Club	ショッキングピンククラブ
+	Synthwave Outrun	シンセウェーブの疾走
+	Starship Console	宇宙船コンソール
+	Baroque Velvet & Gold	バロックのベルベットと金
+	Daylight Studio (Light)	昼光スタジオ (ライト)
+	Archive Paper (Light)	アーカイブ用紙 (ライト)
+	Archive Paper Night	アーカイブ用紙 (夜)
+	Battle	戦闘
+	Cockpit	コックピット
+	Midnight	真夜中
+	Carbon	カーボン
+	Pink	ピンク
+	Synthwave	シンセウェーブ
+	Starship	宇宙船
+	Baroque	バロック
+	Daylight	昼光
+	Paper	用紙
+	Paper Night	用紙 (夜)
+core	invalid input: {error}	入力が無効です: {error}
+core	storage error: {error}	ストレージエラー: {error}
+core	schema error: {error}	スキーマエラー: {error}
+core	export error: {error}	エクスポートエラー: {error}
+core	operation timed out: {error}	処理がタイムアウトしました: {error}
+core	sqlite error: {error}	SQLite エラー: {error}
+core	postgres error: {error}	Postgres エラー: {error}
+core	not found: {error}	見つかりません: {error}
+core	not supported: {error}	対応していません: {error}
+core	'{table}' is a view, nothing was changed; edit the table it reads from	'{table}' はビューのため、何も変更していません。参照元のテーブルを編集してください
+core	no row in '{table}' has {column} = {value}	'{table}' に {column} = {value} の行はありません
+core	several rows in '{table}' have {column} = {value}, so nothing was changed; use an UPDATE statement that names the full key	'{table}' の複数の行が {column} = {value} のため、何も変更していません。完全なキーを指定した UPDATE 文を使ってください
+core	'{column}' holds binary data here, which cannot be edited as text	'{column}' のこの値はバイナリデータのため、テキストとして編集できません
+core	nothing was changed: the row with {column} = {value} in '{table}' is gone, or a trigger refused the edit	何も変更していません: '{table}' の {column} = {value} の行がもう存在しないか、トリガーが編集を拒否しました
+core	'{path}' is not an existing database file or a postgres:// URL	'{path}' は既存のデータベースファイルでも postgres:// URL でもありません
+core	Access file '{path}' does not exist	Access ファイル '{path}' は存在しません
+core	Access file: {error}	Access ファイル: {error}
+core	the Access file is protected: its password is needed	Access ファイルは保護されています。パスワードが必要です
+core	wrong password for the Access file	Access ファイルのパスワードが違います
+core	cannot create '{path}': {error}	'{path}' を作成できません: {error}
+core	cannot create a new file '{path}': {error}	新しいファイル '{path}' を作成できません: {error}
+core	database file '{path}' does not exist	データベースファイル '{path}' は存在しません
+core	CSV content is empty	CSV の内容が空です
+core	CSV header row is empty	CSV の見出し行が空です
+core	JSON array contains no object keys	JSON 配列にオブジェクトのキーがありません
+core	JSON array is empty	JSON 配列が空です
+core	JSON root must be an array of objects	JSON の最上位はオブジェクトの配列でなければなりません
+core	invalid JSON: {error}	JSON が無効です: {error}
+core	Formula expression cannot contain semicolons or SQL comments	数式にセミコロンや SQL コメントは使えません
+core	Formula expression must be 1..=256 characters	数式は 1 から 256 文字で入力してください
+core	Forbidden SQL keyword in formula expression: {word}	数式に使用できない SQL キーワードがあります: {word}
+core	Natural language prompt cannot be empty	質問を入力してください
+core	connect failed: {error}	接続に失敗しました: {error}
+core	connection closed	接続が閉じられました
+core	connection string is not valid key=value text	接続文字列が正しい key=value 形式ではありません
+core	CA certificate {path}: {error}	CA 証明書 {path}: {error}
+core	TLS setup failed: {error}	TLS の設定に失敗しました: {error}
+core	identifier '{name}' must be non-empty alphanumeric/underscore	識別子 '{name}' は空にできず、英数字とアンダースコアだけが使えます
+core	identifier '{name}' contains illegal characters (alphanumeric and _ only)	識別子 '{name}' に使用できない文字があります (英数字と _ のみ)
+core	identifier cannot be empty	識別子を空にすることはできません
+core	identifier exceeds maximum length of 64 characters	識別子が最大長の 64 文字を超えています
+core	table name '{name}' contains illegal characters	テーブル名 '{name}' に使用できない文字があります
+core	no table named '{table}'	'{table}' という名前のテーブルはありません
+core	table '{table}' not found	テーブル '{table}' が見つかりません
+core	table '{table}' has no column '{column}'	テーブル '{table}' に列 '{column}' はありません
+core	table '{table}' has no text columns to index; name the columns to index	テーブル '{table}' に索引を付けられるテキスト列がありません。列を指定してください
+core	table '{table}' has no rowid (WITHOUT ROWID); it can be searched but not indexed	テーブル '{table}' には rowid がありません (WITHOUT ROWID)。検索はできますが索引は付けられません
+core	search indexes are for SQLite databases; Postgres tables are searched without one	検索索引は SQLite データベース用です。Postgres のテーブルは索引なしで検索します
+core	the search text has no words	検索テキストに単語がありません
+core	this feature is only available for SQLite / .dbcraft databases	この機能は SQLite / .dbcraft データベースでのみ使えます
+core	{feature} is only available for SQLite / .dbcraft databases	{feature} は SQLite / .dbcraft データベースでのみ使えます
+core	'{version}' is not a commit, branch or tag	'{version}' はコミット、ブランチ、タグのいずれでもありません
+core	'{table}' does not exist or has no primary key, so its rows cannot be followed	'{table}' は存在しないか主キーがないため、行の履歴を追跡できません
+core	a commit needs a message	コミットにはメッセージが必要です
+core	no branch named '{branch}'	'{branch}' という名前のブランチはありません
+core	the server did not switch to '{branch}'	サーバーは '{branch}' に切り替わりませんでした
+core	Ollama not reachable at {url}: {error}	{url} の Ollama に接続できません: {error}
+core	Ollama chat request failed: {error}	Ollama へのリクエストに失敗しました: {error}
+core	Ollama chat HTTP {code}: {error}	Ollama が HTTP {code} を返しました: {error}
+core	Ollama chat: no message content	Ollama の応答が空でした
+core	configured model '{model}' is not installed in Ollama	設定されたモデル '{model}' は Ollama にインストールされていません
+core	no local chat model installed in Ollama	Ollama にローカルのチャットモデルがインストールされていません
+core	model SQL did not compile after a retry: {error}	モデルの SQL は再試行後もコンパイルできませんでした: {error}
+core	the database rejected `{sql}`: {error}	データベースが `{sql}` を拒否しました: {error}
+core	{what}: Access does not enforce it either	{what}: Access でも強制されていません
+core	{what}: one of the tables is not in this file	{what}: 一方のテーブルがこのファイルにありません
+core	{what}: the parent columns are not a unique key	{what}: 親の列が一意キーではありません
+core	relationship {from} ({columns}) to {to} ({targets})	リレーションシップ {from} ({columns}) から {to} ({targets})
+core	linked table: its data is in '{source}', table '{table}'	リンクテーブル: データは '{source}' のテーブル '{table}' にあります
+core	imported as '{name}': SQLite reserves the original name	'{name}' としてインポートしました: 元の名前は SQLite の予約名です
+core	validation rule: {rule}	入力規則: {rule}
+core	default value: {value}	既定値: {value}
+core	multi-value field: the values are stored as a JSON array	複数値フィールド: 値は JSON 配列として保存されます
+core	column type not supported ({type})	対応していない列の型です ({type})
+core	unknown column type {code}	不明な列の型 {code}
+core	stored as text: some values have more digits than a SQLite number can hold	テキストとして保存: SQLite の数値に収まらない桁数の値があります
+core	attachments: the files are in the table '{table}'	添付ファイル: ファイルはテーブル '{table}' にあります
+core	marked as required in Access, but some rows have no value: NOT NULL left out	Access では必須ですが、値のない行があるため NOT NULL を付けていません
+core	calculated column: values copied, the formula is not: {formula}	計算列: 値はコピーしましたが、数式はコピーしていません: {formula}
+core	OLE object: copied byte for byte, including the wrapper Access may add	OLE オブジェクト: Access が付ける外側のデータも含め、バイト単位でコピーしました
+core	{n} damaged rows could not be read	破損した {n} 行を読み取れませんでした
+core	{n} rows read, but the Access file counts {expected}	{n} 行を読み取りましたが、Access ファイルの記録では {expected} 行です
+core	{n} rows refer to a missing row in '{parent}'	{n} 行が '{parent}' に存在しない行を参照しています
+core	the saved query may be incomplete: parts of it could not be read	保存されたクエリは不完全な可能性があります: 一部を読み取れませんでした
+core	could not be read: {error}	読み取れませんでした: {error}
+core	no readable source; an .accde or .mde file holds only compiled code	読み取れるソースがありません。.accde や .mde ファイルにはコンパイル済みコードしかありません
+core	saved queries	保存されたクエリ
+core	VBA modules	VBA モジュール
+core	{kind} '{name}': not created: {error}	{kind} '{name}': 作成できませんでした: {error}
+core	table '{table}': reading stopped after {n} rows: {error}	テーブル '{table}': {n} 行で読み取りが止まりました: {error}
+core	table '{table}': {n} rows not copied: {error}	テーブル '{table}': {n} 行をコピーできませんでした: {error}
+core	the source file is damaged, rows may be missing: {detail}	元のファイルが破損しています。行が欠けている可能性があります: {detail}
+core	... and {n} more damaged places	... 他に {n} か所の破損
+core	Quiescence Anomaly on Table '{table}'	テーブル '{table}' で異常な更新
+core	Table '{table}' is expected to be quiescent but received {n} mutations in the last 60 seconds (threshold: {max}/min).	テーブル '{table}' はほとんど変化しないはずですが、直近 60 秒間に {n} 件の変更がありました (しきい値: {max}/分)。
+core	Inspect active write processes or review recent queries in SQL Console.	書き込み中のプロセスを調べるか、SQL コンソールで最近のクエリを確認してください。
+core	Quiescent Table '{table}' Changed by {author}	静的なテーブル '{table}' を {author} が変更
+core	Commit {hash} of {date} by {author} <{email}>: {text}	{date} のコミット {hash} ({author} <{email}>): {text}
+core	Open the commit in the History view and check its changes.	履歴ビューでコミットを開き、変更内容を確認してください。
+core	Database B-Tree Integrity Check Failed	データベースの B ツリー整合性チェックに失敗
+core	PRAGMA integrity_check failed with {n} error message(s). Risk of silent data corruption.	PRAGMA integrity_check が {n} 件のエラーを報告しました。気付かないうちにデータが壊れるおそれがあります。
+core	Execute emergency repair: `databasecraft-cli repair --action auto` or salvage clone.	緊急修復を実行してください: `databasecraft-cli repair --action auto`、または新しいファイルにデータを救出してください。
+core	Foreign Key Integrity: {n} Orphaned Rows	外部キーの整合性: 孤立した行 {n} 件
+core	Detected {n} orphaned child rows violating active foreign-key constraints.	有効な外部キー制約に違反する孤立した子の行が {n} 件見つかりました。
+core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	参照整合性を回復するには `databasecraft-cli repair --action purge_orphans` を実行してください。
+core	Cell Updated in {table}	{table} のセルを更新
+core	Cell updated in '{column}' for row {key}={value}	行 {key}={value} の '{column}' のセルを更新しました
+core	disk_starvation	ディスク容量不足
+core	quiescence_anomaly	異常な更新
+core	integrity_degraded	整合性の低下
+core	performance_stall	性能の低下
+core	security_fence	セキュリティ制限
+core	mutation_audit	変更の記録
+core	Table has no primary key defined	テーブルに主キーがありません
+core	Add an 'id INTEGER PRIMARY KEY' column for ACID row identity and fast index lookups.	行を確実に識別し索引検索を速くするため、'id INTEGER PRIMARY KEY' 列を追加してください。
+core	Foreign key column '{column}' referencing '{target}' is unindexed	'{target}' を参照する外部キー列 '{column}' に索引がありません
+core	Create a covering index on this foreign key column to optimize joins and cascade checks.	結合と連鎖チェックを速くするため、この外部キー列に索引を作成してください。
+core	Wide table with {n} columns	{n} 列の幅広いテーブル
+core	Consider normalizing auxiliary attributes or media metadata into a separate 1:1 or 1:N table.	補助的な属性やメディアのメタデータを、別の 1:1 または 1:N テーブルに分けることを検討してください。
+core	Text column '{column}' does not have an SQLite FTS5 search index	テキスト列 '{column}' に SQLite FTS5 検索索引がありません
+core	Initialize an FTS5 full-text table for instantaneous sub-millisecond keyword retrieval.	1 ミリ秒未満でキーワード検索できるよう、FTS5 全文検索テーブルを作成してください。
+core	Merge candidate: ID {b} ('{text_b}') matches ID {a} ('{text_a}') with {pct}% similarity	統合候補: ID {b} ('{text_b}') は ID {a} ('{text_a}') と {pct}% 類似しています
+core	Selects records from table '{table}' with standard limit {n}.	テーブル '{table}' から標準の上限 {n} 件でレコードを選択します。
+core	Queries table '{table}', {parts}.	テーブル '{table}' を照会します: {parts}。
+core	where {column} > {value}	{column} > {value} の条件
+core	where {column} < {value}	{column} < {value} の条件
+core	where {column} is '{value}'	{column} が '{value}' の条件
+core	counting records	レコード数を集計
+core	summing {column}	{column} を合計
+core	averaging {column}	{column} を平均
+core	sorted descending by {column}	{column} の降順
+core	sorted ascending by {column}	{column} の昇順
+core	HEALTHY	正常
+core	DEGRADED	低下
+core	CORRUPTED	破損
+core	INCOMPLETE	不完全
+core	NOMINAL	平常
+core	WARNING	警告
+core	CRITICAL	重大
+core	DISASTER	壊滅的
+core	HIGH	高
+core	MEDIUM	中
+core	INFO	情報
+core	hybrid	ハイブリッド
+	Skin: {skin}	スキン: {skin}
+	Cycle DJCraft-inspired cockpit skin (also in LLM & Settings)	DJCraft 風コックピットスキンを順に切り替え (LLM と設定にもあります)
+	Cockpit Skin & Visuals (DJCraft Engine)	コックピットスキンとビジュアル (DJCraft Engine)
+	Choose a studio palette and card frame style. Daylight Studio keeps >= 7:1 contrast.	スタジオパレットとカードフレームのスタイルを選択します。Daylight Studio は 7:1 以上のコントラストを保ちます。
+	Card frame:	カードフレーム:
+	Backdrop (DJCraft underlay):	背景 (DJCraft アンダーレイ):
+	Backdrop intensity:	背景の強さ:
+	Animate backdrop	背景をアニメーションにする
+	Animated backdrops repaint the central panel on a loop. Uncheck to freeze one still frame.	アニメーション背景は中央パネルを繰り返し再描画します。チェックを外すと静止画 1 コマに固定されます。
+	Picking a palette also applies its recommended frame and backdrop.	パレットを選ぶと、推奨のフレームと背景も適用されます。
+core	table:{table}	テーブル: {table}
+core	store:sqlite	データベースファイル
+core	store:foreign_keys	外部キー
+	SELECT *	SELECT *
+	GROUP BY	GROUP BY
+	🔑 PK	🔑 主キー

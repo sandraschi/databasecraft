@@ -285,36 +285,6 @@
 	Distinct Values	Distinct Values
 	Min Bound	Min Bound
 	Max Bound	Max Bound
-	Database Health Inspector, Integrity Doctor & Repair Suite	Database Health Inspector, Integrity Doctor & Repair Suite
-	🩺 Run Full Diagnostic Scan	🩺 Run Full Diagnostic Scan
-	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.
-	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.
-	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.
-	{icon} Database Status:	{icon} Database Status:
-	B-Tree Integrity: {result}	B-Tree Integrity: {result}
-	PASS (ok)	PASS (ok)
-	FAIL	FAIL
-	Foreign Key Violations: {count} orphans	Foreign Key Violations: {count} orphans
-	Inspected Tables: {count}	Inspected Tables: {count}
-	Detected Anomalies & Inconsistencies:	Detected Anomalies & Inconsistencies:
-	• [B-Tree Corruption] {error}	• [B-Tree Corruption] {error}
-	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})
-	Automated Repair & Salvage Center	Automated Repair & Salvage Center
-	⚡ Auto-Repair Sequence	⚡ Auto-Repair Sequence
-	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.
-	🔧 Execute Auto-Repair	🔧 Execute Auto-Repair
-	🔨 Rebuild B-Tree Indexes	🔨 Rebuild B-Tree Indexes
-	Rebuilds all database indexes from table data without modifying rows.	Rebuilds all database indexes from table data without modifying rows.
-	🔨 Execute REINDEX	🔨 Execute REINDEX
-	🧹 Purge Orphaned FK Rows	🧹 Purge Orphaned FK Rows
-	Deletes orphaned child records that violate foreign key integrity.	Deletes orphaned child records that violate foreign key integrity.
-	🧹 Purge FK Orphans	🧹 Purge FK Orphans
-	🛡️ Salvage & Clean Clone	🛡️ Salvage & Clean Clone
-	Recovers surviving schemas and rows row-by-row into a brand new clean file.	Recovers surviving schemas and rows row-by-row into a brand new clean file.
-	Path:	Path:
-	🛡️ Salvage to Clean Clone	🛡️ Salvage to Clean Clone
-	Last Repair Execution Log:	Last Repair Execution Log:
-	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.
 	🏗️ Turnkey Domain Database Constructor	🏗️ Turnkey Domain Database Constructor
 	⟳ Refresh Blueprints	⟳ Refresh Blueprints
 	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.
@@ -408,7 +378,6 @@
 	🩺 Jump to Doctor & Auto-Repair	🩺 Jump to Doctor & Auto-Repair
 	📋 Open Table Viewer	📋 Open Table Viewer
 	Vacuum executed successfully from notification remediation action	Vacuum executed successfully from notification remediation action
-	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version} initialized on Port {port} [Ready]
 	Warning: control port still on previous database ({error})	Warning: control port still on previous database ({error})
 	Could not open {path}: {error}	Could not open {path}: {error}
 	Opened {path} ({count} tables)	Opened {path} ({count} tables)
@@ -695,3 +664,206 @@
 	changed	changed
 	deleted	deleted
 	table dropped	table dropped
+	in-memory database	in-memory database
+	Nothing to save: open a table on the canvas first	Nothing to save: open a table on the canvas first
+	the key column {column} is not shown here, so the row cannot be identified	the key column {column} is not shown here, so the row cannot be identified
+	the tool failed	the tool failed
+	automatic	automatic
+	local model	local model
+	keywords	keywords
+	Pure-Rust relational database workbench: relational canvas, SQL and natural-language console, schema tools, RAG, watchdog and cross-craft exports.	Pure-Rust relational database workbench: relational canvas, SQL and natural-language console, schema tools, RAG, watchdog and cross-craft exports.
+	No unsafe code in the window; no unwrap, expect or panic outside tests.	No unsafe code in the window; no unwrap, expect or panic outside tests.
+	Clean Flat	Clean Flat
+	Bold Drop Shadow	Bold Drop Shadow
+	Neon Outer Glow	Neon Outer Glow
+	Baroque Double Frame	Baroque Double Frame
+	Pill Bracket	Pill Bracket
+	Sparkle Club	Sparkle Club
+	Solid	Solid
+	Brushed Metal	Brushed Metal
+	Carbon Weave	Carbon Weave
+	Starfield Warp	Starfield Warp
+	Baroque Gold Damask	Baroque Gold Damask
+	Robot Circuit & Gears	Robot Circuit & Gears
+	Battle Console	Battle Console
+	Cockpit Dark	Cockpit Dark
+	Club Midnight	Club Midnight
+	Carbon Deck	Carbon Deck
+	Shocking Pink Club	Shocking Pink Club
+	Synthwave Outrun	Synthwave Outrun
+	Starship Console	Starship Console
+	Baroque Velvet & Gold	Baroque Velvet & Gold
+	Daylight Studio (Light)	Daylight Studio (Light)
+	Archive Paper (Light)	Archive Paper (Light)
+	Archive Paper Night	Archive Paper Night
+	Battle	Battle
+	Cockpit	Cockpit
+	Midnight	Midnight
+	Carbon	Carbon
+	Pink	Pink
+	Synthwave	Synthwave
+	Starship	Starship
+	Baroque	Baroque
+	Daylight	Daylight
+	Paper	Paper
+	Paper Night	Paper Night
+core	invalid input: {error}	invalid input: {error}
+core	storage error: {error}	storage error: {error}
+core	schema error: {error}	schema error: {error}
+core	export error: {error}	export error: {error}
+core	operation timed out: {error}	operation timed out: {error}
+core	sqlite error: {error}	sqlite error: {error}
+core	postgres error: {error}	postgres error: {error}
+core	not found: {error}	not found: {error}
+core	not supported: {error}	not supported: {error}
+core	'{table}' is a view, nothing was changed; edit the table it reads from	'{table}' is a view, nothing was changed; edit the table it reads from
+core	no row in '{table}' has {column} = {value}	no row in '{table}' has {column} = {value}
+core	several rows in '{table}' have {column} = {value}, so nothing was changed; use an UPDATE statement that names the full key	several rows in '{table}' have {column} = {value}, so nothing was changed; use an UPDATE statement that names the full key
+core	'{column}' holds binary data here, which cannot be edited as text	'{column}' holds binary data here, which cannot be edited as text
+core	nothing was changed: the row with {column} = {value} in '{table}' is gone, or a trigger refused the edit	nothing was changed: the row with {column} = {value} in '{table}' is gone, or a trigger refused the edit
+core	'{path}' is not an existing database file or a postgres:// URL	'{path}' is not an existing database file or a postgres:// URL
+core	Access file '{path}' does not exist	Access file '{path}' does not exist
+core	Access file: {error}	Access file: {error}
+core	the Access file is protected: its password is needed	the Access file is protected: its password is needed
+core	wrong password for the Access file	wrong password for the Access file
+core	cannot create '{path}': {error}	cannot create '{path}': {error}
+core	cannot create a new file '{path}': {error}	cannot create a new file '{path}': {error}
+core	database file '{path}' does not exist	database file '{path}' does not exist
+core	CSV content is empty	CSV content is empty
+core	CSV header row is empty	CSV header row is empty
+core	JSON array contains no object keys	JSON array contains no object keys
+core	JSON array is empty	JSON array is empty
+core	JSON root must be an array of objects	JSON root must be an array of objects
+core	invalid JSON: {error}	invalid JSON: {error}
+core	Formula expression cannot contain semicolons or SQL comments	Formula expression cannot contain semicolons or SQL comments
+core	Formula expression must be 1..=256 characters	Formula expression must be 1..=256 characters
+core	Forbidden SQL keyword in formula expression: {word}	Forbidden SQL keyword in formula expression: {word}
+core	Natural language prompt cannot be empty	Natural language prompt cannot be empty
+core	connect failed: {error}	connect failed: {error}
+core	connection closed	connection closed
+core	connection string is not valid key=value text	connection string is not valid key=value text
+core	CA certificate {path}: {error}	CA certificate {path}: {error}
+core	TLS setup failed: {error}	TLS setup failed: {error}
+core	identifier '{name}' must be non-empty alphanumeric/underscore	identifier '{name}' must be non-empty alphanumeric/underscore
+core	identifier '{name}' contains illegal characters (alphanumeric and _ only)	identifier '{name}' contains illegal characters (alphanumeric and _ only)
+core	identifier cannot be empty	identifier cannot be empty
+core	identifier exceeds maximum length of 64 characters	identifier exceeds maximum length of 64 characters
+core	table name '{name}' contains illegal characters	table name '{name}' contains illegal characters
+core	no table named '{table}'	no table named '{table}'
+core	table '{table}' not found	table '{table}' not found
+core	table '{table}' has no column '{column}'	table '{table}' has no column '{column}'
+core	table '{table}' has no text columns to index; name the columns to index	table '{table}' has no text columns to index; name the columns to index
+core	table '{table}' has no rowid (WITHOUT ROWID); it can be searched but not indexed	table '{table}' has no rowid (WITHOUT ROWID); it can be searched but not indexed
+core	search indexes are for SQLite databases; Postgres tables are searched without one	search indexes are for SQLite databases; Postgres tables are searched without one
+core	the search text has no words	the search text has no words
+core	this feature is only available for SQLite / .dbcraft databases	this feature is only available for SQLite / .dbcraft databases
+core	{feature} is only available for SQLite / .dbcraft databases	{feature} is only available for SQLite / .dbcraft databases
+core	'{version}' is not a commit, branch or tag	'{version}' is not a commit, branch or tag
+core	'{table}' does not exist or has no primary key, so its rows cannot be followed	'{table}' does not exist or has no primary key, so its rows cannot be followed
+core	a commit needs a message	a commit needs a message
+core	no branch named '{branch}'	no branch named '{branch}'
+core	the server did not switch to '{branch}'	the server did not switch to '{branch}'
+core	Ollama not reachable at {url}: {error}	Ollama not reachable at {url}: {error}
+core	Ollama chat request failed: {error}	Ollama chat request failed: {error}
+core	Ollama chat HTTP {code}: {error}	Ollama chat HTTP {code}: {error}
+core	Ollama chat: no message content	Ollama chat: no message content
+core	configured model '{model}' is not installed in Ollama	configured model '{model}' is not installed in Ollama
+core	no local chat model installed in Ollama	no local chat model installed in Ollama
+core	model SQL did not compile after a retry: {error}	model SQL did not compile after a retry: {error}
+core	the database rejected `{sql}`: {error}	the database rejected `{sql}`: {error}
+core	{what}: Access does not enforce it either	{what}: Access does not enforce it either
+core	{what}: one of the tables is not in this file	{what}: one of the tables is not in this file
+core	{what}: the parent columns are not a unique key	{what}: the parent columns are not a unique key
+core	relationship {from} ({columns}) to {to} ({targets})	relationship {from} ({columns}) to {to} ({targets})
+core	linked table: its data is in '{source}', table '{table}'	linked table: its data is in '{source}', table '{table}'
+core	imported as '{name}': SQLite reserves the original name	imported as '{name}': SQLite reserves the original name
+core	validation rule: {rule}	validation rule: {rule}
+core	default value: {value}	default value: {value}
+core	multi-value field: the values are stored as a JSON array	multi-value field: the values are stored as a JSON array
+core	column type not supported ({type})	column type not supported ({type})
+core	unknown column type {code}	unknown column type {code}
+core	stored as text: some values have more digits than a SQLite number can hold	stored as text: some values have more digits than a SQLite number can hold
+core	attachments: the files are in the table '{table}'	attachments: the files are in the table '{table}'
+core	marked as required in Access, but some rows have no value: NOT NULL left out	marked as required in Access, but some rows have no value: NOT NULL left out
+core	calculated column: values copied, the formula is not: {formula}	calculated column: values copied, the formula is not: {formula}
+core	OLE object: copied byte for byte, including the wrapper Access may add	OLE object: copied byte for byte, including the wrapper Access may add
+core	{n} damaged rows could not be read	{n} damaged rows could not be read
+core	{n} rows read, but the Access file counts {expected}	{n} rows read, but the Access file counts {expected}
+core	{n} rows refer to a missing row in '{parent}'	{n} rows refer to a missing row in '{parent}'
+core	the saved query may be incomplete: parts of it could not be read	the saved query may be incomplete: parts of it could not be read
+core	could not be read: {error}	could not be read: {error}
+core	no readable source; an .accde or .mde file holds only compiled code	no readable source; an .accde or .mde file holds only compiled code
+core	saved queries	saved queries
+core	VBA modules	VBA modules
+core	{kind} '{name}': not created: {error}	{kind} '{name}': not created: {error}
+core	table '{table}': reading stopped after {n} rows: {error}	table '{table}': reading stopped after {n} rows: {error}
+core	table '{table}': {n} rows not copied: {error}	table '{table}': {n} rows not copied: {error}
+core	the source file is damaged, rows may be missing: {detail}	the source file is damaged, rows may be missing: {detail}
+core	... and {n} more damaged places	... and {n} more damaged places
+core	Quiescence Anomaly on Table '{table}'	Quiescence Anomaly on Table '{table}'
+core	Table '{table}' is expected to be quiescent but received {n} mutations in the last 60 seconds (threshold: {max}/min).	Table '{table}' is expected to be quiescent but received {n} mutations in the last 60 seconds (threshold: {max}/min).
+core	Inspect active write processes or review recent queries in SQL Console.	Inspect active write processes or review recent queries in SQL Console.
+core	Quiescent Table '{table}' Changed by {author}	Quiescent Table '{table}' Changed by {author}
+core	Commit {hash} of {date} by {author} <{email}>: {text}	Commit {hash} of {date} by {author} <{email}>: {text}
+core	Open the commit in the History view and check its changes.	Open the commit in the History view and check its changes.
+core	Database B-Tree Integrity Check Failed	Database B-Tree Integrity Check Failed
+core	PRAGMA integrity_check failed with {n} error message(s). Risk of silent data corruption.	PRAGMA integrity_check failed with {n} error message(s). Risk of silent data corruption.
+core	Execute emergency repair: `databasecraft-cli repair --action auto` or salvage clone.	Execute emergency repair: `databasecraft-cli repair --action auto` or salvage clone.
+core	Foreign Key Integrity: {n} Orphaned Rows	Foreign Key Integrity: {n} Orphaned Rows
+core	Detected {n} orphaned child rows violating active foreign-key constraints.	Detected {n} orphaned child rows violating active foreign-key constraints.
+core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.
+core	Cell Updated in {table}	Cell Updated in {table}
+core	Cell updated in '{column}' for row {key}={value}	Cell updated in '{column}' for row {key}={value}
+core	disk_starvation	disk_starvation
+core	quiescence_anomaly	quiescence_anomaly
+core	integrity_degraded	integrity_degraded
+core	performance_stall	performance_stall
+core	security_fence	security_fence
+core	mutation_audit	mutation_audit
+core	Table has no primary key defined	Table has no primary key defined
+core	Add an 'id INTEGER PRIMARY KEY' column for ACID row identity and fast index lookups.	Add an 'id INTEGER PRIMARY KEY' column for ACID row identity and fast index lookups.
+core	Foreign key column '{column}' referencing '{target}' is unindexed	Foreign key column '{column}' referencing '{target}' is unindexed
+core	Create a covering index on this foreign key column to optimize joins and cascade checks.	Create a covering index on this foreign key column to optimize joins and cascade checks.
+core	Wide table with {n} columns	Wide table with {n} columns
+core	Consider normalizing auxiliary attributes or media metadata into a separate 1:1 or 1:N table.	Consider normalizing auxiliary attributes or media metadata into a separate 1:1 or 1:N table.
+core	Text column '{column}' does not have an SQLite FTS5 search index	Text column '{column}' does not have an SQLite FTS5 search index
+core	Initialize an FTS5 full-text table for instantaneous sub-millisecond keyword retrieval.	Initialize an FTS5 full-text table for instantaneous sub-millisecond keyword retrieval.
+core	Merge candidate: ID {b} ('{text_b}') matches ID {a} ('{text_a}') with {pct}% similarity	Merge candidate: ID {b} ('{text_b}') matches ID {a} ('{text_a}') with {pct}% similarity
+core	Selects records from table '{table}' with standard limit {n}.	Selects records from table '{table}' with standard limit {n}.
+core	Queries table '{table}', {parts}.	Queries table '{table}', {parts}.
+core	where {column} > {value}	where {column} > {value}
+core	where {column} < {value}	where {column} < {value}
+core	where {column} is '{value}'	where {column} is '{value}'
+core	counting records	counting records
+core	summing {column}	summing {column}
+core	averaging {column}	averaging {column}
+core	sorted descending by {column}	sorted descending by {column}
+core	sorted ascending by {column}	sorted ascending by {column}
+core	HEALTHY	HEALTHY
+core	DEGRADED	DEGRADED
+core	CORRUPTED	CORRUPTED
+core	INCOMPLETE	INCOMPLETE
+core	NOMINAL	NOMINAL
+core	WARNING	WARNING
+core	CRITICAL	CRITICAL
+core	DISASTER	DISASTER
+core	HIGH	HIGH
+core	MEDIUM	MEDIUM
+core	INFO	INFO
+core	hybrid	hybrid
+	Skin: {skin}	Skin: {skin}
+	Cycle DJCraft-inspired cockpit skin (also in LLM & Settings)	Cycle DJCraft-inspired cockpit skin (also in LLM & Settings)
+	Cockpit Skin & Visuals (DJCraft Engine)	Cockpit Skin & Visuals (DJCraft Engine)
+	Choose a studio palette and card frame style. Daylight Studio keeps >= 7:1 contrast.	Choose a studio palette and card frame style. Daylight Studio keeps >= 7:1 contrast.
+	Card frame:	Card frame:
+	Backdrop (DJCraft underlay):	Backdrop (DJCraft underlay):
+	Backdrop intensity:	Backdrop intensity:
+	Animate backdrop	Animate backdrop
+	Animated backdrops repaint the central panel on a loop. Uncheck to freeze one still frame.	Animated backdrops repaint the central panel on a loop. Uncheck to freeze one still frame.
+	Picking a palette also applies its recommended frame and backdrop.	Picking a palette also applies its recommended frame and backdrop.
+core	table:{table}	table:{table}
+core	store:sqlite	store:sqlite
+core	store:foreign_keys	store:foreign_keys
+	SELECT *	SELECT *
+	GROUP BY	GROUP BY
+	🔑 PK	🔑 PK

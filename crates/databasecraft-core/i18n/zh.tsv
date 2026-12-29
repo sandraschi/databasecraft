@@ -285,36 +285,6 @@
 	Distinct Values	不同值数
 	Min Bound	最小值
 	Max Bound	最大值
-	Database Health Inspector, Integrity Doctor & Repair Suite	数据库健康检查器、完整性诊断与修复套件
-	🩺 Run Full Diagnostic Scan	🩺 运行完整诊断扫描
-	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	严重：检测到 B-Tree 页损坏或无效的单元格指针！需要立即重建索引或抢救数据。
-	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	降级：检测到关系不一致。孤立的子行违反了外键约束。
-	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	健康：所有 SQLite B-Tree 页、索引和外键约束均已验证为 100% 一致。
-	{icon} Database Status:	{icon} 数据库状态：
-	B-Tree Integrity: {result}	B-Tree 完整性：{result}
-	PASS (ok)	通过（ok）
-	FAIL	失败
-	Foreign Key Violations: {count} orphans	外键违规：{count} 条孤立记录
-	Inspected Tables: {count}	已检查的表：{count}
-	Detected Anomalies & Inconsistencies:	检测到的异常与不一致：
-	• [B-Tree Corruption] {error}	• [B-Tree 损坏] {error}
-	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [外键孤立违规] 表 '{table}' 的 rowid {rowid} -> '{target}' 中不存在的行（约束 fkid {fkid}）
-	Automated Repair & Salvage Center	自动修复与抢救中心
-	⚡ Auto-Repair Sequence	⚡ 自动修复流程
-	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	按安全顺序依次执行重建索引、清除外键孤立记录和 VACUUM 整理。
-	🔧 Execute Auto-Repair	🔧 执行自动修复
-	🔨 Rebuild B-Tree Indexes	🔨 重建 B-Tree 索引
-	Rebuilds all database indexes from table data without modifying rows.	根据表数据重建数据库的所有索引，不修改任何行。
-	🔨 Execute REINDEX	🔨 执行 REINDEX
-	🧹 Purge Orphaned FK Rows	🧹 清除外键孤立行
-	Deletes orphaned child records that violate foreign key integrity.	删除违反外键完整性的孤立子记录。
-	🧹 Purge FK Orphans	🧹 清除外键孤立行
-	🛡️ Salvage & Clean Clone	🛡️ 抢救并生成干净副本
-	Recovers surviving schemas and rows row-by-row into a brand new clean file.	将幸存的架构和行逐行恢复到一个全新的干净文件中。
-	Path:	路径：
-	🛡️ Salvage to Clean Clone	🛡️ 抢救到干净副本
-	Last Repair Execution Log:	最近一次修复执行日志：
-	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	点击上方的“运行完整诊断扫描”，检查数据库 B-tree 页和关系完整性。
 	🏗️ Turnkey Domain Database Constructor	🏗️ 即用型领域数据库构建器
 	⟳ Refresh Blueprints	⟳ 刷新蓝图
 	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	一键构建经过实战检验的关系型架构，适用于常见的组织场景，包含外键、多列索引、全文搜索（FTS5）、向量嵌入和真实的初始示例数据。
@@ -408,7 +378,6 @@
 	🩺 Jump to Doctor & Auto-Repair	🩺 跳转到诊断与自动修复
 	📋 Open Table Viewer	📋 打开表查看器
 	Vacuum executed successfully from notification remediation action	已通过通知中的修复操作成功执行 VACUUM
-	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version} 已在端口 {port} 初始化 [就绪]
 	Warning: control port still on previous database ({error})	警告：控制端口仍指向之前的数据库（{error}）
 	Could not open {path}: {error}	无法打开 {path}：{error}
 	Opened {path} ({count} tables)	已打开 {path}（{count} 张表）
@@ -695,3 +664,206 @@
 	changed	已更改
 	deleted	已删除
 	table dropped	表已删除
+	in-memory database	内存数据库
+	Nothing to save: open a table on the canvas first	没有可保存的内容：请先在画布上打开一个表
+	the key column {column} is not shown here, so the row cannot be identified	此处未显示键列 {column}，因此无法确定是哪一行
+	the tool failed	工具运行失败
+	automatic	自动
+	local model	本地模型
+	keywords	关键词
+	Pure-Rust relational database workbench: relational canvas, SQL and natural-language console, schema tools, RAG, watchdog and cross-craft exports.	纯 Rust 关系数据库工作台：关系画布、SQL 与自然语言控制台、架构工具、RAG、看门狗以及面向其他 Craft 的导出。
+	No unsafe code in the window; no unwrap, expect or panic outside tests.	窗口中没有不安全代码；除测试外不使用 unwrap、expect 或 panic。
+	Clean Flat	简洁扁平
+	Bold Drop Shadow	浓重投影
+	Neon Outer Glow	霓虹外发光
+	Baroque Double Frame	巴洛克双重边框
+	Pill Bracket	胶囊括号
+	Sparkle Club	闪耀俱乐部
+	Solid	纯色
+	Brushed Metal	拉丝金属
+	Carbon Weave	碳纤维编织
+	Starfield Warp	星空曲速
+	Baroque Gold Damask	巴洛克金色锦缎
+	Robot Circuit & Gears	机器人电路与齿轮
+	Battle Console	战斗控制台
+	Cockpit Dark	深色驾驶舱
+	Club Midnight	午夜俱乐部
+	Carbon Deck	碳纤维甲板
+	Shocking Pink Club	艳粉俱乐部
+	Synthwave Outrun	合成波之旅
+	Starship Console	星舰控制台
+	Baroque Velvet & Gold	巴洛克丝绒与金
+	Daylight Studio (Light)	日光工作室（浅色）
+	Archive Paper (Light)	档案纸（浅色）
+	Archive Paper Night	档案纸（夜间）
+	Battle	战斗
+	Cockpit	驾驶舱
+	Midnight	午夜
+	Carbon	碳纤维
+	Pink	粉色
+	Synthwave	合成波
+	Starship	星舰
+	Baroque	巴洛克
+	Daylight	日光
+	Paper	纸张
+	Paper Night	纸张（夜间）
+core	invalid input: {error}	输入无效：{error}
+core	storage error: {error}	存储错误：{error}
+core	schema error: {error}	架构错误：{error}
+core	export error: {error}	导出错误：{error}
+core	operation timed out: {error}	操作超时：{error}
+core	sqlite error: {error}	SQLite 错误：{error}
+core	postgres error: {error}	Postgres 错误：{error}
+core	not found: {error}	未找到：{error}
+core	not supported: {error}	不支持：{error}
+core	'{table}' is a view, nothing was changed; edit the table it reads from	'{table}' 是视图，未做任何更改；请编辑它所读取的表
+core	no row in '{table}' has {column} = {value}	'{table}' 中没有 {column} = {value} 的行
+core	several rows in '{table}' have {column} = {value}, so nothing was changed; use an UPDATE statement that names the full key	'{table}' 中有多行的 {column} = {value}，因此未做任何更改；请使用指明完整键的 UPDATE 语句
+core	'{column}' holds binary data here, which cannot be edited as text	'{column}' 在此处存放的是二进制数据，无法作为文本编辑
+core	nothing was changed: the row with {column} = {value} in '{table}' is gone, or a trigger refused the edit	未做任何更改：'{table}' 中 {column} = {value} 的行已不存在，或触发器拒绝了此次编辑
+core	'{path}' is not an existing database file or a postgres:// URL	'{path}' 既不是现有的数据库文件，也不是 postgres:// URL
+core	Access file '{path}' does not exist	Access 文件 '{path}' 不存在
+core	Access file: {error}	Access 文件：{error}
+core	the Access file is protected: its password is needed	Access 文件受保护：需要其密码
+core	wrong password for the Access file	Access 文件的密码错误
+core	cannot create '{path}': {error}	无法创建 '{path}'：{error}
+core	cannot create a new file '{path}': {error}	无法创建新文件 '{path}'：{error}
+core	database file '{path}' does not exist	数据库文件 '{path}' 不存在
+core	CSV content is empty	CSV 内容为空
+core	CSV header row is empty	CSV 标题行为空
+core	JSON array contains no object keys	JSON 数组中没有对象键
+core	JSON array is empty	JSON 数组为空
+core	JSON root must be an array of objects	JSON 的根必须是对象数组
+core	invalid JSON: {error}	JSON 无效：{error}
+core	Formula expression cannot contain semicolons or SQL comments	公式表达式不能包含分号或 SQL 注释
+core	Formula expression must be 1..=256 characters	公式表达式的长度必须为 1 到 256 个字符
+core	Forbidden SQL keyword in formula expression: {word}	公式表达式中有禁用的 SQL 关键字：{word}
+core	Natural language prompt cannot be empty	问题不能为空
+core	connect failed: {error}	连接失败：{error}
+core	connection closed	连接已关闭
+core	connection string is not valid key=value text	连接字符串不是有效的 key=value 文本
+core	CA certificate {path}: {error}	CA 证书 {path}：{error}
+core	TLS setup failed: {error}	TLS 设置失败：{error}
+core	identifier '{name}' must be non-empty alphanumeric/underscore	标识符 '{name}' 不能为空，且只能包含字母、数字和下划线
+core	identifier '{name}' contains illegal characters (alphanumeric and _ only)	标识符 '{name}' 包含非法字符（仅允许字母、数字和 _）
+core	identifier cannot be empty	标识符不能为空
+core	identifier exceeds maximum length of 64 characters	标识符超过 64 个字符的最大长度
+core	table name '{name}' contains illegal characters	表名 '{name}' 包含非法字符
+core	no table named '{table}'	没有名为 '{table}' 的表
+core	table '{table}' not found	未找到表 '{table}'
+core	table '{table}' has no column '{column}'	表 '{table}' 没有列 '{column}'
+core	table '{table}' has no text columns to index; name the columns to index	表 '{table}' 没有可建立索引的文本列；请指定要建立索引的列
+core	table '{table}' has no rowid (WITHOUT ROWID); it can be searched but not indexed	表 '{table}' 没有 rowid（WITHOUT ROWID）；可以搜索，但不能建立索引
+core	search indexes are for SQLite databases; Postgres tables are searched without one	搜索索引用于 SQLite 数据库；Postgres 表的搜索不使用索引
+core	the search text has no words	搜索文本中没有词语
+core	this feature is only available for SQLite / .dbcraft databases	此功能仅适用于 SQLite / .dbcraft 数据库
+core	{feature} is only available for SQLite / .dbcraft databases	{feature} 仅适用于 SQLite / .dbcraft 数据库
+core	'{version}' is not a commit, branch or tag	'{version}' 不是提交、分支或标签
+core	'{table}' does not exist or has no primary key, so its rows cannot be followed	'{table}' 不存在或没有主键，因此无法追踪它的行
+core	a commit needs a message	提交需要填写说明
+core	no branch named '{branch}'	没有名为 '{branch}' 的分支
+core	the server did not switch to '{branch}'	服务器未切换到 '{branch}'
+core	Ollama not reachable at {url}: {error}	无法访问位于 {url} 的 Ollama：{error}
+core	Ollama chat request failed: {error}	向 Ollama 发送的请求失败：{error}
+core	Ollama chat HTTP {code}: {error}	Ollama 返回 HTTP {code}：{error}
+core	Ollama chat: no message content	Ollama 返回了空的回答
+core	configured model '{model}' is not installed in Ollama	Ollama 中未安装所配置的模型 '{model}'
+core	no local chat model installed in Ollama	Ollama 中未安装本地聊天模型
+core	model SQL did not compile after a retry: {error}	模型生成的 SQL 重试后仍无法编译：{error}
+core	the database rejected `{sql}`: {error}	数据库拒绝了 `{sql}`：{error}
+core	{what}: Access does not enforce it either	{what}：Access 也不强制执行该关系
+core	{what}: one of the tables is not in this file	{what}：其中一个表不在此文件中
+core	{what}: the parent columns are not a unique key	{what}：父列不是唯一键
+core	relationship {from} ({columns}) to {to} ({targets})	关系 {from}（{columns}）到 {to}（{targets}）
+core	linked table: its data is in '{source}', table '{table}'	链接表：其数据位于 '{source}' 的表 '{table}' 中
+core	imported as '{name}': SQLite reserves the original name	已导入为 '{name}'：原名称是 SQLite 的保留名称
+core	validation rule: {rule}	验证规则：{rule}
+core	default value: {value}	默认值：{value}
+core	multi-value field: the values are stored as a JSON array	多值字段：值以 JSON 数组形式存储
+core	column type not supported ({type})	不支持的列类型（{type}）
+core	unknown column type {code}	未知的列类型 {code}
+core	stored as text: some values have more digits than a SQLite number can hold	以文本形式存储：部分值的位数超出 SQLite 数字的范围
+core	attachments: the files are in the table '{table}'	附件：文件位于表 '{table}' 中
+core	marked as required in Access, but some rows have no value: NOT NULL left out	在 Access 中标记为必填，但有些行没有值：已省略 NOT NULL
+core	calculated column: values copied, the formula is not: {formula}	计算列：已复制值，但未复制公式：{formula}
+core	OLE object: copied byte for byte, including the wrapper Access may add	OLE 对象：逐字节复制，包括 Access 可能添加的外层包装
+core	{n} damaged rows could not be read	有 {n} 行已损坏，无法读取
+core	{n} rows read, but the Access file counts {expected}	已读取 {n} 行，但 Access 文件记录为 {expected} 行
+core	{n} rows refer to a missing row in '{parent}'	有 {n} 行引用了 '{parent}' 中不存在的行
+core	the saved query may be incomplete: parts of it could not be read	保存的查询可能不完整：部分内容无法读取
+core	could not be read: {error}	无法读取：{error}
+core	no readable source; an .accde or .mde file holds only compiled code	没有可读的源代码；.accde 或 .mde 文件只包含已编译的代码
+core	saved queries	保存的查询
+core	VBA modules	VBA 模块
+core	{kind} '{name}': not created: {error}	{kind} '{name}'：未创建：{error}
+core	table '{table}': reading stopped after {n} rows: {error}	表 '{table}'：读取 {n} 行后中断：{error}
+core	table '{table}': {n} rows not copied: {error}	表 '{table}'：{n} 行未复制：{error}
+core	the source file is damaged, rows may be missing: {detail}	源文件已损坏，可能缺少一些行：{detail}
+core	... and {n} more damaged places	... 以及另外 {n} 处损坏
+core	Quiescence Anomaly on Table '{table}'	表 '{table}' 出现异常变动
+core	Table '{table}' is expected to be quiescent but received {n} mutations in the last 60 seconds (threshold: {max}/min).	表 '{table}' 本应很少变动，但在过去 60 秒内发生了 {n} 次更改（阈值：{max}/分钟）。
+core	Inspect active write processes or review recent queries in SQL Console.	请检查正在写入的进程，或在 SQL 控制台中查看最近的查询。
+core	Quiescent Table '{table}' Changed by {author}	静态表 '{table}' 被 {author} 更改
+core	Commit {hash} of {date} by {author} <{email}>: {text}	{date} 的提交 {hash}，作者 {author} <{email}>：{text}
+core	Open the commit in the History view and check its changes.	请在历史视图中打开该提交并检查其更改。
+core	Database B-Tree Integrity Check Failed	数据库 B 树完整性检查失败
+core	PRAGMA integrity_check failed with {n} error message(s). Risk of silent data corruption.	PRAGMA integrity_check 报告了 {n} 条错误。存在数据在不知不觉中损坏的风险。
+core	Execute emergency repair: `databasecraft-cli repair --action auto` or salvage clone.	请执行紧急修复：`databasecraft-cli repair --action auto`，或将数据抢救到新文件。
+core	Foreign Key Integrity: {n} Orphaned Rows	外键完整性：{n} 个孤立行
+core	Detected {n} orphaned child rows violating active foreign-key constraints.	检测到 {n} 个孤立的子行违反了有效的外键约束。
+core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	请运行 `databasecraft-cli repair --action purge_orphans` 以恢复引用完整性。
+core	Cell Updated in {table}	{table} 中的单元格已更新
+core	Cell updated in '{column}' for row {key}={value}	行 {key}={value} 的 '{column}' 单元格已更新
+core	disk_starvation	磁盘空间不足
+core	quiescence_anomaly	异常变动
+core	integrity_degraded	完整性受损
+core	performance_stall	性能下降
+core	security_fence	安全限制
+core	mutation_audit	更改审计
+core	Table has no primary key defined	表没有定义主键
+core	Add an 'id INTEGER PRIMARY KEY' column for ACID row identity and fast index lookups.	请添加 'id INTEGER PRIMARY KEY' 列，以便唯一标识每一行并加快索引查找。
+core	Foreign key column '{column}' referencing '{target}' is unindexed	引用 '{target}' 的外键列 '{column}' 没有索引
+core	Create a covering index on this foreign key column to optimize joins and cascade checks.	请为此外键列创建索引，以加快联接和级联检查。
+core	Wide table with {n} columns	有 {n} 列的宽表
+core	Consider normalizing auxiliary attributes or media metadata into a separate 1:1 or 1:N table.	请考虑将辅助属性或媒体元数据拆分到单独的 1:1 或 1:N 表中。
+core	Text column '{column}' does not have an SQLite FTS5 search index	文本列 '{column}' 没有 SQLite FTS5 搜索索引
+core	Initialize an FTS5 full-text table for instantaneous sub-millisecond keyword retrieval.	请创建 FTS5 全文表，以便在一毫秒内检索关键词。
+core	Merge candidate: ID {b} ('{text_b}') matches ID {a} ('{text_a}') with {pct}% similarity	合并候选：ID {b}（'{text_b}'）与 ID {a}（'{text_a}'）的相似度为 {pct}%
+core	Selects records from table '{table}' with standard limit {n}.	从表 '{table}' 中选取记录，标准上限为 {n} 条。
+core	Queries table '{table}', {parts}.	查询表 '{table}'：{parts}。
+core	where {column} > {value}	条件为 {column} > {value}
+core	where {column} < {value}	条件为 {column} < {value}
+core	where {column} is '{value}'	条件为 {column} 是 '{value}'
+core	counting records	统计记录数
+core	summing {column}	对 {column} 求和
+core	averaging {column}	对 {column} 求平均值
+core	sorted descending by {column}	按 {column} 降序排列
+core	sorted ascending by {column}	按 {column} 升序排列
+core	HEALTHY	健康
+core	DEGRADED	降级
+core	CORRUPTED	已损坏
+core	INCOMPLETE	不完整
+core	NOMINAL	正常
+core	WARNING	警告
+core	CRITICAL	严重
+core	DISASTER	灾难
+core	HIGH	高
+core	MEDIUM	中
+core	INFO	信息
+core	hybrid	混合
+	Skin: {skin}	皮肤：{skin}
+	Cycle DJCraft-inspired cockpit skin (also in LLM & Settings)	循环切换受 DJCraft 启发的驾驶舱皮肤（也可在 LLM 与设置中切换）
+	Cockpit Skin & Visuals (DJCraft Engine)	驾驶舱皮肤与视觉效果（DJCraft 引擎）
+	Choose a studio palette and card frame style. Daylight Studio keeps >= 7:1 contrast.	选择工作室配色和卡片边框样式。Daylight Studio 保持 >= 7:1 的对比度。
+	Card frame:	卡片边框：
+	Backdrop (DJCraft underlay):	背景（DJCraft 底层）：
+	Backdrop intensity:	背景强度：
+	Animate backdrop	背景动画
+	Animated backdrops repaint the central panel on a loop. Uncheck to freeze one still frame.	动画背景会循环重绘中央面板。取消勾选可冻结为静止画面。
+	Picking a palette also applies its recommended frame and backdrop.	选择配色时也会应用其推荐的边框和背景。
+core	table:{table}	表：{table}
+core	store:sqlite	数据库文件
+core	store:foreign_keys	外键
+	SELECT *	SELECT *
+	GROUP BY	GROUP BY
+	🔑 PK	🔑 主键

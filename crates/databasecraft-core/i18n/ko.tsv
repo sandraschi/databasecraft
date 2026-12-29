@@ -285,36 +285,6 @@
 	Distinct Values	고유 값
 	Min Bound	최솟값
 	Max Bound	최댓값
-	Database Health Inspector, Integrity Doctor & Repair Suite	데이터베이스 상태 검사기, 무결성 진단 및 복구 도구
-	🩺 Run Full Diagnostic Scan	🩺 전체 진단 검사 실행
-	CRITICAL: B-Tree page corruption or invalid cell pointers detected! Immediate reindex or salvage required.	치명적: B-Tree 페이지 손상 또는 잘못된 셀 포인터가 감지되었습니다! 즉시 인덱스 재생성 또는 복구가 필요합니다.
-	DEGRADED: Relational inconsistency detected. Orphan child rows violate foreign-key constraints.	저하됨: 관계 불일치가 감지되었습니다. 고아 자식 행이 외래 키 제약 조건을 위반합니다.
-	HEALTHY: All SQLite B-Tree pages, indexes, and foreign-key constraints verified 100% consistent.	정상: 모든 SQLite B-Tree 페이지, 인덱스, 외래 키 제약 조건이 100% 일치함을 확인했습니다.
-	{icon} Database Status:	{icon} 데이터베이스 상태:
-	B-Tree Integrity: {result}	B-Tree 무결성: {result}
-	PASS (ok)	통과 (ok)
-	FAIL	실패
-	Foreign Key Violations: {count} orphans	외래 키 위반: 고아 {count}개
-	Inspected Tables: {count}	검사한 테이블: {count}
-	Detected Anomalies & Inconsistencies:	감지된 이상 및 불일치:
-	• [B-Tree Corruption] {error}	• [B-Tree 손상] {error}
-	• [FK Orphan Violation] Table '{table}' rowid {rowid} -> non-existent row in '{target}' (constraint fkid {fkid})	• [FK 고아 위반] 테이블 '{table}'의 rowid {rowid} -> '{target}'에 없는 행 (제약 조건 fkid {fkid})
-	Automated Repair & Salvage Center	자동 복구 및 구조 센터
-	⚡ Auto-Repair Sequence	⚡ 자동 복구 순서
-	Runs Reindex + Purge FK Orphans + Vacuum defrag in safe sequence.	인덱스 재생성, FK 고아 삭제, Vacuum 조각 모음을 안전한 순서로 실행합니다.
-	🔧 Execute Auto-Repair	🔧 자동 복구 실행
-	🔨 Rebuild B-Tree Indexes	🔨 B-Tree 인덱스 재구성
-	Rebuilds all database indexes from table data without modifying rows.	행을 수정하지 않고 테이블 데이터로 모든 데이터베이스 인덱스를 다시 만듭니다.
-	🔨 Execute REINDEX	🔨 REINDEX 실행
-	🧹 Purge Orphaned FK Rows	🧹 고아 FK 행 삭제
-	Deletes orphaned child records that violate foreign key integrity.	외래 키 무결성을 위반하는 고아 자식 레코드를 삭제합니다.
-	🧹 Purge FK Orphans	🧹 FK 고아 삭제
-	🛡️ Salvage & Clean Clone	🛡️ 구조 및 정리된 복제본
-	Recovers surviving schemas and rows row-by-row into a brand new clean file.	남아 있는 스키마와 행을 한 행씩 복구해 완전히 새로운 깨끗한 파일에 담습니다.
-	Path:	경로:
-	🛡️ Salvage to Clean Clone	🛡️ 정리된 복제본으로 구조
-	Last Repair Execution Log:	마지막 복구 실행 로그:
-	Click 'Run Full Diagnostic Scan' above to inspect database B-tree pages and relational integrity.	위의 '전체 진단 검사 실행'을 눌러 데이터베이스 B-tree 페이지와 관계 무결성을 검사하세요.
 	🏗️ Turnkey Domain Database Constructor	🏗️ 턴키 도메인 데이터베이스 생성기
 	⟳ Refresh Blueprints	⟳ 청사진 새로 고침
 	Instantly construct battle-tested, relational schemas for common organizational patterns with foreign keys, multi-column indexes, full-text search (FTS5), vector embeddings, and realistic starter seeds.	외래 키, 다중 열 인덱스, 전체 텍스트 검색(FTS5), 벡터 임베딩, 현실적인 시작 데이터를 갖춘, 검증된 관계형 스키마를 일반적인 조직 유형별로 즉시 만듭니다.
@@ -384,7 +354,7 @@
 	Monitored: employees, roles, config	감시 대상: employees, roles, config
 	Threshold: ≤10 mut/min	임계값: ≤10 mut/min
 	All static tables quiescent (0 mut/min)	모든 정적 테이블이 정지 상태 (0 mut/min)
-	{table}: {rate} mut/min	{table}: {rate} mut/min
+	{table}: {rate} mut/min	{table}: {rate}건/분
 	No churn recorded	기록된 변경 없음
 	Sliding 60-second window active	60초 슬라이딩 윈도 활성
 	🛡️ System & Integrity Health	🛡️ 시스템 및 무결성 상태
@@ -408,7 +378,6 @@
 	🩺 Jump to Doctor & Auto-Repair	🩺 진단 및 자동 복구로 이동
 	📋 Open Table Viewer	📋 테이블 뷰어 열기
 	Vacuum executed successfully from notification remediation action	알림 조치에서 Vacuum을 성공적으로 실행했습니다
-	DatabaseCraft v{version} initialized on Port {port} [Ready]	DatabaseCraft v{version}이(가) 포트 {port}에서 초기화되었습니다 [준비됨]
 	Warning: control port still on previous database ({error})	경고: 제어 포트가 아직 이전 데이터베이스에 연결되어 있습니다 ({error})
 	Could not open {path}: {error}	{path}을(를) 열 수 없습니다: {error}
 	Opened {path} ({count} tables)	{path}을(를) 열었습니다 (테이블 {count}개)
@@ -695,3 +664,206 @@
 	changed	변경됨
 	deleted	삭제됨
 	table dropped	테이블 삭제됨
+	in-memory database	메모리 내 데이터베이스
+	Nothing to save: open a table on the canvas first	저장할 내용이 없습니다. 먼저 캔버스에서 테이블을 여세요
+	the key column {column} is not shown here, so the row cannot be identified	키 열 {column}이(가) 여기에 표시되지 않아 행을 식별할 수 없습니다
+	the tool failed	도구 실행에 실패했습니다
+	automatic	자동
+	local model	로컬 모델
+	keywords	키워드
+	Pure-Rust relational database workbench: relational canvas, SQL and natural-language console, schema tools, RAG, watchdog and cross-craft exports.	순수 Rust 관계형 데이터베이스 작업대: 관계형 캔버스, SQL 및 자연어 콘솔, 스키마 도구, RAG, 워치독, 다른 Craft로 내보내기.
+	No unsafe code in the window; no unwrap, expect or panic outside tests.	창에는 unsafe 코드가 없으며, 테스트 외에는 unwrap, expect, panic을 쓰지 않습니다.
+	Clean Flat	깔끔한 평면
+	Bold Drop Shadow	진한 그림자
+	Neon Outer Glow	네온 광채
+	Baroque Double Frame	바로크 이중 테두리
+	Pill Bracket	캡슐 괄호
+	Sparkle Club	반짝이 클럽
+	Solid	단색
+	Brushed Metal	브러시드 메탈
+	Carbon Weave	탄소 섬유 직물
+	Starfield Warp	별빛 워프
+	Baroque Gold Damask	바로크 금빛 다마스크
+	Robot Circuit & Gears	로봇 회로와 톱니바퀴
+	Battle Console	전투 콘솔
+	Cockpit Dark	어두운 조종석
+	Club Midnight	한밤의 클럽
+	Carbon Deck	탄소 데크
+	Shocking Pink Club	쇼킹 핑크 클럽
+	Synthwave Outrun	신스웨이브 질주
+	Starship Console	우주선 콘솔
+	Baroque Velvet & Gold	바로크 벨벳과 금
+	Daylight Studio (Light)	주광 스튜디오 (밝게)
+	Archive Paper (Light)	기록 보관 용지 (밝게)
+	Archive Paper Night	기록 보관 용지 (야간)
+	Battle	전투
+	Cockpit	조종석
+	Midnight	한밤
+	Carbon	탄소
+	Pink	핑크
+	Synthwave	신스웨이브
+	Starship	우주선
+	Baroque	바로크
+	Daylight	주광
+	Paper	용지
+	Paper Night	용지 (야간)
+core	invalid input: {error}	잘못된 입력: {error}
+core	storage error: {error}	저장소 오류: {error}
+core	schema error: {error}	스키마 오류: {error}
+core	export error: {error}	내보내기 오류: {error}
+core	operation timed out: {error}	작업 시간이 초과되었습니다: {error}
+core	sqlite error: {error}	SQLite 오류: {error}
+core	postgres error: {error}	Postgres 오류: {error}
+core	not found: {error}	찾을 수 없음: {error}
+core	not supported: {error}	지원되지 않음: {error}
+core	'{table}' is a view, nothing was changed; edit the table it reads from	'{table}'은(는) 뷰이므로 아무것도 변경하지 않았습니다. 뷰가 읽는 테이블을 편집하세요
+core	no row in '{table}' has {column} = {value}	'{table}'에 {column} = {value}인 행이 없습니다
+core	several rows in '{table}' have {column} = {value}, so nothing was changed; use an UPDATE statement that names the full key	'{table}'의 여러 행이 {column} = {value}이므로 아무것도 변경하지 않았습니다. 전체 키를 지정한 UPDATE 문을 사용하세요
+core	'{column}' holds binary data here, which cannot be edited as text	'{column}'의 이 값은 바이너리 데이터라서 텍스트로 편집할 수 없습니다
+core	nothing was changed: the row with {column} = {value} in '{table}' is gone, or a trigger refused the edit	아무것도 변경하지 않았습니다: '{table}'에서 {column} = {value}인 행이 없어졌거나 트리거가 편집을 거부했습니다
+core	'{path}' is not an existing database file or a postgres:// URL	'{path}'은(는) 기존 데이터베이스 파일도 postgres:// URL도 아닙니다
+core	Access file '{path}' does not exist	Access 파일 '{path}'이(가) 없습니다
+core	Access file: {error}	Access 파일: {error}
+core	the Access file is protected: its password is needed	Access 파일이 보호되어 있어 암호가 필요합니다
+core	wrong password for the Access file	Access 파일의 암호가 틀렸습니다
+core	cannot create '{path}': {error}	'{path}'을(를) 만들 수 없습니다: {error}
+core	cannot create a new file '{path}': {error}	새 파일 '{path}'을(를) 만들 수 없습니다: {error}
+core	database file '{path}' does not exist	데이터베이스 파일 '{path}'이(가) 없습니다
+core	CSV content is empty	CSV 내용이 비어 있습니다
+core	CSV header row is empty	CSV 머리글 행이 비어 있습니다
+core	JSON array contains no object keys	JSON 배열에 객체 키가 없습니다
+core	JSON array is empty	JSON 배열이 비어 있습니다
+core	JSON root must be an array of objects	JSON 최상위는 객체 배열이어야 합니다
+core	invalid JSON: {error}	잘못된 JSON: {error}
+core	Formula expression cannot contain semicolons or SQL comments	수식에는 세미콜론이나 SQL 주석을 쓸 수 없습니다
+core	Formula expression must be 1..=256 characters	수식은 1~256자여야 합니다
+core	Forbidden SQL keyword in formula expression: {word}	수식에 금지된 SQL 키워드가 있습니다: {word}
+core	Natural language prompt cannot be empty	질문을 입력하세요
+core	connect failed: {error}	연결 실패: {error}
+core	connection closed	연결이 닫혔습니다
+core	connection string is not valid key=value text	연결 문자열이 올바른 key=value 형식이 아닙니다
+core	CA certificate {path}: {error}	CA 인증서 {path}: {error}
+core	TLS setup failed: {error}	TLS 설정 실패: {error}
+core	identifier '{name}' must be non-empty alphanumeric/underscore	식별자 '{name}'은(는) 비워 둘 수 없으며 영문자, 숫자, 밑줄만 쓸 수 있습니다
+core	identifier '{name}' contains illegal characters (alphanumeric and _ only)	식별자 '{name}'에 허용되지 않는 문자가 있습니다 (영문자, 숫자, _만 가능)
+core	identifier cannot be empty	식별자는 비워 둘 수 없습니다
+core	identifier exceeds maximum length of 64 characters	식별자가 최대 길이인 64자를 넘습니다
+core	table name '{name}' contains illegal characters	테이블 이름 '{name}'에 허용되지 않는 문자가 있습니다
+core	no table named '{table}'	'{table}'이라는 테이블이 없습니다
+core	table '{table}' not found	테이블 '{table}'을(를) 찾을 수 없습니다
+core	table '{table}' has no column '{column}'	테이블 '{table}'에 '{column}' 열이 없습니다
+core	table '{table}' has no text columns to index; name the columns to index	테이블 '{table}'에 색인할 텍스트 열이 없습니다. 색인할 열을 지정하세요
+core	table '{table}' has no rowid (WITHOUT ROWID); it can be searched but not indexed	테이블 '{table}'에 rowid가 없습니다 (WITHOUT ROWID). 검색은 되지만 색인할 수 없습니다
+core	search indexes are for SQLite databases; Postgres tables are searched without one	검색 색인은 SQLite 데이터베이스용입니다. Postgres 테이블은 색인 없이 검색합니다
+core	the search text has no words	검색 텍스트에 단어가 없습니다
+core	this feature is only available for SQLite / .dbcraft databases	이 기능은 SQLite / .dbcraft 데이터베이스에서만 쓸 수 있습니다
+core	{feature} is only available for SQLite / .dbcraft databases	{feature} 기능은 SQLite / .dbcraft 데이터베이스에서만 쓸 수 있습니다
+core	'{version}' is not a commit, branch or tag	'{version}'은(는) 커밋, 브랜치, 태그가 아닙니다
+core	'{table}' does not exist or has no primary key, so its rows cannot be followed	'{table}'이(가) 없거나 기본 키가 없어 행의 이력을 추적할 수 없습니다
+core	a commit needs a message	커밋에는 메시지가 필요합니다
+core	no branch named '{branch}'	'{branch}'이라는 브랜치가 없습니다
+core	the server did not switch to '{branch}'	서버가 '{branch}'(으)로 전환되지 않았습니다
+core	Ollama not reachable at {url}: {error}	{url}의 Ollama에 연결할 수 없습니다: {error}
+core	Ollama chat request failed: {error}	Ollama 요청 실패: {error}
+core	Ollama chat HTTP {code}: {error}	Ollama가 HTTP {code}을(를) 반환했습니다: {error}
+core	Ollama chat: no message content	Ollama가 빈 응답을 보냈습니다
+core	configured model '{model}' is not installed in Ollama	설정된 모델 '{model}'이(가) Ollama에 설치되어 있지 않습니다
+core	no local chat model installed in Ollama	Ollama에 설치된 로컬 채팅 모델이 없습니다
+core	model SQL did not compile after a retry: {error}	모델의 SQL이 다시 시도한 뒤에도 컴파일되지 않았습니다: {error}
+core	the database rejected `{sql}`: {error}	데이터베이스가 `{sql}`을(를) 거부했습니다: {error}
+core	{what}: Access does not enforce it either	{what}: Access에서도 강제하지 않습니다
+core	{what}: one of the tables is not in this file	{what}: 한쪽 테이블이 이 파일에 없습니다
+core	{what}: the parent columns are not a unique key	{what}: 상위 열이 고유 키가 아닙니다
+core	relationship {from} ({columns}) to {to} ({targets})	관계 {from} ({columns}) - {to} ({targets})
+core	linked table: its data is in '{source}', table '{table}'	연결된 테이블: 데이터가 '{source}'의 테이블 '{table}'에 있습니다
+core	imported as '{name}': SQLite reserves the original name	'{name}'(으)로 가져왔습니다: 원래 이름은 SQLite 예약 이름입니다
+core	validation rule: {rule}	유효성 검사 규칙: {rule}
+core	default value: {value}	기본값: {value}
+core	multi-value field: the values are stored as a JSON array	다중 값 필드: 값이 JSON 배열로 저장됩니다
+core	column type not supported ({type})	지원되지 않는 열 형식 ({type})
+core	unknown column type {code}	알 수 없는 열 형식 {code}
+core	stored as text: some values have more digits than a SQLite number can hold	텍스트로 저장됨: 일부 값의 자릿수가 SQLite 숫자 범위를 넘습니다
+core	attachments: the files are in the table '{table}'	첨부 파일: 파일이 테이블 '{table}'에 있습니다
+core	marked as required in Access, but some rows have no value: NOT NULL left out	Access에서는 필수로 표시되어 있지만 값이 없는 행이 있어 NOT NULL을 생략했습니다
+core	calculated column: values copied, the formula is not: {formula}	계산 열: 값은 복사했지만 수식은 복사하지 않았습니다: {formula}
+core	OLE object: copied byte for byte, including the wrapper Access may add	OLE 개체: Access가 덧붙인 래퍼까지 바이트 단위로 복사했습니다
+core	{n} damaged rows could not be read	손상된 행 {n}개를 읽을 수 없었습니다
+core	{n} rows read, but the Access file counts {expected}	{n}개 행을 읽었지만 Access 파일에는 {expected}개로 기록되어 있습니다
+core	{n} rows refer to a missing row in '{parent}'	{n}개 행이 '{parent}'에 없는 행을 참조합니다
+core	the saved query may be incomplete: parts of it could not be read	저장된 쿼리가 불완전할 수 있습니다: 일부를 읽을 수 없었습니다
+core	could not be read: {error}	읽을 수 없었습니다: {error}
+core	no readable source; an .accde or .mde file holds only compiled code	읽을 수 있는 소스가 없습니다. .accde 또는 .mde 파일에는 컴파일된 코드만 있습니다
+core	saved queries	저장된 쿼리
+core	VBA modules	VBA 모듈
+core	{kind} '{name}': not created: {error}	{kind} '{name}': 만들지 못했습니다: {error}
+core	table '{table}': reading stopped after {n} rows: {error}	테이블 '{table}': {n}개 행 이후 읽기가 중단되었습니다: {error}
+core	table '{table}': {n} rows not copied: {error}	테이블 '{table}': {n}개 행을 복사하지 못했습니다: {error}
+core	the source file is damaged, rows may be missing: {detail}	원본 파일이 손상되어 행이 빠졌을 수 있습니다: {detail}
+core	... and {n} more damaged places	... 그 외 손상된 곳 {n}군데
+core	Quiescence Anomaly on Table '{table}'	테이블 '{table}'의 비정상적인 변경
+core	Table '{table}' is expected to be quiescent but received {n} mutations in the last 60 seconds (threshold: {max}/min).	테이블 '{table}'은(는) 거의 바뀌지 않아야 하지만 최근 60초 동안 {n}건이 변경되었습니다 (한도: {max}/분).
+core	Inspect active write processes or review recent queries in SQL Console.	현재 쓰기 중인 프로세스를 살펴보거나 SQL 콘솔에서 최근 쿼리를 검토하세요.
+core	Quiescent Table '{table}' Changed by {author}	{author}이(가) 정적 테이블 '{table}'을(를) 변경함
+core	Commit {hash} of {date} by {author} <{email}>: {text}	{date} 커밋 {hash}, {author} <{email}>: {text}
+core	Open the commit in the History view and check its changes.	기록 보기에서 커밋을 열어 변경 내용을 확인하세요.
+core	Database B-Tree Integrity Check Failed	데이터베이스 B-트리 무결성 검사 실패
+core	PRAGMA integrity_check failed with {n} error message(s). Risk of silent data corruption.	PRAGMA integrity_check가 오류 {n}건을 보고했습니다. 데이터가 모르는 사이에 손상될 위험이 있습니다.
+core	Execute emergency repair: `databasecraft-cli repair --action auto` or salvage clone.	긴급 복구를 실행하세요: `databasecraft-cli repair --action auto`, 또는 새 파일로 데이터를 구조하세요.
+core	Foreign Key Integrity: {n} Orphaned Rows	외래 키 무결성: 고아 행 {n}개
+core	Detected {n} orphaned child rows violating active foreign-key constraints.	활성 외래 키 제약을 위반하는 고아 하위 행 {n}개를 찾았습니다.
+core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	참조 무결성을 복원하려면 `databasecraft-cli repair --action purge_orphans`를 실행하세요.
+core	Cell Updated in {table}	{table}의 셀이 변경됨
+core	Cell updated in '{column}' for row {key}={value}	행 {key}={value}의 '{column}' 셀이 변경되었습니다
+core	disk_starvation	디스크 공간 부족
+core	quiescence_anomaly	비정상적인 변경
+core	integrity_degraded	무결성 저하
+core	performance_stall	성능 저하
+core	security_fence	보안 차단
+core	mutation_audit	변경 기록
+core	Table has no primary key defined	테이블에 기본 키가 없습니다
+core	Add an 'id INTEGER PRIMARY KEY' column for ACID row identity and fast index lookups.	행을 확실히 식별하고 색인 조회를 빠르게 하려면 'id INTEGER PRIMARY KEY' 열을 추가하세요.
+core	Foreign key column '{column}' referencing '{target}' is unindexed	'{target}'을(를) 참조하는 외래 키 열 '{column}'에 색인이 없습니다
+core	Create a covering index on this foreign key column to optimize joins and cascade checks.	조인과 연쇄 검사를 빠르게 하려면 이 외래 키 열에 색인을 만드세요.
+core	Wide table with {n} columns	열이 {n}개인 넓은 테이블
+core	Consider normalizing auxiliary attributes or media metadata into a separate 1:1 or 1:N table.	보조 속성이나 미디어 메타데이터를 별도의 1:1 또는 1:N 테이블로 나누는 것을 고려하세요.
+core	Text column '{column}' does not have an SQLite FTS5 search index	텍스트 열 '{column}'에 SQLite FTS5 검색 색인이 없습니다
+core	Initialize an FTS5 full-text table for instantaneous sub-millisecond keyword retrieval.	키워드를 1밀리초 안에 찾으려면 FTS5 전체 텍스트 테이블을 만드세요.
+core	Merge candidate: ID {b} ('{text_b}') matches ID {a} ('{text_a}') with {pct}% similarity	병합 후보: ID {b} ('{text_b}')이(가) ID {a} ('{text_a}')와(과) {pct}% 유사합니다
+core	Selects records from table '{table}' with standard limit {n}.	테이블 '{table}'에서 표준 한도 {n}개로 레코드를 선택합니다.
+core	Queries table '{table}', {parts}.	테이블 '{table}'을(를) 조회합니다: {parts}.
+core	where {column} > {value}	{column} > {value} 조건
+core	where {column} < {value}	{column} < {value} 조건
+core	where {column} is '{value}'	{column}이(가) '{value}'인 조건
+core	counting records	레코드 수 계산
+core	summing {column}	{column} 합계
+core	averaging {column}	{column} 평균
+core	sorted descending by {column}	{column} 내림차순
+core	sorted ascending by {column}	{column} 오름차순
+core	HEALTHY	정상
+core	DEGRADED	저하됨
+core	CORRUPTED	손상됨
+core	INCOMPLETE	불완전
+core	NOMINAL	양호
+core	WARNING	경고
+core	CRITICAL	심각
+core	DISASTER	재해
+core	HIGH	높음
+core	MEDIUM	중간
+core	INFO	정보
+core	hybrid	하이브리드
+	Skin: {skin}	스킨: {skin}
+	Cycle DJCraft-inspired cockpit skin (also in LLM & Settings)	DJCraft 스타일 콕핏 스킨 순환 (LLM 및 설정에도 있음)
+	Cockpit Skin & Visuals (DJCraft Engine)	콕핏 스킨 및 비주얼 (DJCraft Engine)
+	Choose a studio palette and card frame style. Daylight Studio keeps >= 7:1 contrast.	스튜디오 팔레트와 카드 프레임 스타일을 선택하세요. Daylight Studio는 7:1 이상의 대비를 유지합니다.
+	Card frame:	카드 프레임:
+	Backdrop (DJCraft underlay):	배경 (DJCraft 언더레이):
+	Backdrop intensity:	배경 강도:
+	Animate backdrop	배경 애니메이션
+	Animated backdrops repaint the central panel on a loop. Uncheck to freeze one still frame.	애니메이션 배경은 중앙 패널을 반복해서 다시 그립니다. 체크를 해제하면 정지 프레임 하나로 고정됩니다.
+	Picking a palette also applies its recommended frame and backdrop.	팔레트를 선택하면 권장 프레임과 배경도 함께 적용됩니다.
+core	table:{table}	테이블: {table}
+core	store:sqlite	데이터베이스 파일
+core	store:foreign_keys	외래 키
+	SELECT *	SELECT *
+	GROUP BY	GROUP BY
+	🔑 PK	🔑 기본 키
