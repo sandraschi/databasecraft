@@ -92,8 +92,8 @@ impl DatabaseCraftGui {
             .runtime
             .block_on(dispatch(Command::WatchdogCheck, &self.store));
         let elapsed = start.elapsed().as_millis();
-        let emitted = res["emitted_count"].as_u64().unwrap_or(0);
-        let health = res["health"].as_str().unwrap_or("nominal");
+        let emitted = res["new_alerts_emitted"].as_u64().unwrap_or(0);
+        let health = said(super::view_alerts::health_of(&res));
         self.status_message = tlf!(
             "Watchdog scan complete in {ms} ms: {emitted} notifications emitted (Health: {health})",
             "ms" => elapsed,

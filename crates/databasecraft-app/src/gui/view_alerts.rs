@@ -2,6 +2,24 @@
 
 use super::*;
 
+/// The worst severity a watchdog check found, `NOMINAL` when it found nothing.
+pub(crate) fn health_of(check: &Value) -> &'static str {
+    let found = |severity: &str| {
+        check["alerts"]
+            .as_array()
+            .is_some_and(|a| a.iter().any(|n| n["severity"] == severity))
+    };
+    if found("disaster") {
+        "DISASTER"
+    } else if found("critical") {
+        "CRITICAL"
+    } else if found("warning") {
+        "WARNING"
+    } else {
+        "NOMINAL"
+    }
+}
+
 impl DatabaseCraftGui {
     pub(crate) fn view_alerts(&mut self, ui: &mut egui::Ui) {
         let palette = self.skin.palette();
@@ -18,7 +36,7 @@ impl DatabaseCraftGui {
         ui.separator();
 
         // Top Action & Filter Row
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(tl!("🔍 Run Watchdog Scan Now")).clicked() {
                 self.run_watchdog_check();
             }
@@ -119,7 +137,7 @@ impl DatabaseCraftGui {
                         ui.colored_label(emerald_bright, tl!("✓ Zero Active Anomalies"));
                     });
                 } else {
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         skins::status_led(ui, err_col);
                         ui.colored_label(
                             err_col,
@@ -128,8 +146,9 @@ impl DatabaseCraftGui {
                     });
                 }
                 if let Some(ref report) = self.watchdog_last_check {
-                    let health = report["health"].as_str().unwrap_or("nominal");
-                    ui.label(tlf!("Watchdog Status: {status}", "status" => health.to_uppercase()));
+                    ui.label(
+                        tlf!("Watchdog Status: {status}", "status" => said(health_of(report))),
+                    );
                 } else {
                     ui.colored_label(muted_gray, tl!("Awaiting initial manual scan"));
                 }
@@ -163,7 +182,7 @@ impl DatabaseCraftGui {
 
         if filtered_notifications.is_empty() {
             skins::skin_card(ui, &palette, |ui| {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     skins::status_led(ui, emerald_bright);
                     ui.strong(tl!("Nominal Operating State:"));
                     ui.label(tl!(
@@ -173,7 +192,7 @@ impl DatabaseCraftGui {
             });
         } else {
             egui::ScrollArea::vertical().show(ui, |ui| {
-                for notif in filtered_notifications {
+                for (row, notif) in filtered_notifications.into_iter().enumerate() {
                     let border_color = match notif.severity {
                         NotificationSeverity::Disaster => err_col,
                         NotificationSeverity::Critical => err_col,
@@ -187,71 +206,78 @@ impl DatabaseCraftGui {
                         NotificationSeverity::Info => tl!("ℹ️ INFO"),
                     };
 
-                    skins::skin_card(ui, &palette, |ui| {
-                        ui.horizontal(|ui| {
-                            skins::status_led(ui, border_color);
-                            ui.colored_label(border_color, sev_badge);
-                            ui.separator();
-                            ui.colored_label(muted_gray, format!("[{}]", notif.category.as_str()));
-                            ui.strong(&notif.title);
-                            ui.with_layout(
-                                egui::Layout::right_to_left(egui::Align::Center),
-                                |ui| {
-                                    if notif.acknowledged {
-                                        ui.colored_label(muted_gray, tl!("✓ Acknowledged"));
-                                    } else if ui.button(tl!("✓ Acknowledge")).clicked() {
-                                        to_ack = Some(notif.id.clone());
-                                    }
-                                    ui.colored_label(muted_gray, &notif.timestamp);
-                                },
-                            );
-                        });
-
-                        ui.label(&notif.message);
-
-                        if let Some(ref entity) = notif.source_entity {
+                    ui.push_id(row, |ui| {
+                        skins::skin_card(ui, &palette, |ui| {
                             ui.horizontal(|ui| {
-                                ui.colored_label(muted_gray, tl!("Source Entity:"));
-                                ui.monospace(entity);
-                            });
-                        }
-
-                        if notif.metrics != Value::Null
-                            && !notif.metrics.as_object().is_none_or(|o| o.is_empty())
-                        {
-                            ui.collapsing(tl!("View Anomaly Metrics"), |ui| {
-                                ui.monospace(
-                                    serde_json::to_string_pretty(&notif.metrics)
-                                        .unwrap_or_else(|_| notif.metrics.to_string()),
+                                skins::status_led(ui, border_color);
+                                ui.colored_label(border_color, sev_badge);
+                                ui.separator();
+                                ui.colored_label(
+                                    muted_gray,
+                                    format!("[{}]", said(notif.category.as_str())),
+                                );
+                                ui.strong(said(&notif.title));
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        if notif.acknowledged {
+                                            ui.colored_label(muted_gray, tl!("✓ Acknowledged"));
+                                        } else if ui.button(tl!("✓ Acknowledge")).clicked() {
+                                            to_ack = Some(notif.id.clone());
+                                        }
+                                        ui.colored_label(muted_gray, &notif.timestamp);
+                                    },
                                 );
                             });
-                        }
 
-                        if let Some(ref action) = notif.suggested_action {
-                            ui.horizontal(|ui| {
-                                ui.colored_label(sky_blue, tl!("Suggested Remediation:"));
-                                ui.strong(action);
+                            ui.label(said(&notif.message));
 
-                                let act_lower = action.to_lowercase();
-                                if act_lower.contains("vacuum") {
-                                    if ui.button(tl!("🧹 Run VACUUM Now")).clicked() {
-                                        run_vacuum_now = true;
-                                    }
-                                } else if act_lower.contains("doctor")
-                                    || act_lower.contains("repair")
-                                {
-                                    if ui.button(tl!("🩺 Jump to Doctor & Auto-Repair")).clicked()
+                            if let Some(ref entity) = notif.source_entity {
+                                ui.horizontal(|ui| {
+                                    ui.colored_label(muted_gray, tl!("Source Entity:"));
+                                    ui.monospace(said(entity));
+                                });
+                            }
+
+                            if notif.metrics != Value::Null
+                                && !notif.metrics.as_object().is_none_or(|o| o.is_empty())
+                            {
+                                ui.collapsing(tl!("View Anomaly Metrics"), |ui| {
+                                    ui.monospace(
+                                        serde_json::to_string_pretty(&notif.metrics)
+                                            .unwrap_or_else(|_| notif.metrics.to_string()),
+                                    );
+                                });
+                            }
+
+                            if let Some(ref action) = notif.suggested_action {
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.colored_label(sky_blue, tl!("Suggested Remediation:"));
+                                    ui.strong(said(action));
+
+                                    let act_lower = action.to_lowercase();
+                                    if act_lower.contains("vacuum") {
+                                        if ui.button(tl!("🧹 Run VACUUM Now")).clicked() {
+                                            run_vacuum_now = true;
+                                        }
+                                    } else if act_lower.contains("doctor")
+                                        || act_lower.contains("repair")
                                     {
-                                        switch_to_doctor = true;
+                                        if ui
+                                            .button(tl!("🩺 Jump to Doctor & Auto-Repair"))
+                                            .clicked()
+                                        {
+                                            switch_to_doctor = true;
+                                        }
+                                    } else if (act_lower.contains("review")
+                                        || act_lower.contains("audit"))
+                                        && ui.button(tl!("📋 Open Table Viewer")).clicked()
+                                    {
+                                        switch_to_tables = true;
                                     }
-                                } else if (act_lower.contains("review")
-                                    || act_lower.contains("audit"))
-                                    && ui.button(tl!("📋 Open Table Viewer")).clicked()
-                                {
-                                    switch_to_tables = true;
-                                }
-                            });
-                        }
+                                });
+                            }
+                        })
                     });
                     ui.add_space(4.0);
                 }

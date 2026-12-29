@@ -9,10 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Every text the window paints is translated in all seven languages: also errors, watchdog alerts, advisor findings, import reports, query explanations and skin names, which were English before. The user guide in Help is translated too. All translations are by machine and unreviewed.
+- `--skin`, `--dark`, `--light` and `--lang` work for DatabaseCraft's own pages. They apply to that run and are not saved.
+
 ### Security
 - The live control port ran any SQL for anyone who could reach it, probably including web pages. It is now closed unless the window is started with `--control PORT`, and a client must first send a token that the window writes to the user's settings folder. `databasecraft-cli mcp --attach` does this itself; other clients must be changed (`docs/CROSS_CRAFT_FLOWS.md`).
 
 ### Fixed
+- Skins: the menu bar, sidebar and status bar now always wear the same skin as the page. The Light / Dark button in the status bar changes the skin; before, it changed the bars only and could leave them unreadable.
+- "Animate backdrop" now stops the movement. A moving backdrop redraws about 8 times a second instead of continuously.
+- Tables and text pages have a solid sheet behind them, so nothing has to be read against a patterned backdrop.
+- Doctor and Schema cards were laid out as one long line; long labels ran out of the window in several views.
+- The Alerts view always said "0 notifications (nominal)" after a scan. It now shows the number of new alerts and the worst severity.
+- Alert times were seconds since 1970; they are now dates.
+- Several alerts at once painted red "First use of widget ID" warnings over the cards.
 - **Data loss:** editing a cell in a table with a two-part key changed every row that shared the first part. An edit now changes exactly one row or fails.
 - **Data loss:** with the key column hidden, an edit used the row number as key and could change another record. It is now refused.
 - An edit that found no row reported success. It now fails.
@@ -32,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Doctor view reworked: plain-language check result and problem list, each repair says whether it changes no data, deletes rows, or writes a new file; "Delete broken rows" and "Repair all" ask before deleting; the last repair is summarised in words with the raw output under Details. Moved to `gui/view_doctor.rs`.
 - `gui/view_ops.rs` split: constructor and export views in `view_build.rs`, alerts in `view_alerts.rs`.
 - Canvas grid split: band (`canvas_band.rs`), column headers (`canvas_headers.rs`) and record rows (`canvas_row.rs`) are functions over a read-only `GridCtx` and a `GridActions` list applied after drawing.
-- craft-biz pinned to v0.3.8: the shell's own menus, Help and Preferences follow all seven locales (were de/en only).
+- craft-biz pinned to v0.3.11 (v0.3.8 before that): the shell's own menus, Help and Preferences follow all seven locales (were de/en only).
 - The window now runs inside the shared craft-biz-ui `Shell` (`SuiteApp`): standard menu bar, View > Sidebar / Button bar / None, View > Interface Theme, Help suite, command palette, shortcuts, status bar, File > Open / Recent through the shell opener. The hand-rolled menu bar, rail, top bar and dialogs are gone.
 - Preferences is now the Settings view (skin, local model, canvas density).
 - `gui.rs` (2.4k lines) and `gui/view_canvas.rs` (1.8k lines) split into `gui/{files,actions,cells,canvas_edit,canvas_state,canvas_bar,canvas_grid,panels}.rs`.

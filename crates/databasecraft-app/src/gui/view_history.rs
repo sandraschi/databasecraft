@@ -141,7 +141,7 @@ impl DatabaseCraftGui {
             self.history.error = None;
             return Some(res);
         }
-        self.history.error = Some(res["error"].as_str().unwrap_or("?").to_string());
+        self.history.error = Some(said(res["error"].as_str().unwrap_or("?")));
         None
     }
 
@@ -450,7 +450,7 @@ impl DatabaseCraftGui {
                     self.refresh_tables();
                     self.status_message = tlf!("Now on branch {branch}", "branch" => branch);
                 }
-                Err(e) => self.history.error = Some(e.to_string()),
+                Err(e) => self.history.error = Some(said(&e.to_string())),
             },
             Act::Commit => match history::commit(&self.store, &self.history.message) {
                 Ok(hash) => {
@@ -459,7 +459,7 @@ impl DatabaseCraftGui {
                 }
                 Err(e) => {
                     self.history.confirm_commit = false;
-                    self.history.error = Some(e.to_string());
+                    self.history.error = Some(said(&e.to_string()));
                 }
             },
             Act::Compare { from, to, title } => {

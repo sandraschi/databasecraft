@@ -62,7 +62,7 @@ impl DatabaseCraftGui {
                 skins::skin_card(&mut cols[i], &palette, |ui| {
                     let is_sel = self.constructor_blueprint == *id;
                     if is_sel {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             skins::status_led(ui, *tint);
                             ui.colored_label(*tint, tlf!("● ACTIVE: {name}", "name" => name));
                         });
@@ -135,7 +135,7 @@ impl DatabaseCraftGui {
                 skins::skin_card(&mut cols[i], &palette, |ui| {
                     let is_sel = self.constructor_blueprint == *id;
                     if is_sel {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             skins::status_led(ui, *tint);
                             ui.colored_label(*tint, tlf!("● ACTIVE: {name}", "name" => name));
                         });
@@ -165,7 +165,7 @@ impl DatabaseCraftGui {
 
         ui.add_space(8.0);
         ui.separator();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.strong(tl!("Configuration Options:"));
             ui.checkbox(
                 &mut self.constructor_seed,
