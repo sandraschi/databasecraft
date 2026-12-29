@@ -337,7 +337,7 @@
 	Target Application:	対象アプリケーション:
 	🚀 Generate Merge Payload	🚀 マージ用ペイロードを生成
 	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 CTO 運用ウォッチドッグと異常アラートバス
-	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	データベースのディスク枯渇、静止テーブルの更新、外部キー孤立行、構造破損を 24 時間 365 日先回りで監視します。
+	Each scan checks disk space, changes to rarely edited tables, foreign-key orphans and structural damage. It runs when you start it, not in the background.	スキャンごとに、ディスク容量、めったに編集されないテーブルの変更、外部キーの孤立行、構造の破損を確認します。バックグラウンドではなく、開始したときにだけ実行されます。
 	🔍 Run Watchdog Scan Now	🔍 今すぐウォッチドッグスキャンを実行
 	⟳ Refresh Feed	⟳ フィードを更新
 	Unacknowledged only	未確認のみ
@@ -348,14 +348,12 @@
 	💽 Storage & WAL Health	💽 ストレージと WAL の状態
 	DB Size: {size} MB	DB サイズ: {size} MB
 	WAL Size: {size} KB	WAL サイズ: {size} KB
-	In-Memory / Default	インメモリ / 既定
+	Free disk space: {size} GB	ディスクの空き容量: {size} GB
+	Free disk space: not available	ディスクの空き容量: 取得できません
+	Not available	利用できません
 	Click 'Run Watchdog Scan' to measure disk	「ウォッチドッグスキャンを実行」をクリックしてディスクを計測
 	⚡ Quiescent Table Churn	⚡ 静止テーブルの更新頻度
-	Monitored: employees, roles, config	監視対象: employees、roles、config
-	Threshold: ≤10 mut/min	しきい値: 10 mut/min 以下
-	All static tables quiescent (0 mut/min)	すべての静的テーブルが静止中 (0 mut/min)
-	{table}: {rate} mut/min	{table}: {rate} 件/分
-	No churn recorded	更新の記録なし
+	{table}: {rate} mut/min (limit {max})	{table}: {rate} 件/分 (上限 {max})
 	Sliding 60-second window active	60 秒スライディングウィンドウが有効
 	🛡️ System & Integrity Health	🛡️ システムと整合性の状態
 	✓ Zero Active Anomalies	✓ 有効な異常はありません
@@ -812,6 +810,15 @@ core	Execute emergency repair: `databasecraft-cli repair --action auto` or salva
 core	Foreign Key Integrity: {n} Orphaned Rows	外部キーの整合性: 孤立した行 {n} 件
 core	Detected {n} orphaned child rows violating active foreign-key constraints.	有効な外部キー制約に違反する孤立した子の行が {n} 件見つかりました。
 core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	参照整合性を回復するには `databasecraft-cli repair --action purge_orphans` を実行してください。
+core	Low Disk Space: {free} MB Free	ディスク容量が少なくなっています: 空き {free} MB
+core	The drive that holds the database has {free} MB free (threshold: {max} MB).	データベースのあるドライブの空き容量は {free} MB です (しきい値: {max} MB)。
+core	Free up space on this drive or move the database to a larger one.	このドライブの空き容量を増やすか、データベースをより大きなドライブに移動してください。
+core	Large Database File: {size} MB	データベースファイルが大きくなっています: {size} MB
+core	The database file has grown to {size} MB (threshold: {max} MB).	データベースファイルが {size} MB になりました (しきい値: {max} MB)。
+core	Run VACUUM to give unused space back, or move old data to another file.	VACUUM を実行して未使用の領域を解放するか、古いデータを別のファイルに移動してください。
+core	Large Write-Ahead Log: {size} MB	WAL ログが大きくなっています: {size} MB
+core	The write-ahead log (WAL) has grown to {size} MB (threshold: {max} MB).	先行書き込みログ (WAL) が {size} MB になりました (しきい値: {max} MB)。
+core	Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.	このデータベースを読み取っている他のプログラムを閉じてから、SQL コンソールで `PRAGMA wal_checkpoint(TRUNCATE)` を実行してください。
 core	Cell Updated in {table}	{table} のセルを更新
 core	Cell updated in '{column}' for row {key}={value}	行 {key}={value} の '{column}' のセルを更新しました
 core	disk_starvation	ディスク容量不足

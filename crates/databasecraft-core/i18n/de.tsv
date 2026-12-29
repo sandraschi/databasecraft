@@ -337,7 +337,7 @@
 	Target Application:	Zielanwendung:
 	🚀 Generate Merge Payload	🚀 Zusammenführungsdaten erzeugen
 	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 CTO-Betriebs-Watchdog & Anomalie-Alarmbus
-	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	Proaktive 24/7-Überwachung auf Speicherknappheit, ruhende Tabellenänderungen, Fremdschlüssel-Waisen und strukturelle Beschädigung.
+	Each scan checks disk space, changes to rarely edited tables, foreign-key orphans and structural damage. It runs when you start it, not in the background.	Jeder Scan prüft Speicherplatz, Änderungen an selten bearbeiteten Tabellen, Fremdschlüssel-Waisen und strukturelle Schäden. Er läuft, wenn Sie ihn starten, nicht im Hintergrund.
 	🔍 Run Watchdog Scan Now	🔍 Watchdog-Scan jetzt starten
 	⟳ Refresh Feed	⟳ Feed aktualisieren
 	Unacknowledged only	Nur unbestätigte
@@ -348,14 +348,12 @@
 	💽 Storage & WAL Health	💽 Speicher- & WAL-Zustand
 	DB Size: {size} MB	DB-Größe: {size} MB
 	WAL Size: {size} KB	WAL-Größe: {size} KB
-	In-Memory / Default	Arbeitsspeicher / Standard
+	Free disk space: {size} GB	Freier Speicherplatz: {size} GB
+	Free disk space: not available	Freier Speicherplatz: nicht verfügbar
+	Not available	Nicht verfügbar
 	Click 'Run Watchdog Scan' to measure disk	Klicken Sie auf 'Watchdog-Scan starten', um den Speicher zu messen
 	⚡ Quiescent Table Churn	⚡ Änderungen an ruhenden Tabellen
-	Monitored: employees, roles, config	Überwacht: employees, roles, config
-	Threshold: ≤10 mut/min	Schwelle: ≤10 Änd./Min.
-	All static tables quiescent (0 mut/min)	Alle statischen Tabellen ruhig (0 Änd./Min.)
-	{table}: {rate} mut/min	{table}: {rate} Änd./Min.
-	No churn recorded	Keine Änderungen erfasst
+	{table}: {rate} mut/min (limit {max})	{table}: {rate} Änd./Min. (Grenze {max})
 	Sliding 60-second window active	Gleitendes 60-Sekunden-Fenster aktiv
 	🛡️ System & Integrity Health	🛡️ System- & Integritätszustand
 	✓ Zero Active Anomalies	✓ Keine aktiven Auffälligkeiten
@@ -812,6 +810,15 @@ core	Execute emergency repair: `databasecraft-cli repair --action auto` or salva
 core	Foreign Key Integrity: {n} Orphaned Rows	Fremdschlüssel: {n} verwaiste Zeilen
 core	Detected {n} orphaned child rows violating active foreign-key constraints.	{n} verwaiste Zeilen gefunden, die aktive Fremdschlüssel verletzen.
 core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	Führen Sie `databasecraft-cli repair --action purge_orphans` aus, um die referenzielle Integrität wiederherzustellen.
+core	Low Disk Space: {free} MB Free	Wenig Speicherplatz: {free} MB frei
+core	The drive that holds the database has {free} MB free (threshold: {max} MB).	Auf dem Laufwerk der Datenbank sind {free} MB frei (Grenze: {max} MB).
+core	Free up space on this drive or move the database to a larger one.	Schaffen Sie Platz auf diesem Laufwerk oder verschieben Sie die Datenbank auf ein größeres.
+core	Large Database File: {size} MB	Große Datenbankdatei: {size} MB
+core	The database file has grown to {size} MB (threshold: {max} MB).	Die Datenbankdatei ist auf {size} MB gewachsen (Grenze: {max} MB).
+core	Run VACUUM to give unused space back, or move old data to another file.	Führen Sie VACUUM aus, um ungenutzten Platz freizugeben, oder verschieben Sie alte Daten in eine andere Datei.
+core	Large Write-Ahead Log: {size} MB	Großes Write-Ahead-Log: {size} MB
+core	The write-ahead log (WAL) has grown to {size} MB (threshold: {max} MB).	Das Write-Ahead-Log (WAL) ist auf {size} MB gewachsen (Grenze: {max} MB).
+core	Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.	Schließen Sie andere Programme, die diese Datenbank lesen, und führen Sie dann `PRAGMA wal_checkpoint(TRUNCATE)` in der SQL-Konsole aus.
 core	Cell Updated in {table}	Zelle in {table} geändert
 core	Cell updated in '{column}' for row {key}={value}	Zelle in '{column}' für Zeile {key}={value} geändert
 core	disk_starvation	Speicherplatz knapp

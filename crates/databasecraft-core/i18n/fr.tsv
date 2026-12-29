@@ -337,7 +337,7 @@
 	Target Application:	Application cible :
 	🚀 Generate Merge Payload	🚀 Générer la charge de fusion
 	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 Surveillance des opérations CTO et bus d'alertes d'anomalies
-	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	Surveillance proactive 24h/24 et 7j/7 de la saturation disque, de l'activité des tables au repos, des orphelins de clés étrangères et de la corruption structurelle.
+	Each scan checks disk space, changes to rarely edited tables, foreign-key orphans and structural damage. It runs when you start it, not in the background.	Chaque analyse vérifie l'espace disque, les modifications des tables rarement modifiées, les orphelins de clés étrangères et les dommages structurels. Elle s'exécute quand vous la lancez, pas en arrière-plan.
 	🔍 Run Watchdog Scan Now	🔍 Lancer l'analyse de surveillance
 	⟳ Refresh Feed	⟳ Actualiser le flux
 	Unacknowledged only	Non acquittées seulement
@@ -348,14 +348,12 @@
 	💽 Storage & WAL Health	💽 Stockage et santé WAL
 	DB Size: {size} MB	Taille de la base : {size} Mo
 	WAL Size: {size} KB	Taille WAL : {size} Ko
-	In-Memory / Default	En mémoire / par défaut
+	Free disk space: {size} GB	Espace disque libre : {size} Go
+	Free disk space: not available	Espace disque libre : non disponible
+	Not available	Non disponible
 	Click 'Run Watchdog Scan' to measure disk	Cliquez sur « Lancer l'analyse de surveillance » pour mesurer le disque
 	⚡ Quiescent Table Churn	⚡ Activité des tables au repos
-	Monitored: employees, roles, config	Surveillées : employees, roles, config
-	Threshold: ≤10 mut/min	Seuil : ≤10 mut/min
-	All static tables quiescent (0 mut/min)	Toutes les tables statiques au repos (0 mut/min)
-	{table}: {rate} mut/min	{table} : {rate} mut/min
-	No churn recorded	Aucune activité enregistrée
+	{table}: {rate} mut/min (limit {max})	{table} : {rate} mut/min (limite {max})
 	Sliding 60-second window active	Fenêtre glissante de 60 secondes active
 	🛡️ System & Integrity Health	🛡️ Santé du système et de l'intégrité
 	✓ Zero Active Anomalies	✓ Aucune anomalie active
@@ -812,6 +810,15 @@ core	Execute emergency repair: `databasecraft-cli repair --action auto` or salva
 core	Foreign Key Integrity: {n} Orphaned Rows	Clés étrangères : {n} lignes orphelines
 core	Detected {n} orphaned child rows violating active foreign-key constraints.	{n} lignes orphelines enfreignent des clés étrangères actives.
 core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	Exécutez `databasecraft-cli repair --action purge_orphans` pour rétablir l'intégrité référentielle.
+core	Low Disk Space: {free} MB Free	Espace disque faible : {free} Mo libres
+core	The drive that holds the database has {free} MB free (threshold: {max} MB).	Le disque qui contient la base a {free} Mo libres (seuil : {max} Mo).
+core	Free up space on this drive or move the database to a larger one.	Libérez de l'espace sur ce disque ou déplacez la base vers un disque plus grand.
+core	Large Database File: {size} MB	Fichier de base volumineux : {size} Mo
+core	The database file has grown to {size} MB (threshold: {max} MB).	Le fichier de la base a atteint {size} Mo (seuil : {max} Mo).
+core	Run VACUUM to give unused space back, or move old data to another file.	Exécutez VACUUM pour rendre l'espace inutilisé, ou déplacez les anciennes données vers un autre fichier.
+core	Large Write-Ahead Log: {size} MB	Journal WAL volumineux : {size} Mo
+core	The write-ahead log (WAL) has grown to {size} MB (threshold: {max} MB).	Le journal d'écriture anticipée (WAL) a atteint {size} Mo (seuil : {max} Mo).
+core	Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.	Fermez les autres programmes qui lisent cette base, puis exécutez `PRAGMA wal_checkpoint(TRUNCATE)` dans la console SQL.
 core	Cell Updated in {table}	Cellule modifiée dans {table}
 core	Cell updated in '{column}' for row {key}={value}	Cellule modifiée dans '{column}' pour la ligne {key}={value}
 core	disk_starvation	espace disque insuffisant

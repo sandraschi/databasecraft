@@ -337,7 +337,7 @@
 	Target Application:	目标应用：
 	🚀 Generate Merge Payload	🚀 生成合并载荷
 	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 CTO 运维看门狗与异常警报总线
-	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	全天候主动监控数据库磁盘不足、静态表异常变更、外键孤立记录和结构损坏。
+	Each scan checks disk space, changes to rarely edited tables, foreign-key orphans and structural damage. It runs when you start it, not in the background.	每次扫描都会检查磁盘空间、很少编辑的表的变更、外键孤立记录和结构损坏。扫描仅在您启动时运行，不在后台运行。
 	🔍 Run Watchdog Scan Now	🔍 立即运行看门狗扫描
 	⟳ Refresh Feed	⟳ 刷新信息流
 	Unacknowledged only	仅未确认
@@ -348,14 +348,12 @@
 	💽 Storage & WAL Health	💽 存储与 WAL 健康
 	DB Size: {size} MB	数据库大小：{size} MB
 	WAL Size: {size} KB	WAL 大小：{size} KB
-	In-Memory / Default	内存 / 默认
+	Free disk space: {size} GB	磁盘可用空间：{size} GB
+	Free disk space: not available	磁盘可用空间：不可用
+	Not available	不可用
 	Click 'Run Watchdog Scan' to measure disk	点击“运行看门狗扫描”以测量磁盘
 	⚡ Quiescent Table Churn	⚡ 静态表变更频率
-	Monitored: employees, roles, config	监控对象：employees、roles、config
-	Threshold: ≤10 mut/min	阈值：≤10 次变更/分钟
-	All static tables quiescent (0 mut/min)	所有静态表均无变更（0 次变更/分钟）
-	{table}: {rate} mut/min	{table}：{rate} 次变更/分钟
-	No churn recorded	未记录到变更
+	{table}: {rate} mut/min (limit {max})	{table}：{rate} 次变更/分钟（上限 {max}）
 	Sliding 60-second window active	60 秒滑动窗口已启用
 	🛡️ System & Integrity Health	🛡️ 系统与完整性健康
 	✓ Zero Active Anomalies	✓ 无活动异常
@@ -812,6 +810,15 @@ core	Execute emergency repair: `databasecraft-cli repair --action auto` or salva
 core	Foreign Key Integrity: {n} Orphaned Rows	外键完整性：{n} 个孤立行
 core	Detected {n} orphaned child rows violating active foreign-key constraints.	检测到 {n} 个孤立的子行违反了有效的外键约束。
 core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	请运行 `databasecraft-cli repair --action purge_orphans` 以恢复引用完整性。
+core	Low Disk Space: {free} MB Free	磁盘空间不足：剩余 {free} MB
+core	The drive that holds the database has {free} MB free (threshold: {max} MB).	数据库所在驱动器剩余 {free} MB（阈值：{max} MB）。
+core	Free up space on this drive or move the database to a larger one.	请释放此驱动器的空间，或将数据库移到更大的驱动器。
+core	Large Database File: {size} MB	数据库文件较大：{size} MB
+core	The database file has grown to {size} MB (threshold: {max} MB).	数据库文件已增长到 {size} MB（阈值：{max} MB）。
+core	Run VACUUM to give unused space back, or move old data to another file.	请运行 VACUUM 释放未使用的空间，或将旧数据移到其他文件。
+core	Large Write-Ahead Log: {size} MB	WAL 日志较大：{size} MB
+core	The write-ahead log (WAL) has grown to {size} MB (threshold: {max} MB).	预写日志（WAL）已增长到 {size} MB（阈值：{max} MB）。
+core	Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.	请关闭正在读取此数据库的其他程序，然后在 SQL 控制台中运行 `PRAGMA wal_checkpoint(TRUNCATE)`。
 core	Cell Updated in {table}	{table} 中的单元格已更新
 core	Cell updated in '{column}' for row {key}={value}	行 {key}={value} 的 '{column}' 单元格已更新
 core	disk_starvation	磁盘空间不足

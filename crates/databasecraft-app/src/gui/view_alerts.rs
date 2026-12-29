@@ -31,7 +31,7 @@ impl DatabaseCraftGui {
         ui.heading(tl!("🚨 CTO Operations Watchdog & Anomaly Alert Bus"));
         ui.colored_label(
                     muted_gray,
-                    tl!("Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption."),
+                    tl!("Each scan checks disk space, changes to rarely edited tables, foreign-key orphans and structural damage. It runs when you start it, not in the background."),
                 );
         ui.separator();
 
@@ -83,19 +83,25 @@ impl DatabaseCraftGui {
             skins::skin_card(&mut columns[0], &palette, |ui| {
                 ui.strong(tl!("💽 Storage & WAL Health"));
                 if let Some(ref report) = self.watchdog_last_check {
-                    if let Some(disk) = report.get("disk_stats") {
-                        let db_b = disk["db_bytes"].as_u64().unwrap_or(0);
-                        let wal_b = disk["wal_bytes"].as_u64().unwrap_or(0);
+                    if let Some(disk) = report["disk_stats"].as_object() {
+                        let bytes = |key: &str| disk.get(key).and_then(Value::as_f64);
                         ui.label(tlf!(
                             "DB Size: {size} MB",
-                            "size" => format!("{:.2}", db_b as f64 / (1024.0 * 1024.0))
+                            "size" => format!("{:.2}", bytes("db_bytes").unwrap_or(0.0) / (1024.0 * 1024.0))
                         ));
                         ui.label(tlf!(
                             "WAL Size: {size} KB",
-                            "size" => format!("{:.2}", wal_b as f64 / 1024.0)
+                            "size" => format!("{:.2}", bytes("wal_bytes").unwrap_or(0.0) / 1024.0)
                         ));
+                        ui.label(match bytes("free_bytes") {
+                            Some(free) => tlf!(
+                                "Free disk space: {size} GB",
+                                "size" => format!("{:.2}", free / (1024.0 * 1024.0 * 1024.0))
+                            ),
+                            None => tl!("Free disk space: not available"),
+                        });
                     } else {
-                        ui.label(tl!("In-Memory / Default"));
+                        ui.label(tl!("Not available"));
                     }
                 } else {
                     ui.colored_label(muted_gray, tl!("Click 'Run Watchdog Scan' to measure disk"));
@@ -104,24 +110,23 @@ impl DatabaseCraftGui {
 
             skins::skin_card(&mut columns[1], &palette, |ui| {
                 ui.strong(tl!("⚡ Quiescent Table Churn"));
-                ui.label(tl!("Monitored: employees, roles, config"));
-                ui.colored_label(emerald_bright, tl!("Threshold: ≤10 mut/min"));
                 if let Some(ref report) = self.watchdog_last_check {
-                    if let Some(stats) = report.get("quiescent_stats").and_then(|v| v.as_object()) {
-                        if stats.is_empty() {
+                    if let Some(stats) = report["quiescent_stats"].as_object() {
+                        for (table, churn) in stats {
+                            let rate = churn["mutations_last_minute"].as_u64().unwrap_or(0);
+                            let max = churn["max_per_minute"].as_u64().unwrap_or(0);
                             ui.colored_label(
-                                emerald_bright,
-                                tl!("All static tables quiescent (0 mut/min)"),
+                                if rate > max { amber } else { emerald_bright },
+                                tlf!(
+                                    "{table}: {rate} mut/min (limit {max})",
+                                    "table" => table,
+                                    "rate" => rate,
+                                    "max" => max
+                                ),
                             );
-                        } else {
-                            for (tbl, rate) in stats {
-                                ui.label(
-                                    tlf!("{table}: {rate} mut/min", "table" => tbl, "rate" => rate),
-                                );
-                            }
                         }
                     } else {
-                        ui.colored_label(emerald_bright, tl!("No churn recorded"));
+                        ui.label(tl!("Not available"));
                     }
                 } else {
                     ui.colored_label(muted_gray, tl!("Sliding 60-second window active"));

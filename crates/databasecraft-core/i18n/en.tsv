@@ -337,7 +337,7 @@
 	Target Application:	Target Application:
 	🚀 Generate Merge Payload	🚀 Generate Merge Payload
 	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 CTO Operations Watchdog & Anomaly Alert Bus
-	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.
+	Each scan checks disk space, changes to rarely edited tables, foreign-key orphans and structural damage. It runs when you start it, not in the background.	Each scan checks disk space, changes to rarely edited tables, foreign-key orphans and structural damage. It runs when you start it, not in the background.
 	🔍 Run Watchdog Scan Now	🔍 Run Watchdog Scan Now
 	⟳ Refresh Feed	⟳ Refresh Feed
 	Unacknowledged only	Unacknowledged only
@@ -348,14 +348,12 @@
 	💽 Storage & WAL Health	💽 Storage & WAL Health
 	DB Size: {size} MB	DB Size: {size} MB
 	WAL Size: {size} KB	WAL Size: {size} KB
-	In-Memory / Default	In-Memory / Default
+	Free disk space: {size} GB	Free disk space: {size} GB
+	Free disk space: not available	Free disk space: not available
+	Not available	Not available
 	Click 'Run Watchdog Scan' to measure disk	Click 'Run Watchdog Scan' to measure disk
 	⚡ Quiescent Table Churn	⚡ Quiescent Table Churn
-	Monitored: employees, roles, config	Monitored: employees, roles, config
-	Threshold: ≤10 mut/min	Threshold: ≤10 mut/min
-	All static tables quiescent (0 mut/min)	All static tables quiescent (0 mut/min)
-	{table}: {rate} mut/min	{table}: {rate} mut/min
-	No churn recorded	No churn recorded
+	{table}: {rate} mut/min (limit {max})	{table}: {rate} mut/min (limit {max})
 	Sliding 60-second window active	Sliding 60-second window active
 	🛡️ System & Integrity Health	🛡️ System & Integrity Health
 	✓ Zero Active Anomalies	✓ Zero Active Anomalies
@@ -812,6 +810,15 @@ core	Execute emergency repair: `databasecraft-cli repair --action auto` or salva
 core	Foreign Key Integrity: {n} Orphaned Rows	Foreign Key Integrity: {n} Orphaned Rows
 core	Detected {n} orphaned child rows violating active foreign-key constraints.	Detected {n} orphaned child rows violating active foreign-key constraints.
 core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.
+core	Low Disk Space: {free} MB Free	Low Disk Space: {free} MB Free
+core	The drive that holds the database has {free} MB free (threshold: {max} MB).	The drive that holds the database has {free} MB free (threshold: {max} MB).
+core	Free up space on this drive or move the database to a larger one.	Free up space on this drive or move the database to a larger one.
+core	Large Database File: {size} MB	Large Database File: {size} MB
+core	The database file has grown to {size} MB (threshold: {max} MB).	The database file has grown to {size} MB (threshold: {max} MB).
+core	Run VACUUM to give unused space back, or move old data to another file.	Run VACUUM to give unused space back, or move old data to another file.
+core	Large Write-Ahead Log: {size} MB	Large Write-Ahead Log: {size} MB
+core	The write-ahead log (WAL) has grown to {size} MB (threshold: {max} MB).	The write-ahead log (WAL) has grown to {size} MB (threshold: {max} MB).
+core	Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.	Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.
 core	Cell Updated in {table}	Cell Updated in {table}
 core	Cell updated in '{column}' for row {key}={value}	Cell updated in '{column}' for row {key}={value}
 core	disk_starvation	disk_starvation

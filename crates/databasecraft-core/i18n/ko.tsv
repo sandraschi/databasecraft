@@ -337,7 +337,7 @@
 	Target Application:	대상 애플리케이션:
 	🚀 Generate Merge Payload	🚀 병합 페이로드 생성
 	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 CTO 운영 감시 및 이상 경고 버스
-	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	데이터베이스 디스크 부족, 정지된 테이블의 변경, 외래 키 고아, 구조적 손상을 24시간 선제적으로 감시합니다.
+	Each scan checks disk space, changes to rarely edited tables, foreign-key orphans and structural damage. It runs when you start it, not in the background.	검사할 때마다 디스크 공간, 거의 편집하지 않는 테이블의 변경, 외래 키 고아, 구조적 손상을 확인합니다. 백그라운드가 아니라 직접 시작할 때만 실행됩니다.
 	🔍 Run Watchdog Scan Now	🔍 지금 감시 검사 실행
 	⟳ Refresh Feed	⟳ 피드 새로 고침
 	Unacknowledged only	미확인만
@@ -348,14 +348,12 @@
 	💽 Storage & WAL Health	💽 저장소 및 WAL 상태
 	DB Size: {size} MB	DB 크기: {size} MB
 	WAL Size: {size} KB	WAL 크기: {size} KB
-	In-Memory / Default	메모리 / 기본값
+	Free disk space: {size} GB	디스크 여유 공간: {size} GB
+	Free disk space: not available	디스크 여유 공간: 확인할 수 없음
+	Not available	사용할 수 없음
 	Click 'Run Watchdog Scan' to measure disk	디스크를 측정하려면 '감시 검사 실행'을 누르세요
 	⚡ Quiescent Table Churn	⚡ 정지된 테이블의 변경
-	Monitored: employees, roles, config	감시 대상: employees, roles, config
-	Threshold: ≤10 mut/min	임계값: ≤10 mut/min
-	All static tables quiescent (0 mut/min)	모든 정적 테이블이 정지 상태 (0 mut/min)
-	{table}: {rate} mut/min	{table}: {rate}건/분
-	No churn recorded	기록된 변경 없음
+	{table}: {rate} mut/min (limit {max})	{table}: {rate}건/분 (한도 {max})
 	Sliding 60-second window active	60초 슬라이딩 윈도 활성
 	🛡️ System & Integrity Health	🛡️ 시스템 및 무결성 상태
 	✓ Zero Active Anomalies	✓ 활성 이상 없음
@@ -812,6 +810,15 @@ core	Execute emergency repair: `databasecraft-cli repair --action auto` or salva
 core	Foreign Key Integrity: {n} Orphaned Rows	외래 키 무결성: 고아 행 {n}개
 core	Detected {n} orphaned child rows violating active foreign-key constraints.	활성 외래 키 제약을 위반하는 고아 하위 행 {n}개를 찾았습니다.
 core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	참조 무결성을 복원하려면 `databasecraft-cli repair --action purge_orphans`를 실행하세요.
+core	Low Disk Space: {free} MB Free	디스크 공간 부족: {free} MB 남음
+core	The drive that holds the database has {free} MB free (threshold: {max} MB).	데이터베이스가 있는 드라이브의 여유 공간이 {free} MB입니다 (임계값: {max} MB).
+core	Free up space on this drive or move the database to a larger one.	이 드라이브의 공간을 확보하거나 데이터베이스를 더 큰 드라이브로 옮기세요.
+core	Large Database File: {size} MB	큰 데이터베이스 파일: {size} MB
+core	The database file has grown to {size} MB (threshold: {max} MB).	데이터베이스 파일이 {size} MB로 커졌습니다 (임계값: {max} MB).
+core	Run VACUUM to give unused space back, or move old data to another file.	VACUUM을 실행해 사용하지 않는 공간을 반환하거나 오래된 데이터를 다른 파일로 옮기세요.
+core	Large Write-Ahead Log: {size} MB	큰 WAL 로그: {size} MB
+core	The write-ahead log (WAL) has grown to {size} MB (threshold: {max} MB).	미리 쓰기 로그(WAL)가 {size} MB로 커졌습니다 (임계값: {max} MB).
+core	Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.	이 데이터베이스를 읽는 다른 프로그램을 닫은 다음 SQL 콘솔에서 `PRAGMA wal_checkpoint(TRUNCATE)`를 실행하세요.
 core	Cell Updated in {table}	{table}의 셀이 변경됨
 core	Cell updated in '{column}' for row {key}={value}	행 {key}={value}의 '{column}' 셀이 변경되었습니다
 core	disk_starvation	디스크 공간 부족

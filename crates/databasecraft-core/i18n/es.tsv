@@ -337,7 +337,7 @@
 	Target Application:	Aplicación de destino:
 	🚀 Generate Merge Payload	🚀 Generar carga de fusión
 	🚨 CTO Operations Watchdog & Anomaly Alert Bus	🚨 Vigilancia de operaciones CTO y bus de alertas de anomalías
-	Proactive 24/7 monitoring for database disk starvation, quiescent table churn, foreign-key orphans, and structural corruption.	Supervisión proactiva 24/7 de falta de espacio en disco, cambios en tablas inactivas, huérfanos de clave foránea y corrupción estructural.
+	Each scan checks disk space, changes to rarely edited tables, foreign-key orphans and structural damage. It runs when you start it, not in the background.	Cada análisis comprueba el espacio en disco, los cambios en tablas poco editadas, los huérfanos de clave foránea y los daños estructurales. Se ejecuta cuando lo inicias, no en segundo plano.
 	🔍 Run Watchdog Scan Now	🔍 Ejecutar análisis de vigilancia ahora
 	⟳ Refresh Feed	⟳ Actualizar feed
 	Unacknowledged only	Solo sin confirmar
@@ -348,14 +348,12 @@
 	💽 Storage & WAL Health	💽 Almacenamiento y salud del WAL
 	DB Size: {size} MB	Tamaño de BD: {size} MB
 	WAL Size: {size} KB	Tamaño del WAL: {size} KB
-	In-Memory / Default	En memoria / predeterminada
+	Free disk space: {size} GB	Espacio libre en disco: {size} GB
+	Free disk space: not available	Espacio libre en disco: no disponible
+	Not available	No disponible
 	Click 'Run Watchdog Scan' to measure disk	Pulsa 'Ejecutar análisis de vigilancia' para medir el disco
 	⚡ Quiescent Table Churn	⚡ Cambios en tablas inactivas
-	Monitored: employees, roles, config	Supervisadas: employees, roles, config
-	Threshold: ≤10 mut/min	Umbral: ≤10 mut/min
-	All static tables quiescent (0 mut/min)	Todas las tablas estáticas inactivas (0 mut/min)
-	{table}: {rate} mut/min	{table}: {rate} cambios/min
-	No churn recorded	Sin cambios registrados
+	{table}: {rate} mut/min (limit {max})	{table}: {rate} cambios/min (límite {max})
 	Sliding 60-second window active	Ventana deslizante de 60 segundos activa
 	🛡️ System & Integrity Health	🛡️ Salud del sistema y de la integridad
 	✓ Zero Active Anomalies	✓ Cero anomalías activas
@@ -812,6 +810,15 @@ core	Execute emergency repair: `databasecraft-cli repair --action auto` or salva
 core	Foreign Key Integrity: {n} Orphaned Rows	Claves foráneas: {n} filas huérfanas
 core	Detected {n} orphaned child rows violating active foreign-key constraints.	Se detectaron {n} filas huérfanas que incumplen claves foráneas activas.
 core	Run `databasecraft-cli repair --action purge_orphans` to restore referential integrity.	Ejecute `databasecraft-cli repair --action purge_orphans` para restaurar la integridad referencial.
+core	Low Disk Space: {free} MB Free	Poco espacio en disco: {free} MB libres
+core	The drive that holds the database has {free} MB free (threshold: {max} MB).	La unidad que contiene la base de datos tiene {free} MB libres (umbral: {max} MB).
+core	Free up space on this drive or move the database to a larger one.	Libera espacio en esta unidad o mueve la base de datos a una más grande.
+core	Large Database File: {size} MB	Archivo de base de datos grande: {size} MB
+core	The database file has grown to {size} MB (threshold: {max} MB).	El archivo de la base de datos ha crecido hasta {size} MB (umbral: {max} MB).
+core	Run VACUUM to give unused space back, or move old data to another file.	Ejecuta VACUUM para devolver el espacio sin usar o mueve los datos antiguos a otro archivo.
+core	Large Write-Ahead Log: {size} MB	Registro WAL grande: {size} MB
+core	The write-ahead log (WAL) has grown to {size} MB (threshold: {max} MB).	El registro de escritura anticipada (WAL) ha crecido hasta {size} MB (umbral: {max} MB).
+core	Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.	Cierra otros programas que lean esta base de datos y ejecuta `PRAGMA wal_checkpoint(TRUNCATE)` en la consola SQL.
 core	Cell Updated in {table}	Celda modificada en {table}
 core	Cell updated in '{column}' for row {key}={value}	Celda modificada en '{column}' para la fila {key}={value}
 core	disk_starvation	falta de espacio en disco
