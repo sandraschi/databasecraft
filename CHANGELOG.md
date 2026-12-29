@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-29
+
 ### Added
 - Every text the window paints is translated in all seven languages: also errors, watchdog alerts, advisor findings, import reports, query explanations and skin names, which were English before. The user guide in Help is translated too. All translations are by machine and unreviewed.
 - `--skin`, `--dark`, `--light` and `--lang` work for DatabaseCraft's own pages. They apply to that run and are not saved.
@@ -18,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The live control port ran any SQL for anyone who could reach it, probably including web pages. It is now closed unless the window is started with `--control PORT`, and a client must first send a token that the window writes to the user's settings folder. `databasecraft-cli mcp --attach` does this itself; other clients must be changed (`docs/CROSS_CRAFT_FLOWS.md`).
 
 ### Fixed
+- The programs did not start on a PC without the Visual C++ runtime (VCRUNTIME140.dll). It is now built in.
+- The app opened a console window beside its own.
+- The setup asks to close running copies instead of failing on locked files.
 - Skins: the menu bar, sidebar and status bar now always wear the same skin as the page. The Light / Dark button in the status bar changes the skin; before, it changed the bars only and could leave them unreadable.
 - "Animate backdrop" now stops the movement. A moving backdrop redraws about 8 times a second instead of continuously.
 - Tables and text pages have a solid sheet behind them, so nothing has to be read against a patterned backdrop.

@@ -1,3 +1,45 @@
+## [0.9.0] - 2026-12-29
+
+### Update if you edit data with 0.8.0
+
+- **Data loss fixed:** editing a cell in a table with a two-part key changed every row that shared the first part.
+- **Data loss fixed:** with the key column hidden, an edit could change another record.
+- **Security:** the live control port ran any SQL for anyone who could reach it. It is now closed unless you start the window with `--control PORT`, and clients must send a token.
+- Edits and CSV import no longer turn text such as "007" or "+43..." into numbers.
+- Salvage reported HEALTHY after losing tables. It now copies everything it can, lists what it could not copy, and then says INCOMPLETE.
+- 0.8.0 did not start on a PC without the Visual C++ runtime. The runtime is now built in, and no console window opens beside the app.
+
+### New
+
+- Microsoft Access import (`.mdb`, `.accdb`, also password-protected `.accdb`) into a new SQLite file, with a report of everything changed or skipped.
+- Version history for Doltgres servers: commits, changes between two versions, who last changed each cell, tables as of a date.
+- Search across all existing tables.
+- Compare the schema of two databases.
+- Saved connections (never with passwords), TLS for PostgreSQL and Doltgres, CSV export of query results.
+- Transactions and batch insert for the command line and MCP.
+- Seven languages: English, German, French, Spanish, Japanese, Korean, Chinese, including the user guide. The translations are by machine and unreviewed.
+- New window frame shared with the other craft apps: menu bar, sidebar or button bar, skins, command palette, Help.
+- Doctor explains its findings in plain words and asks before it deletes rows.
+- The Alerts scan measures database size, write-ahead log, free disk space and changes per table.
+
+### Changes that can affect scripts
+
+- `databasecraft-cli diff --db1 --db2`: the JSON output has a new shape (`diff.tables_only_left` etc.), and a missing file is an error.
+- Programs that used the control port must be started and connected as described in `docs/CROSS_CRAFT_FLOWS.md`. `databasecraft-cli mcp --attach` does it by itself.
+
+### Known limits
+
+- The files are not signed, so Windows SmartScreen may warn at the first start.
+- The setup asks you to close AI clients that run `databasecraft-cli.exe`.
+- Settings shows one limit of 10 changes for all tables; the real limits run from 1 to 10 depending on the table.
+- If an Alerts scan fails, the status line can still say it completed with nominal health.
+
+The full list is in `CHANGELOG.md`.
+
+---
+
+Notes of the previous release:
+
 ## [0.8.0] - 2026-12-12
 
 ### Fixed
