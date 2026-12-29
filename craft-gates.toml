@@ -1,0 +1,5 @@
+[app]
+name = "databasecraft"
+crate_ui = "databasecraft-app"
+locales_offered = ["en", "de", "fr", "es", "ja", "ko", "zh"]
+key_model = "english"
