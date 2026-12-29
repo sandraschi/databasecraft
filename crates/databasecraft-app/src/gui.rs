@@ -21,6 +21,7 @@ pub(crate) use canvas_row::row_key;
 mod canvas_state;
 mod cells;
 mod files;
+mod look;
 mod panels;
 mod schema_compare;
 mod view_access;
@@ -53,10 +54,13 @@ use tokio::runtime::Runtime;
 use crate::chat_dock;
 use crate::dashboard;
 use crate::recent;
+use crate::said;
 use craft_biz_ui::skins::{self, SkinState};
 
 /// Embedded operator guide: the Help Center's tabbed content when installed.
 pub(crate) const HELP_TEXT: &str = include_str!("../../../HELP.md");
+/// Label of a database that is not a file; shown through [`DatabaseCraftGui::db_label`].
+pub(crate) const IN_MEMORY: &str = "in-memory database";
 
 /// Handle to the currently open database, shared between the GUI and the
 /// control-port listener so both always talk to the same database.
@@ -160,6 +164,8 @@ pub struct DatabaseCraftGui {
     pub runtime: Arc<Runtime>,
     pub active_tab: ActiveTab,
     pub skin: SkinState,
+    /// The shell's light or dark setting in the last frame.
+    pub(crate) last_shell_dark: Option<bool>,
     pub engine_label: String,
     pub llm_model_label: Option<String>,
     pub llm_label_refresh_at: f64,
@@ -313,6 +319,7 @@ impl DatabaseCraftGui {
             runtime,
             active_tab: ActiveTab::Dashboard,
             skin: SkinState::load("databasecraft"),
+            last_shell_dark: None,
             engine_label: initial_status["engine"]
                 .as_str()
                 .unwrap_or("sqlite")
@@ -411,7 +418,7 @@ impl DatabaseCraftGui {
             access: Default::default(),
             chat: chat_dock::ChatState::default(),
             llm_status: None,
-            current_db_label: "in-memory database".to_string(),
+            current_db_label: IN_MEMORY.to_string(),
             shared_store: None,
             persist_recents: false,
             nlq_pending: None,

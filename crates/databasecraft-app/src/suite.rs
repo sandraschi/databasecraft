@@ -5,7 +5,8 @@
 //! palette, the shortcut sheet and the Help Center. This file says what
 //! DatabaseCraft puts into each of them.
 
-use crate::gui::{ActiveTab, AiSubTab, CanvasDensity, DatabaseCraftGui, HELP_TEXT};
+use crate::gui::{ActiveTab, AiSubTab, CanvasDensity, DatabaseCraftGui, HELP_TEXT, IN_MEMORY};
+use crate::said;
 use craft_biz::bus::Bus;
 use craft_biz_ui::app::{AppMenus, Frame, NavEntry, SuiteApp, Wiring};
 use craft_biz_ui::help::{AppInfo, Doc};
@@ -106,6 +107,20 @@ fn tab_icon(tab: ActiveTab) -> &'static str {
     }
 }
 
+/// The user guide in `lang`. Its `## ` headings stay English in every language:
+/// the Help Center finds its tabs by them and shows its own translated titles.
+pub(crate) fn help_text(lang: Lang) -> &'static str {
+    match lang {
+        Lang::En | Lang::Pseudo => HELP_TEXT,
+        Lang::De => include_str!("../help/HELP.de.md"),
+        Lang::Fr => include_str!("../help/HELP.fr.md"),
+        Lang::Es => include_str!("../help/HELP.es.md"),
+        Lang::Ja => include_str!("../help/HELP.ja.md"),
+        Lang::Ko => include_str!("../help/HELP.ko.md"),
+        Lang::Zh => include_str!("../help/HELP.zh.md"),
+    }
+}
+
 /// Where the chosen interface language is kept ("auto" or a locale code).
 fn locale_file() -> Option<PathBuf> {
     crate::recent::config_file().map(|f| f.with_file_name("locale.txt"))
@@ -142,6 +157,15 @@ impl DatabaseCraftGui {
             return Lang::En;
         }
         lang
+    }
+
+    /// The open database's name for people.
+    pub(crate) fn db_label(&self) -> String {
+        if self.current_db_label == IN_MEMORY {
+            tl!("in-memory database")
+        } else {
+            self.current_db_label.clone()
+        }
     }
 
     /// Locales the language menu offers: complete catalogs whose script the
@@ -253,8 +277,7 @@ impl SuiteApp for DatabaseCraftGui {
             return Err(out
                 .get("error")
                 .and_then(Value::as_str)
-                .unwrap_or("tool failed")
-                .to_string());
+                .map_or_else(|| tl!("the tool failed"), said));
         }
         Ok(out)
     }
@@ -302,20 +325,9 @@ impl SuiteApp for DatabaseCraftGui {
             f.goto(view_of(self.active_tab));
         }
 
-        self.skin.apply_to_ctx(ui.ctx());
-        let skin_palette = self.skin.palette();
-        let time_sec = ui.ctx().input(|i| i.time) as f32;
-        craft_biz_ui::skins::paint_backdrop(
-            ui,
-            &skin_palette,
-            self.skin.backdrop,
-            time_sec,
-            0.35,
-            self.skin.backdrop_intensity,
-        );
-        if self.skin.backdrop.animated() {
-            ui.ctx().request_repaint();
-        }
+        self.follow_shell_dark(f.dark);
+        self.paint_skin(ui.ctx());
+        self.paint_page_backdrop(ui);
         let ctx = ui.ctx().clone();
         self.poll_nlq(&ctx);
         self.show_pg_connect_dialog(&ctx);
@@ -334,23 +346,31 @@ impl SuiteApp for DatabaseCraftGui {
                 if self.active_tab == ActiveTab::Canvas {
                     self.perspective_strip(ui);
                     ui.separator();
-                    self.view_canvas(ui);
+                    self.on_page(ui, Self::view_canvas);
                 } else {
-                    self.view_tables(ui);
+                    self.on_page(ui, Self::view_tables);
                 }
             }
             ActiveTab::Dashboard => self.view_dashboard(ui),
-            ActiveTab::Connections => self.view_connections(ui),
-            ActiveTab::Search => self.view_search(ui),
-            ActiveTab::History => self.view_history(ui),
-            ActiveTab::Query => self.view_query(ui),
-            ActiveTab::Schema => self.view_schema(ui),
-            ActiveTab::AiWorkflows => self.view_ai(ui),
-            ActiveTab::Rag => self.view_rag(ui),
-            ActiveTab::Profiler => self.view_profiler(ui),
-            ActiveTab::Doctor => self.view_doctor(ui),
-            ActiveTab::Constructor => self.view_constructor(ui),
-            ActiveTab::Export => self.view_export(ui),
+            ActiveTab::Connections => self.on_page(ui, Self::view_connections),
+            ActiveTab::Search => self.on_page(ui, Self::view_search),
+            ActiveTab::History => self.on_page(ui, Self::view_history),
+            ActiveTab::Query => self.on_page(ui, Self::view_query),
+            ActiveTab::Schema => self.on_page(ui, Self::view_schema),
+            ActiveTab::AiWorkflows => self.on_page(ui, Self::view_ai),
+            ActiveTab::Rag => self.on_page(ui, Self::view_rag),
+            ActiveTab::Profiler => self.on_page(ui, Self::view_profiler),
+            ActiveTab::Doctor => {
+                egui::ScrollArea::vertical()
+                    .auto_shrink(false)
+                    .show(ui, |ui| self.view_doctor(ui));
+            }
+            ActiveTab::Constructor => {
+                egui::ScrollArea::vertical()
+                    .auto_shrink(false)
+                    .show(ui, |ui| self.view_constructor(ui));
+            }
+            ActiveTab::Export => self.on_page(ui, Self::view_export),
             ActiveTab::Alerts => self.view_alerts(ui),
             ActiveTab::Settings => self.view_settings(ui),
         }
@@ -365,7 +385,7 @@ impl SuiteApp for DatabaseCraftGui {
     }
 
     fn top_actions(&mut self, ui: &mut Ui, f: &mut Frame) {
-        craft_biz_ui::skins::skin_toolbar_controls(ui, &mut self.skin);
+        self.skin_buttons(ui);
         ui.separator();
         let alerts = if self.unread_alerts_count > 0 {
             tlf!("Alerts ({n})", "n" => self.unread_alerts_count)
@@ -397,7 +417,7 @@ impl SuiteApp for DatabaseCraftGui {
 
     fn status_info(&self) -> String {
         let mut parts = vec![
-            self.current_db_label.clone(),
+            self.db_label(),
             self.engine_label.clone(),
             tln!("{n} table", "{n} tables", self.tables.len()),
         ];
@@ -533,7 +553,7 @@ impl SuiteApp for DatabaseCraftGui {
                 .id("commands"),
             ],
             window,
-            theme: self.skin.menu_items(),
+            theme: self.skin_menu(),
             language,
             help: Vec::new(),
         }
@@ -608,7 +628,7 @@ impl SuiteApp for DatabaseCraftGui {
                     self.status_message = tl!("Canvas compiled to SQL in the console");
                     self.go(ActiveTab::Query, f);
                 }
-                Some(Err(e)) => f.toast(e.to_string(), Tone::Danger),
+                Some(Err(e)) => f.toast(said(&e.to_string()), Tone::Danger),
                 None => f.toast(tl!("Open a table on the canvas first"), Tone::Warn),
             },
             "canvas.save_as" => {
@@ -702,12 +722,12 @@ impl SuiteApp for DatabaseCraftGui {
         AppInfo {
             name: "DatabaseCraft".to_string(),
             version: APP_VERSION.to_string(),
-            description: "Pure-Rust relational database workbench: relational canvas, SQL and natural-language console, schema tools, RAG, watchdog and cross-craft exports.".to_string(),
+            description: tl!("Pure-Rust relational database workbench: relational canvas, SQL and natural-language console, schema tools, RAG, watchdog and cross-craft exports."),
             license: "MIT OR Apache-2.0".to_string(),
             repository: "https://github.com/sandraschi/databasecraft".to_string(),
             commit: option_env!("DATABASECRAFT_COMMIT").unwrap_or("unknown").to_string(),
             built: option_env!("DATABASECRAFT_BUILT").unwrap_or("unknown").to_string(),
-            safety: "#![forbid(unsafe_code)] in the window crate; no unwrap, expect or panic outside tests.".to_string(),
+            safety: tl!("No unsafe code in the window; no unwrap, expect or panic outside tests."),
             third_party: Vec::new(),
         }
     }
@@ -717,7 +737,7 @@ impl SuiteApp for DatabaseCraftGui {
             Doc::embedded(title, PathBuf::from(path), text)
         };
         vec![
-            doc("HELP.md", "HELP.md", HELP_TEXT),
+            doc("HELP.md", "HELP.md", help_text(self.loc())),
             doc("README.md", "README.md", include_str!("../../../README.md")),
             doc(
                 "docs/PRD.md",
@@ -758,7 +778,7 @@ impl SuiteApp for DatabaseCraftGui {
     }
 
     fn help_md(&self) -> Option<&'static str> {
-        Some(HELP_TEXT)
+        Some(help_text(self.loc()))
     }
 
     fn help_skills(&self) -> Vec<Doc> {

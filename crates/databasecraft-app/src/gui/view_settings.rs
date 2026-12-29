@@ -17,7 +17,7 @@ impl DatabaseCraftGui {
             );
             ui.add_space(8.0);
 
-            skins::skin_settings_card(ui, &mut self.skin);
+            self.skin_settings(ui);
             ui.add_space(12.0);
 
             skins::skin_card(ui, &palette, |ui| {
@@ -49,9 +49,9 @@ impl DatabaseCraftGui {
                         ui.label(tl!("Engine"));
                         ui.horizontal(|ui| {
                             for (label, engine) in [
-                                ("auto", databasecraft_core::llm::NlqEngine::Auto),
-                                ("llm", databasecraft_core::llm::NlqEngine::Llm),
-                                ("keyword", databasecraft_core::llm::NlqEngine::Keyword),
+                                (tl!("automatic"), databasecraft_core::llm::NlqEngine::Auto),
+                                (tl!("local model"), databasecraft_core::llm::NlqEngine::Llm),
+                                (tl!("keywords"), databasecraft_core::llm::NlqEngine::Keyword),
                             ] {
                                 if ui
                                     .selectable_label(self.chat.cfg.engine == engine, label)
@@ -65,7 +65,7 @@ impl DatabaseCraftGui {
                         ui.end_row();
                     });
                 if let Some(ref e) = self.chat.discover_error {
-                    ui.colored_label(err, e);
+                    ui.colored_label(err, said(e));
                 }
                 if !self.chat.models.is_empty() {
                     egui::ScrollArea::vertical()

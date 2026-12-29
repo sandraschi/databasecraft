@@ -14,7 +14,7 @@
 
 /// `tl!("Text")`: the catalog row for this English key in the frame's locale.
 macro_rules! tl {
-    ($key:literal) => {
+    ($key:literal $(,)?) => {
         databasecraft_core::i18n::t(databasecraft_core::i18n::active(), $key)
     };
 }
@@ -24,9 +24,16 @@ macro_rules! tlf {
     ($key:literal, $($name:literal => $value:expr),* $(,)?) => {
         databasecraft_core::i18n::fmt(
             &databasecraft_core::i18n::t(databasecraft_core::i18n::active(), $key),
-            &[$(($name, &$value.to_string())),*],
+            &[$(($name, &databasecraft_core::core_text::inserted(
+                databasecraft_core::i18n::active(), $name, $value.to_string(),
+            ))),*],
         )
     };
+}
+
+/// A sentence written by core or store, in the window's language.
+fn said(text: &str) -> String {
+    databasecraft_core::core_text::translate(databasecraft_core::i18n::active(), text)
 }
 
 /// `tln!("{n} table", "{n} tables", n)`: the locale's CLDR plural form.
@@ -56,13 +63,17 @@ mod tests_export;
 #[cfg(test)]
 mod tests_history;
 #[cfg(test)]
+mod tests_i18n;
+#[cfg(test)]
+mod tests_look;
+#[cfg(test)]
 mod tests_safety;
 #[cfg(test)]
 mod tests_schema;
 #[cfg(test)]
 mod tests_search;
 
-use craft_biz_ui::app::{Args as ShellArgs, Shell};
+use craft_biz_ui::app::{Args as ShellArgs, Shell, SuiteApp};
 #[cfg(test)]
 use databasecraft_core::CONTROL_PORT;
 use databasecraft_core::{dispatch, Command};
@@ -131,20 +142,63 @@ fn settings_path() -> Option<PathBuf> {
     recent::config_file().map(|f| f.with_file_name("ui.json"))
 }
 
-/// The window around the shell: keeps the shell's own chrome (File, Edit,
-/// View...) in German when the app speaks German, English otherwise. The
-/// shell ships those two; the app's own text follows all seven locales.
+/// The window around the shell: gives the shell's own bars and menus the app's
+/// language and skin, so that the window looks and speaks as one.
 struct Window {
-    shell: Shell<gui::DatabaseCraftGui>,
+    /// Always there; taken for a moment to change the shell's settings.
+    shell: Option<Shell<gui::DatabaseCraftGui>>,
+    /// Whether the skin was dark when the shell was last told.
+    dark: bool,
+}
+
+/// `--skin`, `--dark`, `--light` and `--lang` apply to this run and are not saved.
+fn apply_look_args(app: &mut gui::DatabaseCraftGui, args: &mut ShellArgs) {
+    // Without an app name the skin state writes no file.
+    let name = std::mem::take(&mut app.skin.app);
+    let wanted = args.skin.take();
+    if let Some(skin) = wanted
+        .as_deref()
+        .and_then(craft_biz_ui::shell::skin_by_name)
+    {
+        app.skin.select(skin);
+    } else if args.dark == Some(app.skin.skin.is_light()) {
+        app.skin.toggle_daylight();
+    }
+    app.skin.app = name;
+    args.dark = Some(!app.skin.skin.is_light());
+    if let Some(lang) = args.lang.take() {
+        app.locale = lang;
+    }
 }
 
 impl eframe::App for Window {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        let lang = self.shell.app.loc();
+        self.show(ui);
+    }
+}
+
+impl Window {
+    fn show(&mut self, ui: &mut egui::Ui) {
+        let Some(shell) = &mut self.shell else {
+            return;
+        };
+        let lang = shell.app.loc();
         databasecraft_core::i18n::set_active(lang);
         // The shell's own menus (File, Edit, View, Window, Help) follow too.
-        self.shell.set_lang(lang.code());
-        self.shell.show(ui);
+        shell.set_lang(lang.code());
+        shell.app.paint_skin(ui.ctx());
+        shell.show(ui);
+
+        let dark = !shell.app.skin.skin.is_light();
+        if dark != self.dark {
+            self.dark = dark;
+            let args = ShellArgs {
+                dark: Some(dark),
+                ..ShellArgs::default()
+            };
+            self.shell = self.shell.take().map(|s| s.with_args(&args));
+            ui.ctx().request_repaint();
+        }
     }
 }
 
@@ -156,7 +210,7 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let args = match ShellArgs::parse_from(rest) {
+    let mut args = match ShellArgs::parse_from(rest) {
         Ok(a) => a,
         Err(e) => {
             eprintln!("{e}\n\n{USAGE}");
@@ -191,7 +245,7 @@ fn main() -> ExitCode {
     let label = file
         .as_ref()
         .map(|p| p.display().to_string())
-        .unwrap_or_else(|| "in-memory database".to_string());
+        .unwrap_or_else(|| gui::IN_MEMORY.to_string());
     let mut app = gui::DatabaseCraftGui::new(store, rt.clone())
         .with_shared_store(shared.clone())
         .with_persisted_recents()
@@ -203,6 +257,8 @@ fn main() -> ExitCode {
             path: gui::display_path(&full),
         });
     }
+    apply_look_args(&mut app, &mut args);
+    databasecraft_core::i18n::set_active(app.loc());
     if args.demo {
         app.seed_preset("northwind");
     }
@@ -246,20 +302,23 @@ fn main() -> ExitCode {
     if let Some(port) = control {
         control::spawn(&rt, shared, port);
     }
-    run(Window { shell }, args.size)
+    let title = shell.app.name().to_string();
+    let window = Window {
+        dark: !shell.app.skin.skin.is_light(),
+        shell: Some(shell),
+    };
+    run(window, title, args.size)
 }
 
 /// Open the window (blocks until it closes). Mirrors `Shell::run`, with the
 /// [`Window`] wrapper in between.
-fn run(window: Window, size: Option<(f32, f32)>) -> ExitCode {
-    use craft_biz_ui::app::SuiteApp;
-    let title = window.shell.app.name().to_string();
+fn run(window: Window, title: String, size: Option<(f32, f32)>) -> ExitCode {
     let (w, h) = size.unwrap_or((1440.0, 900.0));
     let viewport = egui::ViewportBuilder::default()
         .with_inner_size([w, h])
         .with_min_inner_size([980.0, 620.0])
         .with_title(title.clone())
-        .with_app_id(window.shell.app.id());
+        .with_app_id("databasecraft");
     let options = eframe::NativeOptions {
         viewport,
         wgpu_options: craft_biz_ui::renderer::wgpu_options(
