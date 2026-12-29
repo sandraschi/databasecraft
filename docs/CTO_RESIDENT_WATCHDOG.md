@@ -66,9 +66,9 @@ Every event in the bus adheres to a typed, monotonic severity model:
 | Severity | Color Code | Trigger Condition | System Action |
 |---|---|---|---|
 | **`Info`** | Obsidian Cyan (`#108B7E`) | Normal lifecycle events (database backup, clean reindex, schema migration). | Logged to ring buffer for audit telemetry. |
-| **`Warning`** | Amber Gold (`#F59E0B`) | DB/WAL size exceeds 100MB threshold, minor FK orphan detected. | Non-blocking alert; top-bar badge turns amber. |
-| **`Critical`** | Rose Red (`#EF4444`) | DB/WAL size exceeds 500MB, quiescent table mutation velocity exceeds 10 writes/minute. | Top-bar badge flashes `🚨 X Alerts`; immediate remediation recommended. |
-| **`Disaster`** | Magenta Flame (`#EC4899`) | SQLite page corruption, disk starvation under 50MB free space. | Immediate read-only fence; salvage clone recommended. |
+| **`Warning`** | Amber Gold (`#F59E0B`) | Database file over 100 MB, WAL over 32 MB, less than 500 MB free on the drive, FK orphans detected. | Non-blocking alert; top-bar badge turns amber. |
+| **`Critical`** | Rose Red (`#EF4444`) | Database file over 500 MB, quiescent table mutated at more than 5 times its limit. | Top-bar badge flashes `🚨 X Alerts`; immediate remediation recommended. |
+| **`Disaster`** | Magenta Flame (`#EC4899`) | SQLite page corruption, less than 50 MB free on the drive. | Immediate read-only fence; salvage clone recommended. |
 
 ---
 
@@ -109,12 +109,21 @@ SQLite Write-Ahead Logging allows concurrent reads while writes take place. Howe
 
 ### 4.1 Proactive Warning & Critical Envelopes
 
-The Watchdog samples filesystem metadata for both `<name>.dbcraft` and `<name>.dbcraft-wal`:
+Each check measures `<name>.dbcraft`, `<name>.dbcraft-wal` and the free space on their drive. It runs when someone starts it (window, CLI or MCP), not in the background. In-memory and server databases have no figures (`disk_stats` is `null`, the window shows "Not available").
 
-* **Warning Envelope (100 MB)**:
-  `⚠️ Disk Starvation Warning: Database size is 114.2 MB (exceeds warning threshold 100 MB). Consider running VACUUM or checkpointing.`
-* **Critical Envelope (500 MB)**:
-  `🚨 Storage Pressure Critical: Database size is 528.0 MB (exceeds critical threshold 500 MB). Immediate vacuum or archive required.`
+* **Database file, warning over 100 MB, critical over 500 MB**:
+  `The database file has grown to 114.2 MB (threshold: 100.0 MB).`
+* **Write-ahead log, warning over 32 MB**:
+  `The write-ahead log (WAL) has grown to 40.0 MB (threshold: 32.0 MB).`
+* **Free space on the drive, warning under 500 MB, disaster under 50 MB**:
+  `The drive that holds the database has 41.5 MB free (threshold: 50.0 MB).`
+
+The result of a check carries the figures, also when nothing is wrong:
+
+```json
+"disk_stats": { "db_bytes": 4096, "wal_bytes": 206032, "free_bytes": 341000000000 },
+"quiescent_stats": { "roles": { "mutations_last_minute": 2, "max_per_minute": 2 } }
+```
 
 ### 4.2 1-Click Remediation Actions
 
@@ -161,8 +170,8 @@ In `databasecraft-app`, the 11th tab provides an immediate-mode operations cockp
 1. **Top Bar Status Indicator**: Displays a calm green `🔔 Alerts` pill when clean, and a flashing red `🚨 3 Alerts` badge when warnings or critical conditions exist.
 2. **Three-Column Diagnostic Cards**:
    * **Ring Buffer Metrics**: Total buffered events, unacknowledged count, buffer capacity (256).
-   * **Monitored Quiescent Tables**: Active reference tables with real-time write counters.
-   * **Storage Envelopes**: Current DB size, WAL size, and threshold progress bars.
+   * **Monitored Quiescent Tables**: Each watched table with its writes in the last 60 seconds and its limit, as of the last scan.
+   * **Storage Envelopes**: Current DB size, WAL size and free disk space.
 3. **Incident Remediation Action Bar**:
    * **`🧹 Run VACUUM Now`**: Immediately triggers full page reclamation.
    * **`🩺 Run Doctor Diagnostic`**: Executes foreign-key integrity and index sanity checks.
@@ -188,4 +197,4 @@ An autonomous site reliability agent running on Claude or Gemini can poll or sub
 The Watchdog and Notification Bus run under the same strict workspace-wide `#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]` policy as the core query engine:
 * Mutex locks use typed poisoned lock recovery or non-blocking fallbacks.
 * Ring buffers are bounded (256 entries) to prevent unbounded memory growth in long-running 24/7 environments.
-* Filesystem metadata failures are safely handled as typed warning events rather than crashing the process.
+* A database file that cannot be read makes the check return a typed error rather than crashing the process.

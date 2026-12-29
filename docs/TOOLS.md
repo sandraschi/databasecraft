@@ -112,7 +112,7 @@ The DatabaseCraft MCP server exports **29 typed tools** categorized into 8 funct
 
 | Tool Name | Description | Key Parameters |
 |:---|:---|:---|
-| **`db_watchdog_check`** | Evaluates overall database health, disk starvation thresholds, and sliding-window quiescent table mutations. | *(None)* |
+| **`db_watchdog_check`** | Evaluates overall database health, disk starvation thresholds, and sliding-window quiescent table mutations. Returns the alerts plus `disk_stats` (bytes of database file, WAL and free disk space; `null` for in-memory and server databases) and `quiescent_stats` (mutations in the last minute and limit per watched table). | *(None)* |
 | **`db_notifications_list`** | Queries active notifications from the global bounded ring buffer with severity filtering (`info`, `warning`, `critical`, `disaster`). | `severity` (optional string), `unacknowledged_only` (optional bool) |
 | **`db_notification_ack`** | Acknowledges an active operational notification by its unique UUID. | `id` (string) |
 

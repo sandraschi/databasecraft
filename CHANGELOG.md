@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Every text the window paints is translated in all seven languages: also errors, watchdog alerts, advisor findings, import reports, query explanations and skin names, which were English before. The user guide in Help is translated too. All translations are by machine and unreviewed.
 - `--skin`, `--dark`, `--light` and `--lang` work for DatabaseCraft's own pages. They apply to that run and are not saved.
+- The watchdog check measures the database file, its write-ahead log and the free space on the drive, and raises an alert at the limits: file over 100 MB (critical over 500 MB), log over 32 MB, less than 500 MB free (disaster under 50 MB). The result also lists the changes per watched table.
 
 ### Security
 - The live control port ran any SQL for anyone who could reach it, probably including web pages. It is now closed unless the window is started with `--control PORT`, and a client must first send a token that the window writes to the user's settings folder. `databasecraft-cli mcp --attach` does this itself; other clients must be changed (`docs/CROSS_CRAFT_FLOWS.md`).
@@ -22,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tables and text pages have a solid sheet behind them, so nothing has to be read against a patterned backdrop.
 - Doctor and Schema cards were laid out as one long line; long labels ran out of the window in several views.
 - The Alerts view always said "0 notifications (nominal)" after a scan. It now shows the number of new alerts and the worst severity.
+- The storage and table cards in the Alerts view never showed a figure. They now show what the scan measured, each table with its own limit, and "Not available" for the storage of in-memory and server databases. The view no longer claims to monitor round the clock: a scan runs when you start it.
 - Alert times were seconds since 1970; they are now dates.
 - Several alerts at once painted red "First use of widget ID" warnings over the cards.
 - **Data loss:** editing a cell in a table with a two-part key changed every row that shared the first part. An edit now changes exactly one row or fails.

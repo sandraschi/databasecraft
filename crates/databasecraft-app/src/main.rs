@@ -55,6 +55,8 @@ mod tests;
 #[cfg(test)]
 mod tests_access;
 #[cfg(test)]
+mod tests_alerts;
+#[cfg(test)]
 mod tests_connections;
 #[cfg(test)]
 mod tests_doctor;

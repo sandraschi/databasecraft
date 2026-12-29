@@ -16,7 +16,7 @@ use databasecraft_core::notifications::{
 use databasecraft_store::access_import::{
     ImportIssue, ImportReport, ImportedTable, IssueLevel, LegacyObject, LinkedTable,
 };
-use serde_json::json;
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 type Res = Result<(), Box<dyn std::error::Error>>;
@@ -320,6 +320,13 @@ fn every_painted_text_comes_from_the_catalog() -> Res {
     // Entering the view would read the alerts from disk again.
     app.last_shell_view = Some(crate::suite::view_of(ActiveTab::Alerts));
     collect(&mut app, "Alerts, used", &mut found);
+    // What a file database shows, with and without a figure for the drive.
+    for free in [json!(5_000_000_000_u64), Value::Null] {
+        if let Some(check) = &mut app.watchdog_last_check {
+            check["disk_stats"] = json!({ "db_bytes": 1, "wal_bytes": 0, "free_bytes": free });
+        }
+        collect(&mut app, "Alerts, file database", &mut found);
+    }
 
     // Dialogs.
     app.active_tab = ActiveTab::Dashboard;
@@ -494,7 +501,33 @@ fn more_alerts() -> Vec<CraftNotification> {
         acknowledged: false,
         suggested_action: Some("Open the commit in the History view and check its changes.".into()),
     };
-    vec![
+    // Written by the watchdog when a drive or a file reaches its limit.
+    let storage = [
+        (
+            "Low Disk Space: 41.5 MB Free",
+            "The drive that holds the database has 41.5 MB free (threshold: 50.0 MB).",
+            "Free up space on this drive or move the database to a larger one.",
+        ),
+        (
+            "Large Database File: 114.2 MB",
+            "The database file has grown to 114.2 MB (threshold: 100.0 MB).",
+            "Run VACUUM to give unused space back, or move old data to another file.",
+        ),
+        (
+            "Large Write-Ahead Log: 40.0 MB",
+            "The write-ahead log (WAL) has grown to 40.0 MB (threshold: 32.0 MB).",
+            "Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.",
+        ),
+    ]
+    .map(|(title, message, action)| CraftNotification {
+        title: title.into(),
+        message: message.into(),
+        source_entity: None,
+        suggested_action: Some(action.into()),
+        ..alert(title, NotificationCategory::DiskStarvation, Value::Null)
+    });
+    let mut alerts = Vec::from(storage);
+    alerts.extend([
         alert(
             "a",
             NotificationCategory::IntegrityDegraded,
@@ -507,7 +540,8 @@ fn more_alerts() -> Vec<CraftNotification> {
                 "hash": "96bp0hbg", "date": "2026-12-23", "author": "main", "email": "main",
                 "message": "main" } }),
         ),
-    ]
+    ]);
+    alerts
 }
 
 /// The skin controls look their names up at run time, so no macro shows the
