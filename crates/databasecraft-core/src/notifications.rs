@@ -204,14 +204,15 @@ impl NotificationBus {
         }
     }
 
-    fn current_timestamp() -> (String, u64) {
+    pub(crate) fn current_timestamp() -> (String, u64) {
         let now = SystemTime::now();
         let secs = match now.duration_since(UNIX_EPOCH) {
             Ok(d) => d.as_secs(),
             Err(_) => 0,
         };
-        // Simple ISO-8601 representation
-        let iso = format!("1970-01-01T00:00:00Z+{secs}s");
+        let iso = chrono::DateTime::<chrono::Utc>::from(now)
+            .format("%Y-%m-%dT%H:%M:%SZ")
+            .to_string();
         (iso, secs)
     }
 

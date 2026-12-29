@@ -17,6 +17,7 @@ pub mod blueprints;
 pub mod canvas;
 pub mod cell_text;
 pub mod control_auth;
+pub mod core_text;
 pub mod csv_export;
 pub mod error;
 pub mod export;
@@ -991,13 +992,10 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
             notifications::global_notification_bus().record_mutation(&table);
 
             // Log info to Craft Notification Bus
-            let now_secs = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_secs())
-                .unwrap_or(0);
+            let (timestamp, now_secs) = notifications::NotificationBus::current_timestamp();
             let notif = notifications::CraftNotification {
                 id: format!("edit-{table}-{now_secs}"),
-                timestamp: format!("{now_secs}"),
+                timestamp,
                 app: APP_NAME.to_string(),
                 severity: notifications::NotificationSeverity::Info,
                 category: notifications::NotificationCategory::MutationAudit,

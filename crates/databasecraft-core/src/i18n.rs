@@ -12,10 +12,8 @@
 //! `ar-XB` (pseudo right-to-left markers) are generated from `en.tsv` by
 //! `scripts/pseudo_locales.py`, embedded, and never offered.
 
-use std::sync::{
-    atomic::{AtomicU8, Ordering},
-    LazyLock,
-};
+use std::cell::Cell;
+use std::sync::LazyLock;
 
 /// A locale the window can offer, mapping to a craft-i18n locale code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -28,6 +26,9 @@ pub enum Lang {
     Ja,
     Ko,
     Zh,
+    /// `en-XA`: every catalog text accented inside `[!! !!]`, so text that
+    /// bypasses the catalog stands out. Never offered; `--lang en-XA` shows it.
+    Pseudo,
 }
 
 impl Lang {
@@ -50,6 +51,7 @@ impl Lang {
             Self::Ja => "ja",
             Self::Ko => "ko",
             Self::Zh => "zh",
+            Self::Pseudo => "en-XA",
         }
     }
 
@@ -65,12 +67,16 @@ impl Lang {
             Self::Ja => "日本語",
             Self::Ko => "한국어",
             Self::Zh => "中文",
+            Self::Pseudo => "[!! Pseudo !!]",
         }
     }
 
     /// Parse a saved code or system tag: case-insensitive, `_` or `-`
     /// separators, region and script stripped. Unknown tags are English.
     pub fn from_code(code: &str) -> Self {
+        if code.trim().eq_ignore_ascii_case("en-XA") {
+            return Self::Pseudo;
+        }
         let base = code
             .trim()
             .split(['-', '_'])
@@ -124,7 +130,11 @@ pub static OFFERED: &[Lang] = &[
 ];
 
 static ENGINE: LazyLock<craft_i18n::I18n> = LazyLock::new(|| {
-    let offered: Vec<&str> = OFFERED.iter().map(|l| l.code()).collect();
+    let mut offered: Vec<&str> = OFFERED.iter().map(|l| l.code()).collect();
+    if cfg!(debug_assertions) {
+        // The engine only finds locales on this list; the picker reads OFFERED.
+        offered.push(Lang::Pseudo.code());
+    }
     let (i18n, problems) = craft_i18n::I18n::new(EMBEDDED, &offered);
     for p in &problems {
         eprintln!("translation catalog: {p}");
@@ -140,6 +150,11 @@ pub fn init() {
 /// English-as-key lookup. Never fails: a missing row shows the English.
 pub fn t(lang: Lang, key: &str) -> String {
     ENGINE.t(lang.to_craft(), key).to_string()
+}
+
+/// [`t`] with a context: the row `context<TAB>key`, else the plain one.
+pub fn tc(lang: Lang, context: &str, key: &str) -> String {
+    ENGINE.tc(lang.to_craft(), context, key).to_string()
 }
 
 /// Plural lookup: `one` and `other` are the English forms, `n` picks the
@@ -178,27 +193,28 @@ pub fn catalog_keys(text: &str) -> Vec<&str> {
         .collect()
 }
 
-/// The active interface locale, stamped once per frame by the window.
-///
-/// View code draws from its own state; it reads this instead of threading a
-/// locale through every signature. A single-threaded egui frame writes and
-/// reads it on the same thread.
-static ACTIVE: AtomicU8 = AtomicU8::new(u8::MAX);
+thread_local! {
+    /// Per thread, so tests that draw in different languages at the same time do
+    /// not disturb each other. Worker threads do not translate.
+    static ACTIVE_HERE: Cell<u8> = const { Cell::new(u8::MAX) };
+}
 
-/// Stamp the active locale for this frame.
+/// Stamp the active locale for this frame. View code reads it with [`active`]
+/// instead of passing a locale through every signature.
 pub fn set_active(lang: Lang) {
-    ACTIVE.store(lang as u8, Ordering::Relaxed);
+    ACTIVE_HERE.with(|a| a.set(lang as u8));
 }
 
 /// The locale stamped for this frame, English before the window sets one.
 pub fn active() -> Lang {
-    match ACTIVE.load(Ordering::Relaxed) {
+    match ACTIVE_HERE.with(Cell::get) {
         1 => Lang::De,
         2 => Lang::Fr,
         3 => Lang::Es,
         4 => Lang::Ja,
         5 => Lang::Ko,
         6 => Lang::Zh,
+        7 => Lang::Pseudo,
         _ => Lang::En,
     }
 }
@@ -248,7 +264,7 @@ mod tests {
         for (code, text) in CATALOGS {
             for line in text.lines().filter(|l| !l.starts_with('#')) {
                 let cols: Vec<&str> = line.split('\t').collect();
-                if let ["", src, tr] = cols[..] {
+                if let ["" | "core", src, tr] = cols[..] {
                     assert_eq!(names(src), names(tr), "{code}: {src}");
                 }
             }
