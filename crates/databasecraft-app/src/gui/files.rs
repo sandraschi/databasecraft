@@ -128,7 +128,7 @@ impl DatabaseCraftGui {
     pub fn new_in_memory_database(&mut self) -> Result<(), String> {
         let store = DatabaseStore::open_in_memory()
             .map_err(|e| tlf!("Could not create in-memory database: {error}", "error" => e))?;
-        self.switch_store(Arc::new(store), "in-memory database".to_string());
+        self.switch_store(Arc::new(store), IN_MEMORY.to_string());
         self.status_message = tl!(
             "New empty in-memory database (not on disk; use File > Save Copy As... to keep it)"
         );
@@ -138,7 +138,7 @@ impl DatabaseCraftGui {
     /// Connect to a PostgreSQL-compatible server and make it the active database.
     /// `conn` is a `postgres://` URL or a `key=value` string.
     pub fn connect_postgres(&mut self, conn: &str) -> Result<(), String> {
-        let store = DatabaseStore::connect_postgres(conn).map_err(|e| e.to_string())?;
+        let store = DatabaseStore::connect_postgres(conn).map_err(|e| said(&e.to_string()))?;
         let info = store.engine_info().unwrap_or(Value::Null);
         let engine = info["engine"].as_str().unwrap_or("postgres").to_string();
         let label = format!(
@@ -396,7 +396,7 @@ impl DatabaseCraftGui {
     /// Ctrl+S: save the current canvas under its perspective name, or ask for a name.
     pub fn save_perspective_snapshot(&mut self) {
         if self.canvas_spec.is_none() {
-            self.status_message = "Nothing to save: open a table on the canvas first".to_string();
+            self.status_message = tl!("Nothing to save: open a table on the canvas first");
             return;
         }
         self.active_tab = ActiveTab::Canvas;

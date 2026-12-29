@@ -9,10 +9,10 @@ impl DatabaseCraftGui {
             .canvas_root_table
             .clone()
             .or_else(|| self.selected_table.clone())
-            .unwrap_or_else(|| "None".to_string());
+            .unwrap_or_else(|| tl!("none"));
 
         // Top control bar
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.colored_label(
                 palette.accent_primary,
                 egui::RichText::new(tl!("Relational Canvas")).strong(),
@@ -227,8 +227,10 @@ impl DatabaseCraftGui {
                         if ui
                             .button(
                                 egui::RichText::new(format!(
-                                    "∑ {}: {:?}({}) ×",
-                                    agg.alias, agg.func, agg.target_col
+                                    "∑ {}: {}({}) ×",
+                                    agg.alias,
+                                    format!("{:?}", agg.func).to_uppercase(),
+                                    agg.target_col
                                 ))
                                 .color(palette.tier1_rollup_text),
                             )

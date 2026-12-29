@@ -38,6 +38,7 @@ impl DatabaseCraftGui {
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
             let result = import_access(Path::new(&source), Path::new(&target), password.as_deref());
+            // Translated on the window's thread, which knows the language.
             let _ = tx.send(result.map_err(|e| e.to_string()));
         });
         self.access.error = None;
@@ -58,7 +59,9 @@ impl DatabaseCraftGui {
             Err(mpsc::TryRecvError::Disconnected) => Err(tl!("the import stopped unexpectedly")),
         };
         self.access.pending = None;
-        let opened = result.and_then(|report| self.open_database_file(Path::new(&report.target)));
+        let opened = result
+            .map_err(|e| said(&e))
+            .and_then(|report| self.open_database_file(Path::new(&report.target)));
         match opened {
             Ok(()) => {
                 self.access.open = false;
@@ -80,7 +83,7 @@ impl DatabaseCraftGui {
             Ok(None) => {
                 self.status_message = tl!("This database was not imported from Access.");
             }
-            Err(e) => self.status_message = e.to_string(),
+            Err(e) => self.status_message = said(&e.to_string()),
         }
     }
 
@@ -223,8 +226,8 @@ fn report_body(ui: &mut egui::Ui, report: &ImportReport, legacy: &[LegacyObject]
         ui.heading(title);
         for i in issues {
             ui.horizontal_wrapped(|ui| {
-                ui.strong(&i.object);
-                ui.label(&i.message);
+                ui.strong(said(&i.object));
+                ui.label(said(&i.message));
             });
         }
     }

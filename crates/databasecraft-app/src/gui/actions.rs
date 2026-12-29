@@ -185,9 +185,12 @@ impl DatabaseCraftGui {
                 _ => tl!("Auto (model, else keywords)"),
             })
             .show_ui(ui, |ui| {
-                ui.selectable_value(&mut self.nlq_engine, "auto".to_string(), tl!("Auto (model, else keywords)"));
-                ui.selectable_value(&mut self.nlq_engine, "llm".to_string(), tl!("Local model only"));
-                ui.selectable_value(&mut self.nlq_engine, "keyword".to_string(), tl!("Keyword matcher"));
+                let auto = tl!("Auto (model, else keywords)");
+                let llm = tl!("Local model only");
+                let keyword = tl!("Keyword matcher");
+                for (engine, label) in [("auto", auto), ("llm", llm), ("keyword", keyword)] {
+                    ui.selectable_value(&mut self.nlq_engine, engine.to_string(), label);
+                }
             })
             .response
             .on_hover_text(tl!(
@@ -334,7 +337,8 @@ impl DatabaseCraftGui {
             .runtime
             .block_on(dispatch(Command::Diagnose, &self.store));
         let status = res["report"]["status"].as_str().unwrap_or("UNKNOWN");
-        self.status_message = tlf!("Integrity check finished: [{status}]", "status" => status);
+        self.status_message =
+            tlf!("Integrity check finished: [{status}]", "status" => said(status));
         self.diagnostic_report = Some(res);
     }
 

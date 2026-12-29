@@ -17,7 +17,7 @@ impl DatabaseCraftGui {
         });
         let data = dashboard::DashboardData {
             engine_label: self.engine_label.clone(),
-            db_label: self.current_db_label.clone(),
+            db_label: self.db_label(),
             table_count: Some(self.tables.len()),
             perspective: self
                 .active_perspective_name
@@ -80,7 +80,7 @@ impl DatabaseCraftGui {
         let emerald_bright = palette.accent_ok;
         let sky_blue = palette.accent_a;
         let muted_gray = palette.text_secondary;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.heading(tlf!(
                 "Table: {table}",
                 "table" => self.selected_table.clone().unwrap_or_else(|| tl!("None"))
@@ -188,7 +188,7 @@ impl DatabaseCraftGui {
 
         // NLQ Assist Bar
         skins::skin_card(ui, &palette, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.strong(tl!("🤖 Ask in plain language:"));
                 ui.add(egui::TextEdit::singleline(&mut self.nlq_prompt).desired_width(450.0));
                 let busy = self.nlq_pending.is_some();
@@ -212,7 +212,7 @@ impl DatabaseCraftGui {
                         );
                         ui.colored_label(
                             muted_gray,
-                            format!("• {}", res["explanation"].as_str().unwrap_or("")),
+                            format!("• {}", said(res["explanation"].as_str().unwrap_or(""))),
                         );
                     });
                     Self::nlq_engine_line(ui, &res, &palette);
@@ -233,7 +233,7 @@ impl DatabaseCraftGui {
             }
             ui.separator();
             ui.weak(tl!("Templates:"));
-            if ui.small_button("SELECT *").clicked() {
+            if ui.small_button(tl!("SELECT *")).clicked() {
                 if let Some(ref t) = self.selected_table {
                     self.sql_query = format!("SELECT * FROM \"{t}\" LIMIT 50;");
                 }
@@ -243,7 +243,7 @@ impl DatabaseCraftGui {
                     self.sql_query = format!("SELECT COUNT(*) AS total FROM \"{t}\";");
                 }
             }
-            if ui.small_button("GROUP BY").clicked() {
+            if ui.small_button(tl!("GROUP BY")).clicked() {
                 if let Some(ref t) = self.selected_table {
                     self.sql_query = format!("SELECT * FROM \"{t}\" GROUP BY 1 LIMIT 20;");
                 }
@@ -334,54 +334,56 @@ impl DatabaseCraftGui {
             &self.store,
         ));
 
-        egui::ScrollArea::both().show(ui, |ui| {
+        egui::ScrollArea::vertical().show(ui, |ui| {
             if let Some(tables_arr) = full_schema["schema"]["tables"].as_array() {
                 ui.horizontal_wrapped(|ui| {
                     for table in tables_arr {
                         skins::skin_card(ui, &palette, |ui| {
-                            ui.set_min_width(280.0);
-                            let table_name = table["name"].as_str().unwrap_or("unnamed");
-                            ui.horizontal(|ui| {
-                                ui.colored_label(emerald_bright, "📋");
-                                ui.strong(table_name);
+                            ui.vertical(|ui| {
+                                ui.set_width(280.0);
+                                let table_name = table["name"].as_str().unwrap_or("unnamed");
+                                ui.horizontal(|ui| {
+                                    ui.colored_label(emerald_bright, "📋");
+                                    ui.strong(table_name);
+                                    if let Some(cols) = table["columns"].as_array() {
+                                        ui.weak(tln!("({n} col)", "({n} cols)", cols.len()));
+                                    }
+                                });
+                                ui.separator();
+
                                 if let Some(cols) = table["columns"].as_array() {
-                                    ui.weak(tln!("({n} col)", "({n} cols)", cols.len()));
-                                }
-                            });
-                            ui.separator();
-
-                            if let Some(cols) = table["columns"].as_array() {
-                                for col in cols {
-                                    ui.horizontal(|ui| {
-                                        if col["pk"] == true {
-                                            ui.colored_label(amber, "🔑 PK");
-                                        }
-                                        ui.label(col["name"].as_str().unwrap_or(""));
-                                        ui.colored_label(
-                                            muted_gray,
-                                            col["data_type"].as_str().unwrap_or(""),
-                                        );
-                                        if col["notnull"] == true {
-                                            ui.colored_label(amber, "*");
-                                        }
-                                    });
-                                }
-                            }
-
-                            if let Some(fks) = table["foreign_keys"].as_array() {
-                                if !fks.is_empty() {
-                                    ui.separator();
-                                    for fk in fks {
-                                        let from = fk["from"].as_str().unwrap_or("");
-                                        let target_tbl = fk["table"].as_str().unwrap_or("");
-                                        let to = fk["to"].as_str().unwrap_or("");
-                                        ui.colored_label(
-                                            sky_blue,
-                                            format!("↳ {from} → {target_tbl}({to})"),
-                                        );
+                                    for col in cols {
+                                        ui.horizontal(|ui| {
+                                            if col["pk"] == true {
+                                                ui.colored_label(amber, tl!("🔑 PK"));
+                                            }
+                                            ui.label(col["name"].as_str().unwrap_or(""));
+                                            ui.colored_label(
+                                                muted_gray,
+                                                col["data_type"].as_str().unwrap_or(""),
+                                            );
+                                            if col["notnull"] == true {
+                                                ui.colored_label(amber, "*");
+                                            }
+                                        });
                                     }
                                 }
-                            }
+
+                                if let Some(fks) = table["foreign_keys"].as_array() {
+                                    if !fks.is_empty() {
+                                        ui.separator();
+                                        for fk in fks {
+                                            let from = fk["from"].as_str().unwrap_or("");
+                                            let target_tbl = fk["table"].as_str().unwrap_or("");
+                                            let to = fk["to"].as_str().unwrap_or("");
+                                            ui.colored_label(
+                                                sky_blue,
+                                                format!("↳ {from} → {target_tbl}({to})"),
+                                            );
+                                        }
+                                    }
+                                }
+                            })
                         });
                         ui.add_space(8.0);
                     }

@@ -115,7 +115,9 @@ impl DatabaseCraftGui {
                         if let Some(lat) = self.canvas_latency_ms {
                             ui.colored_label(muted_gray, format!("• {lat}ms"));
                         }
-
+                    });
+                    // Its own row: translated labels are too long to share one.
+                    ui.horizontal(|ui| {
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let cur_limit = self
                                 .canvas_spec
@@ -410,7 +412,7 @@ impl DatabaseCraftGui {
                 }
             } else {
                 ui.colored_label(
-                    Color32::RED,
+                    self.skin.palette().accent_b,
                     tlf!(
                         "Canvas Error: {error}",
                         "error" => res["error"].as_str().unwrap_or(&tl!("Unknown"))

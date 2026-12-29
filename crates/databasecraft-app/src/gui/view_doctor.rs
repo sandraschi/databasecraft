@@ -65,7 +65,7 @@ impl DatabaseCraftGui {
         ui.horizontal_wrapped(|ui| {
             let card = |ui: &mut egui::Ui, title: String, what: String, effect: Effect, enabled: bool| {
                 let mut clicked = false;
-                skins::skin_card(ui, &palette, |ui| {
+                skins::skin_card(ui, &palette, |ui| ui.vertical(|ui| {
                     ui.set_width(250.0);
                     ui.strong(&title);
                     ui.label(what);
@@ -73,7 +73,7 @@ impl DatabaseCraftGui {
                     ui.colored_label(color, text);
                     ui.add_space(2.0);
                     clicked = ui.add_enabled(enabled, egui::Button::new(title)).clicked();
-                });
+                }));
                 clicked
             };
             if card(
@@ -107,8 +107,9 @@ impl DatabaseCraftGui {
             ) {
                 chosen = Some("auto");
             }
-            skins::skin_card(ui, &palette, |ui| {
-                ui.set_width(250.0);
+            ui.end_row();
+            skins::skin_card(ui, &palette, |ui| ui.vertical(|ui| {
+                ui.set_width(520.0);
                 let title = tl!("Salvage to a new file");
                 ui.strong(&title);
                 ui.label(tl!(
@@ -123,7 +124,7 @@ impl DatabaseCraftGui {
                 if ui.button(title).clicked() {
                     chosen = Some("salvage");
                 }
-            });
+            }));
         });
 
         match chosen {
@@ -287,7 +288,7 @@ impl DatabaseCraftGui {
             for loss in report["losses"].as_array().into_iter().flatten() {
                 ui.colored_label(
                     palette.accent_b,
-                    format!("• {}", loss.as_str().unwrap_or("?")),
+                    format!("• {}", said(loss.as_str().unwrap_or("?"))),
                 );
             }
         }

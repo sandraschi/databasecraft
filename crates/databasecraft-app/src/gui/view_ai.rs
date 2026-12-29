@@ -12,7 +12,7 @@ impl DatabaseCraftGui {
         ui.heading(tl!("AI Copilot & Workflow Automation Engine"));
         ui.separator();
 
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui
                 .selectable_label(self.ai_subtab == AiSubTab::Nlq, tl!("💬 NL to SQL"))
                 .clicked()
@@ -60,7 +60,7 @@ impl DatabaseCraftGui {
                 ui.label(tl!(
                     "Ask a question about the open database in plain language:"
                 ));
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut self.nlq_prompt).desired_width(500.0));
                     let busy = self.nlq_pending.is_some();
                     if ui
@@ -124,7 +124,7 @@ impl DatabaseCraftGui {
             }
             AiSubTab::Dedupe => {
                 ui.label(tl!("Detect near-duplicate records by word-overlap similarity (hashed word vectors, no language model):"));
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(tlf!(
                         "Target Table: {table}",
                         "table" => self.selected_table.clone().unwrap_or_else(|| tl!("None"))
@@ -182,7 +182,7 @@ impl DatabaseCraftGui {
                                         ));
                                         ui.colored_label(
                                             sky_blue,
-                                            c["recommendation"].as_str().unwrap_or(""),
+                                            said(c["recommendation"].as_str().unwrap_or("")),
                                         );
                                     });
                                     ui.add_space(4.0);
@@ -196,7 +196,7 @@ impl DatabaseCraftGui {
                 ui.label(tl!(
                     "Generate realistic, context-aware synthetic rows with valid foreign keys:"
                 ));
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(tlf!(
                         "Target Table: {table}",
                         "table" => self.selected_table.clone().unwrap_or_else(|| tl!("None"))
@@ -233,7 +233,7 @@ impl DatabaseCraftGui {
                 }
             }
             AiSubTab::Advisor => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(tl!("Scan schema for missing indexes, primary keys, and performance bottlenecks:"));
                     if ui.button(tl!("🛡️ Scan Schema")).clicked() {
                         self.run_advisor();
@@ -262,14 +262,17 @@ impl DatabaseCraftGui {
                                             _ => sky_blue,
                                         };
                                         ui.horizontal(|ui| {
-                                            ui.colored_label(color, format!("[{priority}]"));
+                                            ui.colored_label(
+                                                color,
+                                                format!("[{}]", said(priority)),
+                                            );
                                             ui.strong(tlf!(
                                                 "Table '{table}': {issue}",
                                                 "table" => r["table"].as_str().unwrap_or(""),
                                                 "issue" => r["issue"].as_str().unwrap_or("")
                                             ));
                                         });
-                                        ui.label(r["recommendation"].as_str().unwrap_or(""));
+                                        ui.label(said(r["recommendation"].as_str().unwrap_or("")));
                                         if let Some(ddl) = r["ddl_fix"].as_str() {
                                             ui.monospace(tlf!("Fix DDL: {ddl}", "ddl" => ddl));
                                         }
@@ -283,7 +286,7 @@ impl DatabaseCraftGui {
             }
             AiSubTab::Ingest => {
                 ui.label(tl!("Ingest unstructured text or notes with automatic section chunking and vector indexing:"));
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(tl!("Title:"));
                     ui.text_edit_singleline(&mut self.ingest_title);
                     ui.label(tl!("Tags (comma separated):"));
@@ -325,7 +328,7 @@ impl DatabaseCraftGui {
         ));
         ui.separator();
 
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(tl!("Search Query:"));
             ui.add(egui::TextEdit::singleline(&mut self.rag_text).desired_width(400.0));
             if ui.button(tl!("⚡ Search")).clicked() {
@@ -342,7 +345,7 @@ impl DatabaseCraftGui {
                         tlf!(
                             "Retrieved {count} hits (retrieval mode: {mode}):",
                             "count" => hits.len(),
-                            "mode" => res["mode"].as_str().unwrap_or("hybrid")
+                            "mode" => said(res["mode"].as_str().unwrap_or("hybrid"))
                         ),
                     );
                     for (i, hit) in hits.iter().enumerate() {

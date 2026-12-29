@@ -232,8 +232,9 @@ impl DatabaseCraftGui {
         shown: String,
     ) {
         if pk_val.is_null() {
-            let why = format!(
-                "the key column {pk_col} is not shown here, so the row cannot be identified"
+            let why = tlf!(
+                "the key column {column} is not shown here, so the row cannot be identified",
+                "column" => pk_col
             );
             self.status_message = tlf!("Cell update failed: {error}", "error" => why);
             return;

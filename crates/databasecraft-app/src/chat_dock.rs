@@ -258,7 +258,7 @@ impl ChatState {
                     Err(cause) => {
                         self.messages.push(ChatMessage {
                             role: "error",
-                            text: tlf!("Chat failed: {cause}", "cause" => cause),
+                            text: tlf!("Chat failed: {cause}", "cause" => crate::said(&cause)),
                         });
                     }
                 }
