@@ -10,6 +10,7 @@
 pub mod access_import;
 mod access_links;
 mod access_schema;
+mod disk_usage;
 // The PostgreSQL backend needs sockets and threads, so wasm32 (browser) builds get a stub
 // with the same surface whose `connect` always returns `StoreError::Unsupported`.
 #[cfg(not(target_arch = "wasm32"))]
@@ -23,6 +24,7 @@ mod salvage;
 pub mod vector;
 mod write_guard;
 
+pub use disk_usage::DiskUsage;
 pub use vector::{
     cosine_similarity, dot_product, generate_text_embedding, l2_distance, pack_vector,
     unpack_vector, FtsMatch, HybridMatch, VectorMatch, VectorMetric,
