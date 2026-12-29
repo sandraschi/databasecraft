@@ -1047,13 +1047,18 @@ fn execute_dispatch(cmd: Command, store: &DatabaseStore) -> Result<Value, Databa
             }))
         }
         Command::WatchdogCheck => {
-            let alerts = notifications::global_notification_bus().evaluate_watchdog(store)?;
-            let unack_count = notifications::global_notification_bus().unacknowledged_alert_count();
+            let bus = notifications::global_notification_bus();
+            let alerts = bus.evaluate_watchdog(store)?;
+            let disk = store
+                .disk_usage()
+                .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
             Ok(json!({
                 "success": true,
                 "new_alerts_emitted": alerts.len(),
-                "total_unacknowledged": unack_count,
+                "total_unacknowledged": bus.unacknowledged_alert_count(),
                 "alerts": alerts,
+                "disk_stats": disk,
+                "quiescent_stats": bus.quiescent_stats(),
             }))
         }
         Command::WatchdogRules => {

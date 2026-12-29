@@ -13,7 +13,7 @@
 
 use crate::error::{validate_identifier, DatabaseCraftError};
 use crate::history;
-use databasecraft_store::{DatabaseStore, SqlDialect};
+use databasecraft_store::{DatabaseStore, DiskUsage, SqlDialect};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{HashMap, VecDeque};
@@ -95,16 +95,103 @@ pub struct DiskThreshold {
     pub warn_db_bytes: u64,
     pub critical_db_bytes: u64,
     pub warn_wal_bytes: u64,
+    /// Less free space than this on the drive of the database is a warning.
+    pub warn_free_bytes: u64,
+    /// Less free space than this is a disaster: the next write may fail.
+    pub disaster_free_bytes: u64,
 }
 
 impl Default for DiskThreshold {
     fn default() -> Self {
         Self {
-            warn_db_bytes: 100 * 1024 * 1024,     // 100 MB
-            critical_db_bytes: 500 * 1024 * 1024, // 500 MB
-            warn_wal_bytes: 32 * 1024 * 1024,     // 32 MB
+            warn_db_bytes: 100 * MB,
+            critical_db_bytes: 500 * MB,
+            warn_wal_bytes: 32 * MB,
+            warn_free_bytes: 500 * MB,
+            disaster_free_bytes: 50 * MB,
         }
     }
+}
+
+const MB: u64 = 1024 * 1024;
+
+/// The alerts that `usage` causes at the limits `t`.
+fn disk_alerts(usage: &DiskUsage, t: &DiskThreshold) -> Vec<CraftNotification> {
+    let mb = |bytes: u64| format!("{:.1}", bytes as f64 / MB as f64);
+    let (timestamp, now_secs) = NotificationBus::current_timestamp();
+    let alert = |what: &str, severity, bytes: u64, limit: u64, title, message, action: &str| {
+        CraftNotification {
+            id: format!("disk-{what}-{now_secs}"),
+            timestamp: timestamp.clone(),
+            app: "databasecraft".to_string(),
+            severity,
+            category: NotificationCategory::DiskStarvation,
+            title,
+            message,
+            source_entity: Some(format!("store:{what}")),
+            metrics: json!({ "bytes": bytes, "threshold": limit }),
+            acknowledged: false,
+            suggested_action: Some(action.to_string()),
+        }
+    };
+    let mut alerts = Vec::new();
+
+    if let Some(free) = usage.free_bytes.filter(|f| *f < t.warn_free_bytes) {
+        let (severity, limit) = if free < t.disaster_free_bytes {
+            (NotificationSeverity::Disaster, t.disaster_free_bytes)
+        } else {
+            (NotificationSeverity::Warning, t.warn_free_bytes)
+        };
+        alerts.push(alert(
+            "free_space",
+            severity,
+            free,
+            limit,
+            format!("Low Disk Space: {} MB Free", mb(free)),
+            format!(
+                "The drive that holds the database has {} MB free (threshold: {} MB).",
+                mb(free),
+                mb(limit)
+            ),
+            "Free up space on this drive or move the database to a larger one.",
+        ));
+    }
+    if usage.db_bytes > t.warn_db_bytes {
+        let (severity, limit) = if usage.db_bytes > t.critical_db_bytes {
+            (NotificationSeverity::Critical, t.critical_db_bytes)
+        } else {
+            (NotificationSeverity::Warning, t.warn_db_bytes)
+        };
+        alerts.push(alert(
+            "database_file",
+            severity,
+            usage.db_bytes,
+            limit,
+            format!("Large Database File: {} MB", mb(usage.db_bytes)),
+            format!(
+                "The database file has grown to {} MB (threshold: {} MB).",
+                mb(usage.db_bytes),
+                mb(limit)
+            ),
+            "Run VACUUM to give unused space back, or move old data to another file.",
+        ));
+    }
+    if usage.wal_bytes > t.warn_wal_bytes {
+        alerts.push(alert(
+            "write_ahead_log",
+            NotificationSeverity::Warning,
+            usage.wal_bytes,
+            t.warn_wal_bytes,
+            format!("Large Write-Ahead Log: {} MB", mb(usage.wal_bytes)),
+            format!(
+                "The write-ahead log (WAL) has grown to {} MB (threshold: {} MB).",
+                mb(usage.wal_bytes),
+                mb(t.warn_wal_bytes)
+            ),
+            "Close other programs that read this database, then run `PRAGMA wal_checkpoint(TRUNCATE)` in the SQL Console.",
+        ));
+    }
+    alerts
 }
 
 /// Configuration for the CTO Watchdog.
@@ -317,6 +404,25 @@ impl NotificationBus {
         Ok(())
     }
 
+    /// Mutations in the last 60 seconds and the limit, for every watched table.
+    pub fn quiescent_stats(&self) -> Value {
+        let (_, now_secs) = Self::current_timestamp();
+        let rules = self.get_config().quiescent_tables;
+        let Ok(mut tracker) = self.tracker.lock() else {
+            return Value::Null;
+        };
+        rules
+            .iter()
+            .map(|rule| {
+                let stats = json!({
+                    "mutations_last_minute": tracker.count_last_minute(&rule.table, now_secs),
+                    "max_per_minute": rule.max_mutations_per_minute,
+                });
+                (rule.table.clone(), stats)
+            })
+            .collect()
+    }
+
     /// Evaluate all operational rules against current database state and emit alerts.
     pub fn evaluate_watchdog(
         &self,
@@ -408,7 +514,15 @@ impl NotificationBus {
             return Ok(new_alerts);
         }
 
-        // 3. Integrity and Foreign-Key Orphan Evaluation
+        // 3. File sizes and free disk space (nothing to measure in memory)
+        let usage = store
+            .disk_usage()
+            .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
+        if let Some(usage) = usage {
+            new_alerts.extend(disk_alerts(&usage, &config.disk_thresholds));
+        }
+
+        // 4. Integrity and Foreign-Key Orphan Evaluation
         let diag = store
             .diagnose()
             .map_err(|e| DatabaseCraftError::Storage(e.to_string()))?;
@@ -473,4 +587,57 @@ static GLOBAL_BUS: std::sync::OnceLock<NotificationBus> = std::sync::OnceLock::n
 /// Access the shared notification bus.
 pub fn global_notification_bus() -> &'static NotificationBus {
     GLOBAL_BUS.get_or_init(NotificationBus::default)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Severity and entity of every alert at the default limits.
+    fn found(db_mb: u64, wal_mb: u64, free_mb: Option<u64>) -> Vec<(&'static str, String)> {
+        let usage = DiskUsage {
+            db_bytes: db_mb * MB,
+            wal_bytes: wal_mb * MB,
+            free_bytes: free_mb.map(|f| f * MB),
+        };
+        disk_alerts(&usage, &DiskThreshold::default())
+            .into_iter()
+            .map(|a| (a.severity.as_str(), a.source_entity.unwrap_or_default()))
+            .collect()
+    }
+
+    #[test]
+    fn storage_at_its_limits_raises_no_alert() {
+        assert_eq!(found(100, 32, Some(500)), []);
+        assert_eq!(found(0, 0, None), [], "unknown free space is no alarm");
+    }
+
+    #[test]
+    fn little_free_space_warns_and_almost_none_is_a_disaster() {
+        let entity = || "store:free_space".to_string();
+        assert_eq!(found(1, 0, Some(499)), [("warning", entity())]);
+        assert_eq!(found(1, 0, Some(50)), [("warning", entity())]);
+        assert_eq!(found(1, 0, Some(49)), [("disaster", entity())]);
+        assert_eq!(found(1, 0, Some(0)), [("disaster", entity())]);
+    }
+
+    #[test]
+    fn a_large_database_file_warns_and_a_huge_one_is_critical() {
+        let entity = || "store:database_file".to_string();
+        assert_eq!(found(101, 0, None), [("warning", entity())]);
+        assert_eq!(found(500, 0, None), [("warning", entity())]);
+        assert_eq!(found(501, 0, None), [("critical", entity())]);
+    }
+
+    #[test]
+    fn every_storage_alert_has_its_own_id() {
+        let usage = DiskUsage {
+            db_bytes: 600 * MB,
+            wal_bytes: 40 * MB,
+            free_bytes: Some(MB),
+        };
+        let alerts = disk_alerts(&usage, &DiskThreshold::default());
+        let ids: std::collections::HashSet<_> = alerts.iter().map(|a| &a.id).collect();
+        assert_eq!((alerts.len(), ids.len()), (3, 3));
+    }
 }
