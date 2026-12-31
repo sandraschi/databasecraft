@@ -7,7 +7,7 @@
 
 **DatabaseCraft** is the pure-Rust relational database, schema engine, and dynamic data-merge platform built for the **Storytold ArtCraft** creative ecosystem and the **24/7 Executive/CFO Relational Cockpit**.
 
-> **Owner's Manual (Read on iPhone / Tablet / Desktop)**: Download the [**EPUB 3 e-book**](https://github.com/sandraschi/databasecraft/releases/download/v0.5.0/databasecraft-manual-v0.5.0.epub) (Apple Books, Kindle, Kobo, Calibre) or the [**Print-Ready A5 PDF**](https://github.com/sandraschi/databasecraft/releases/download/v0.5.0/databasecraft-manual-v0.5.0.pdf) ([source files](docs/booklet/)).
+> **User Guide & Owner's Manual**: Start with the task-oriented [**User Guide**](docs/guide/index.md), or download the offline [**EPUB 3 e-book**](https://github.com/sandraschi/databasecraft/releases/download/v0.5.0/databasecraft-manual-v0.5.0.epub) (Apple Books, Kindle, Kobo, Calibre) or [**Print-Ready A5 PDF**](https://github.com/sandraschi/databasecraft/releases/download/v0.5.0/databasecraft-manual-v0.5.0.pdf) ([source files](docs/booklet/)).
 
 ```
                            [ DatabaseCraft ] (Control Port 14113)

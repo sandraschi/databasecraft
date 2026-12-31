@@ -555,12 +555,16 @@ impl SuiteApp for DatabaseCraftGui {
             window,
             theme: self.skin_menu(),
             language,
-            help: Vec::new(),
+            help: vec![Item::action("User Guide...", "databasecraft.user_guide")],
         }
     }
 
     fn menu_action(&mut self, id: &str, f: &mut Frame) {
         if self.skin.apply_menu_action(id) {
+            return;
+        }
+        if id == "databasecraft.user_guide" {
+            open_user_guide_external(&databasecraft_user_guide_url());
             return;
         }
         if let Some(name) = id.strip_prefix("seed:") {
@@ -793,4 +797,34 @@ impl SuiteApp for DatabaseCraftGui {
             })
             .collect()
     }
+}
+
+fn databasecraft_user_guide_url() -> String {
+    if let Ok(exe) = std::env::current_exe() {
+        let mut dir = exe.parent();
+        for _ in 0..4 {
+            if let Some(d) = dir {
+                let candidate = d.join("docs").join("guide").join("index.md");
+                if candidate.is_file() {
+                    let normalized = candidate.to_string_lossy().replace('\\', "/");
+                    return format!("file:///{normalized}");
+                }
+                dir = d.parent();
+            } else {
+                break;
+            }
+        }
+    }
+    "https://github.com/sandraschi/databasecraft/blob/main/docs/guide/index.md".to_string()
+}
+
+fn open_user_guide_external(url: &str) {
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("cmd")
+        .args(["/C", "start", "", url])
+        .spawn();
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(url).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let _ = std::process::Command::new("xdg-open").arg(url).spawn();
 }
