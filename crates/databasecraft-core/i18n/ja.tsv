@@ -874,3 +874,4 @@ core	store:foreign_keys	外部キー
 	SELECT *	SELECT *
 	GROUP BY	GROUP BY
 	🔑 PK	🔑 主キー
+	User Guide...	ユーザーガイド...

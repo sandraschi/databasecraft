@@ -874,3 +874,4 @@ core	store:foreign_keys	store:foreign_keys
 	SELECT *	SELECT *
 	GROUP BY	GROUP BY
 	🔑 PK	🔑 PK
+	User Guide...	User Guide...
