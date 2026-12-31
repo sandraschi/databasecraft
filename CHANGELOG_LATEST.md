@@ -1,3 +1,7 @@
+## [0.9.1] - 2026-12-31
+
+- Added task-oriented 7-chapter User Guide (`docs/guide/`), `Help -> User Guide...` menu item, and rebuilt offline PDF/EPUB 3 Owner's Manual (`docs/booklet/`).
+
 ## [0.9.0] - 2026-12-29
 
 ### Update if you edit data with 0.8.0
