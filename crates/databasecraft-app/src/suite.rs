@@ -555,7 +555,10 @@ impl SuiteApp for DatabaseCraftGui {
             window,
             theme: self.skin_menu(),
             language,
-            help: vec![Item::action(tl!("User Guide..."), "databasecraft.user_guide")],
+            help: vec![Item::action(
+                tl!("User Guide..."),
+                "databasecraft.user_guide",
+            )],
         }
     }
 
